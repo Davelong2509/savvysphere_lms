@@ -29,3 +29,7 @@ Curriculum uploads use narrowly scoped signed upload tickets and private buckets
 ## Dashboard boundaries
 
 The reporting and grading operations use a current confirmed session and database permissions. Course staff access is scoped separately for a named cohort and for explicitly assigned self-paced courses. Revenue exports contain aggregates and were checked with student, instructor and administrator sessions. Certificate and coursework APIs enforce the current caller’s ownership and clearance. Audit actions contain record identifiers and avoid raw feedback, URL values and secrets.
+
+## Stripe sandbox boundaries
+
+Payment processing requires sandbox keys and test objects. Checkout receipts, payer names, emails and references are served only through an authorised learner or billing operator context. The webhook verifies the raw body with the Stripe SDK. Event logs record IDs and error categories. Stripe hosts card entry.

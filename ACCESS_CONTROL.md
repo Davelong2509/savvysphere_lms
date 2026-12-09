@@ -30,3 +30,7 @@ References [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row
 Phase 4 grants global course authoring and pricing to administrators. Instructors can author within assigned courses and manage schedules, releases, deadlines and announcements for assigned cohorts. The shared release policy guards learner reads, asset delivery and progress mutations. Assessment answer keys are returned only to authorised course staff through a scoped procedure. See [CURRICULUM.md](CURRICULUM.md).
 
 Phase 5 report functions enforce domain permissions and current sessions. Only administrators can export aggregate revenue. Certificates can be issued and revoked by catalogue administrators. Learners can open an unrevoked certificate on their own enrolment. See [DASHBOARDS.md](DASHBOARDS.md).
+
+## Phase 6 payment operations
+
+Students see their own test orders and receipts. Instructors have billing access only to their own orders. Administrators require AAL2 for order review, eligible cohort reassignment, confirmation and aggregate reports. Super Administrators can configure the refund and dispute access policy. The webhook and email worker use server credentials.

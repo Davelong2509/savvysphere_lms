@@ -23,6 +23,13 @@ export function onboardingContinuation(value: unknown) {
   return token ? `/onboarding?token=${token}` : undefined;
 }
 
+export function signInContinuation(value: unknown) {
+  if (value === "/checkout") return value;
+  const purchase = typeof value === "string" ? /^\/payment-confirmation\?reference=([0-9a-f-]+)$/i.exec(value)?.[1] : undefined;
+  if (validUuid(purchase)) return `/payment-confirmation?reference=${purchase}`;
+  return onboardingContinuation(value);
+}
+
 export function passwordValid(value: unknown): value is string {
   return typeof value === "string" && [...value].length >= 12 && new TextEncoder().encode(value).length <= 72;
 }

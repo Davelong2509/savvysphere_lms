@@ -71,3 +71,7 @@ Use a complete isolated Supabase stack to test signed upload, authenticated edit
 ## Phase 5 dashboards
 
 Run `npm run verify`, `npm run test:e2e` and `supabase test db` against the isolated development database. The dashboard database suite tests administrator assurance, an instructor’s own and other cohorts, explicit self-paced assignments, learner privacy, successful payment aggregation, grading, certificate issuance and revocation, settings, audit records and suspension. The production Next.js build has also been exercised in Chromium against local PostgREST and PostgreSQL using development-only signed sessions. Repeat registration, recovery, MFA enrolment, email and Storage operations against a full isolated Supabase stack before release.
+
+## Phase 6 payment verification
+
+The checkout SQL suite covers quote and channel authorisation, duplicate attempts and events, verified delayed settlement, cancellations and declines, refund and dispute policy, existing learner access, queue leasing and administration. Vitest verifies Stripe’s signature parser with synthetic signed payloads, live-mode rejection and checkout policy. Run the provider sandbox acceptance matrix in [PAYMENTS.md](PAYMENTS.md) when a sandbox is configured.

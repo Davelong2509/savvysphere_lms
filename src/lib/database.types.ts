@@ -331,6 +331,170 @@ export type Database = {
           },
         ]
       }
+      checkout_discounts: {
+        Row: {
+          active: boolean
+          code: string
+          offering_id: string
+          percent_off: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          offering_id: string
+          percent_off: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          offering_id?: string
+          percent_off?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkout_discounts_offering_id_fkey"
+            columns: ["offering_id"]
+            isOneToOne: false
+            referencedRelation: "offerings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checkout_email_queue: {
+        Row: {
+          attempted_at: string | null
+          attempts: number
+          created_at: string
+          order_id: string
+          sent_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempted_at?: string | null
+          attempts?: number
+          created_at?: string
+          order_id: string
+          sent_at?: string | null
+        }
+        Update: {
+          attempted_at?: string | null
+          attempts?: number
+          created_at?: string
+          order_id?: string
+          sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkout_email_queue_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "checkout_orders"
+            referencedColumns: ["order_id"]
+          },
+        ]
+      }
+      checkout_orders: {
+        Row: {
+          accepted_at: string
+          access_days: number | null
+          checkout_state: string
+          cohort_id: string | null
+          course_title: string
+          discount_code: string | null
+          dispute_status: string | null
+          expires_at: string
+          learner_name: string
+          manual_approval: boolean
+          observation: number
+          order_id: string
+          policy_version: string
+          programme_id: string
+          programme_title: string
+          receipt_url: string | null
+          refunded_minor: number
+          registered_email: string
+          review_required: boolean
+          stripe_session_id: string | null
+          subtotal_minor: number
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string
+          access_days?: number | null
+          checkout_state?: string
+          cohort_id?: string | null
+          course_title: string
+          discount_code?: string | null
+          dispute_status?: string | null
+          expires_at: string
+          learner_name: string
+          manual_approval: boolean
+          observation?: number
+          order_id: string
+          policy_version: string
+          programme_id: string
+          programme_title: string
+          receipt_url?: string | null
+          refunded_minor?: number
+          registered_email: string
+          review_required?: boolean
+          stripe_session_id?: string | null
+          subtotal_minor: number
+          whatsapp?: string | null
+        }
+        Update: {
+          accepted_at?: string
+          access_days?: number | null
+          checkout_state?: string
+          cohort_id?: string | null
+          course_title?: string
+          discount_code?: string | null
+          dispute_status?: string | null
+          expires_at?: string
+          learner_name?: string
+          manual_approval?: boolean
+          observation?: number
+          order_id?: string
+          policy_version?: string
+          programme_id?: string
+          programme_title?: string
+          receipt_url?: string | null
+          refunded_minor?: number
+          registered_email?: string
+          review_required?: boolean
+          stripe_session_id?: string | null
+          subtotal_minor?: number
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkout_orders_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkout_orders_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkout_orders_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "programmes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cohort_assignment_deadlines: {
         Row: {
           assignment_id: string
@@ -2076,6 +2240,155 @@ export type Database = {
           strong_required: boolean
           suspended: boolean
           user_id: string
+        }[]
+      }
+      lms_checkout_admin: {
+        Args: { fields: Json; operation: string; target: string }
+        Returns: undefined
+      }
+      lms_checkout_admin_list: {
+        Args: {
+          alphabet: boolean
+          filter_state: string
+          needle: string
+          page_index: number
+        }
+        Returns: {
+          checkout_state: string
+          created_at: string
+          currency: string
+          programme: string
+          reference: string
+          total: number
+          total_minor: number
+        }[]
+      }
+      lms_checkout_apply: {
+        Args: {
+          event_id: string
+          event_time: string
+          event_type: string
+          session_id: string
+          snapshot: Json
+          target: string
+          version: number
+        }
+        Returns: undefined
+      }
+      lms_checkout_attach: {
+        Args: { session_id: string; target: string }
+        Returns: boolean
+      }
+      lms_checkout_catalogue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount_minor: number
+          cohort_id: string
+          cohort_name: string
+          course_title: string
+          currency: string
+          delivery: Database["public"]["Enums"]["learning_mode"]
+          manual_approval: boolean
+          offering_id: string
+          price_id: string
+          programme_id: string
+          programme_title: string
+          starts_at: string
+          summary: string
+        }[]
+      }
+      lms_checkout_close_unlinked: {
+        Args: { target: string }
+        Returns: undefined
+      }
+      lms_checkout_discounts_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          code: string
+          offering_id: string
+          percent_off: number
+        }[]
+      }
+      lms_checkout_email_claim: {
+        Args: { target?: string }
+        Returns: {
+          order_id: string
+          recipient: string
+        }[]
+      }
+      lms_checkout_email_sent: { Args: { target: string }; Returns: undefined }
+      lms_checkout_event_failed: {
+        Args: { event_id: string; event_time: string; event_type: string }
+        Returns: undefined
+      }
+      lms_checkout_observation: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      lms_checkout_order_links: {
+        Args: { purchase_references: string[] }
+        Returns: {
+          reference: string
+        }[]
+      }
+      lms_checkout_prepare: {
+        Args: {
+          accepted: boolean
+          cohort?: string
+          discount: string
+          expected_total: number
+          learner: string
+          phone?: string
+          price: string
+          programme: string
+        }
+        Returns: string
+      }
+      lms_checkout_quote: {
+        Args: {
+          cohort?: string
+          discount: string
+          price: string
+          programme: string
+        }
+        Returns: {
+          subtotal_minor: number
+          total_minor: number
+        }[]
+      }
+      lms_checkout_status: {
+        Args: { purchase_reference: string }
+        Returns: {
+          checkout_state: string
+          cohort: string
+          course: string
+          currency: string
+          dispute_status: string
+          email: string
+          enrolment_id: string
+          enrolment_status: Database["public"]["Enums"]["enrolment_state"]
+          entitlement_status: Database["public"]["Enums"]["entitlement_state"]
+          learner: string
+          mode: Database["public"]["Enums"]["learning_mode"]
+          offering_id: string
+          order_id: string
+          programme: string
+          receipt_url: string
+          reference: string
+          refunded_minor: number
+          review_required: boolean
+          total_minor: number
+        }[]
+      }
+      lms_checkout_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          currency: string
+          disputes: number
+          gross_minor: string
+          net_minor: string
+          refunded_minor: string
         }[]
       }
       lms_claim_invitation: {

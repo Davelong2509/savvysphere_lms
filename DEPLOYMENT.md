@@ -43,3 +43,7 @@ Before an approved production release, validate secrets, auth redirects, webhook
 ## Dashboard rollout
 
 Apply the dashboard migration after the curriculum migration. Smoke-test student enrolment switching, cohort assignment isolation, grading and published feedback, privileged reporting, certificate ownership, and CSV downloads. Verify the test admin session uses AAL2. Configure the optional support link in Platform Settings. See [DASHBOARDS.md](DASHBOARDS.md).
+
+## Stripe sandbox rollout
+
+Use an isolated Supabase environment and the sandbox key and signing secret documented in [PAYMENTS.md](PAYMENTS.md). Configure the webhook destination, verify it with Stripe test cards and confirm database role separation. Keep email delivery opt-in.

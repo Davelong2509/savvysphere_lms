@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { accountOrigin, authConfig, previewMode } from "./config";
 import { serviceClient, sessionClient } from "./client";
 import { identity, requireIdentity } from "./identity";
-import { dashboardFor, invitationToken, onboardingContinuation, passwordValid, validEmail, validUuid } from "./policy";
+import { dashboardFor, invitationToken, signInContinuation, passwordValid, validEmail, validUuid } from "./policy";
 
 export type FormResult = { error?: string; notice?: string; factorId?: string; secret?: string };
 const unavailable = { error: "Authentication is unavailable. Contact the Academy." };
@@ -38,7 +38,7 @@ export async function signIn(_state: FormResult, form: FormData): Promise<FormRe
     return { error: "This account cannot open the Academy. Contact support if you need help." };
   }
   await logLogin(data.user.id);
-  const next = onboardingContinuation(form.get("next"));
+  const next = signInContinuation(form.get("next"));
   if (context.strong_required && !context.aal2) {
     redirect(next ? `/account/mfa?next=${encodeURIComponent(next)}` : "/account/mfa");
   }
@@ -196,7 +196,7 @@ export async function verifyMfa(_state: FormResult, form: FormData): Promise<For
   }
   const { error } = await user.client.auth.mfa.challengeAndVerify({ factorId, code });
   if (error) return { error: "The code could not be verified. Try the current code." };
-  redirect(onboardingContinuation(form.get("next")) ?? dashboardFor(user.context.role_codes));
+  redirect(signInContinuation(form.get("next")) ?? dashboardFor(user.context.role_codes));
 }
 
 export async function removeMfa(_state: FormResult, form: FormData): Promise<FormResult> {

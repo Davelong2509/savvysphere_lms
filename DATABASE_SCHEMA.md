@@ -127,3 +127,7 @@ Delivery logs store provider message IDs, attempt counters and status codes. Pla
 ## Phase 5 reporting
 
 The Phase 5 migration adds no tables. It adds bounded reporting procedures and indexes for settled payments and submitted work. Rosters read progress, lessons and enrolments. Certificate changes reuse the existing partial uniqueness constraint, and grades reuse the per-submission uniqueness constraint. The public generated Typescript types include the new operations.
+
+## Phase 6 checkout
+
+The migration adds checkout_orders for policy and price snapshots, checkout_discounts for offering-level codes, and checkout_email_queue for leased delivery. All three tables have RLS. Provider events reuse payment_events, with failure codes and idempotent processing. Orders, payments, enrolments and entitlements remain separate.

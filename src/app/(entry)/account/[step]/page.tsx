@@ -4,7 +4,7 @@ import { Button, ButtonLink, PageTitle, Panel } from "@/components/ui";
 import { confirmEmail, forgotPassword, register, removeMfa, resetPassword, signOut } from "@/features/auth/actions";
 import { authConfig, previewMode } from "@/features/auth/config";
 import { identity } from "@/features/auth/identity";
-import { onboardingContinuation } from "@/features/auth/policy";
+import { signInContinuation } from "@/features/auth/policy";
 
 type Props = { params: Promise<{ step: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
@@ -30,7 +30,7 @@ export default async function AccountPage({ params, searchParams }: Props) {
     if (user.context.suspended) redirect("/account/suspended");
     const { data, error } = await user.client.auth.mfa.listFactors();
     const factors = data?.totp.filter((factor) => factor.status === "verified") ?? [];
-    const next = onboardingContinuation(query.next);
+    const next = signInContinuation(query.next);
     const isAdmin = user.context.role_codes.some((role) => role === "admin" || role === "super_admin");
     return <Panel className="confirmation"><PageTitle title="Authenticator" description="Use a time-based code to protect your account." />
       {error ? <p role="alert">Authenticators could not be loaded. Refresh to try again.</p> :

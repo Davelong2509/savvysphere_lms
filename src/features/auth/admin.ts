@@ -75,10 +75,10 @@ export async function approveOrResend(_state: FormResult, form: FormData): Promi
   const operation = form.get("intent");
   if (!validUuid(id) || (operation !== "approve" && operation !== "resend")) return { error: "Select an enrolment." };
   const service = serviceClient();
+  const { data: enrolment } = await admin.client.from("enrolments").select("id,student_id,offering_id,cohort_id,order_id")
+    .eq("id", id).maybeSingle();
+  if (!enrolment) return { error: "The enrolment could not be found." };
   if (operation === "approve") {
-    const { data: enrolment } = await admin.client.from("enrolments").select("id,student_id,offering_id,cohort_id")
-      .eq("id", id).maybeSingle();
-    if (!enrolment) return { error: "The enrolment could not be found." };
     const { error } = await service.rpc("lms_approve_enrolment", {
       actor: admin.id, target: enrolment.student_id, offering: enrolment.offering_id, existing: enrolment.id,
       ...(enrolment.cohort_id ? { cohort: enrolment.cohort_id } : {}),
@@ -86,6 +86,14 @@ export async function approveOrResend(_state: FormResult, form: FormData): Promi
     if (error) return { error: "Approval failed. Check the pending enrolment, programme and payment status." };
   }
   revalidatePath("/admin");
+  revalidatePath("/admin/payments");
+  if (enrolment.order_id) {
+    const sandbox = await service.from("checkout_orders").select("order_id").eq("order_id", enrolment.order_id).maybeSingle();
+    if (sandbox.error) return { error: "The enrolment email mode could not be verified." };
+    if (sandbox.data && process.env.PAYMENT_TEST_EMAILS !== "true") {
+      return { notice: operation === "approve" ? "Enrolment approved. Sandbox email delivery is disabled." : "Sandbox email delivery is disabled." };
+    }
+  }
   const result = await dispatchInvitation(service, admin.id, id);
   return operation === "approve" && result.error ? { error: `Enrolment approved. ${result.error}` } : result;
 }

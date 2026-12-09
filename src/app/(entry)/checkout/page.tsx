@@ -1,14 +1,12 @@
 import { previewMode } from "@/features/auth/config";
-import { requireIdentity } from "@/features/auth/identity";
+import { StripeCheckout } from "@/components/stripe-checkout";
+import type { Query } from "@/features/dashboard/format";
 import { CreditCard, ShieldCheck } from "lucide-react";
 import { ButtonLink, PageTitle, Panel, SectionTitle, Status } from "@/components/ui";
 import { programmes } from "@/features/preview/data";
 
-export default async function CheckoutPage() {
-  if (!previewMode()) {
-    await requireIdentity("student");
-    return <Panel className="confirmation"><PageTitle title="Programme checkout" description="Contact the Academy for payment and enrolment enquiries." /><ButtonLink href="/student">Return to workspace</ButtonLink></Panel>;
-  }
+export default async function CheckoutPage({ searchParams }: { searchParams: Promise<Query> }) {
+  if (!previewMode()) return <StripeCheckout query={await searchParams} />;
   const programme = programmes.governance;
   const amount = new Intl.NumberFormat("en-GB", { style: "currency", currency: programme.currency }).format(programme.amountMinor / 100);
   return <>

@@ -1,5 +1,22 @@
 # Development progress
 
+## Phase 6 — Sandbox payments and enrolment · 9 December 2026
+
+**Status** Implemented and verified locally on the development branch. Stripe-hosted sandbox acceptance remains pending credentials.
+
+- Added signed-in, server-priced Checkout with GBP by default, configured currencies, offering discounts, terms acceptance and test-mode guards.
+- Added signed-webhook verification, canonical Stripe reconciliation, durable event idempotency, payment history, test receipts, and optional WhatsApp confirmation.
+- Connected verified payment to manual approval or automatic enrolment and expiry. Added administrator notifications, a controlled email queue, refund and dispute access policy, sandbox order search and aggregate exports.
+
+| Check | Result |
+| --- | --- |
+| PostgreSQL 17.12 | Six migrations applied to a fresh development database. All 42 SQL test groups passed. |
+| Lint, TypeScript and Next.js build | Passed |
+| Vitest and Playwright | 21 unit tests and 21 browser tests passed. |
+| Authenticated browser and signed webhook | Verified purchase, payment delay, duplicate event, receipt, ownership, aggregate report, refund access hold, decline and cancellation with a local Stripe API fixture and real PostgreSQL/PostgREST. |
+
+Hosted Stripe sandbox and Resend acceptance require an isolated configured Supabase project, a Stripe sandbox key and endpoint signing secret, and controlled test mailboxes. The local Stripe fixture does not validate external provider delivery. No production checkout or instalment processing was activated. No hosted migration or deployment was performed.
+
 ## Phase 5 — Student, instructor and administrator dashboards · 9 December 2026
 
 **Status** Implemented and verified against the development database. The dedicated GitHub repository uses the `development` branch for LMS source.

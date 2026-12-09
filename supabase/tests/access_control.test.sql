@@ -49,8 +49,8 @@ values (pg_temp.fixture(61), 'stripe', 'test_synthetic_event', 'test', now());
 
 do $$
 begin
-  perform pg_temp.assert((select count(*) = 51 and bool_and(relrowsecurity) from pg_class
-    where relnamespace = 'public'::regnamespace and relkind = 'r'), 'all 51 LMS tables have RLS');
+  perform pg_temp.assert((select count(*) = 54 and bool_and(relrowsecurity) from pg_class
+    where relnamespace = 'public'::regnamespace and relkind = 'r'), 'all 54 LMS tables have RLS');
   perform pg_temp.assert((select count(*) = 2 and bool_and(not public) from storage.buckets
     where id in ('lms-learning-resources', 'lms-assignment-submissions')), 'LMS buckets are private');
   perform pg_temp.expect_error($q$ insert into public.payment_events (provider, provider_event_id, event_type, occurred_at)

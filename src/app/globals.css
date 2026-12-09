@@ -411,3 +411,10 @@ h1, h2, h3, p, figure, dl, dd { margin: 0; }
   body:has(.certificate-document) .workspace { display: block; }
   .certificate-document { break-inside: avoid; }
 }
+
+.checkout-select { max-width: 100%; min-width: 0; }
+.checkout-terms { padding: .65rem .85rem; border: 1px solid var(--edge); border-radius: 8px; }
+.checkout-terms p { margin-block: .6rem; }
+.checkbox-row, .actions-row { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.checkbox-row { align-items: start; flex-wrap: nowrap; }
+.checkbox-row input { margin-top: .35rem; accent-color: var(--plum); }

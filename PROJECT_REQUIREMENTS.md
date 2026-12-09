@@ -45,3 +45,7 @@ Apply keyboard, screen-reader, mobile and WCAG 2.2 AA checks during feature work
 ## Phase 5 acceptance
 
 The student, instructor and administrator dashboards use real LMS records. Acceptance covers multiple learning environments, staff scope, server-side reporting and grade publication, certificate privacy, aggregate export protections and responsive reflow. Feature boundaries and provider acceptance are tracked in [DASHBOARDS.md](DASHBOARDS.md).
+
+## Phase 6 acceptance
+
+One-time payments use isolated Stripe sandbox Checkout. GBP is the default. Verified payments drive manual or automatic approval. Refund and dispute events drive access review. Test reports exclude personal data. Production processing and instalment activation require separate approvals.

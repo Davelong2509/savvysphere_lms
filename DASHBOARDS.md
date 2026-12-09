@@ -25,6 +25,6 @@ The live UI reads the configured database. The explicit design preview retains i
 
 Deploy the migration on an isolated Supabase project first. Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `APP_URL` for member sessions. Existing administrator invite and account operations also need the server-only Supabase secret and transactional email configuration. Run the role and provider checks in [TESTING.md](TESTING.md).
 
-The assessment workflow supports written submissions and download of already cleared attachments. Learner upload, file clearance automation and full Storage HTTP acceptance remain pending. Stripe fulfilment and refunds, automated Zoom imports, Bunny Stream playback, and hosted Auth and email acceptance require their respective test environments.
+The assessment workflow supports written submissions and download of already cleared attachments. Learner upload, file clearance automation and full Storage HTTP acceptance remain pending. Stripe sandbox order management and reporting are covered in [PAYMENTS.md](PAYMENTS.md). Automated Zoom imports, Bunny Stream playback, and hosted Auth and email acceptance require their respective test environments.
 
 Official references [Supabase row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Supabase database functions](https://supabase.com/docs/guides/database/functions) · [GitHub repository contents](https://docs.github.com/en/rest/repos/contents)

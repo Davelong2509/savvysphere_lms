@@ -79,6 +79,11 @@ export async function StudentDashboard({ selected }: { selected: string }) {
     ...(attempts.data ?? []).map((row) => ({ ...row, title: row.assessments?.title ?? "Assessment", kind: "Assessment" })),
     ...(assignments.data ?? []).map((row) => ({ ...row, title: row.assignments?.title ?? "Assignment", kind: "Assignment" })),
   ].sort((a, b) => Date.parse(b.submitted_at ?? "") - Date.parse(a.submitted_at ?? ""));
+  const checkoutLinks = orders.data?.length ? await client.rpc("lms_checkout_order_links", {
+    purchase_references: orders.data.map((order) => order.reference),
+  }) : none;
+  if (checkoutLinks.error) throw new Error("Order history links unavailable");
+  const checkoutReferences = new Set(checkoutLinks.data?.map((order) => order.reference));
   const supportHref = safeSupportUrl(support.data) ?? academyWebsite;
   return <div className="dashboard-live content-flow">
     <PageTitle eyebrow="Student workspace" title={`Welcome${profile.data?.display_name ? `, ${profile.data.display_name}` : ""}`}
@@ -154,12 +159,13 @@ export async function StudentDashboard({ selected }: { selected: string }) {
           action: !item.revoked_at && <Link className="text-link" href={`/student/certificates/${item.id}`}>View <span className="sr-only">{item.course_title} certificate</span></Link> }))} />
           : <DashboardEmpty>No certificates issued yet</DashboardEmpty>}
       </DashboardPanel>
-      <DashboardPanel title="Payment history" icon={ReceiptText}>
+      <DashboardPanel title="Payment history" icon={ReceiptText} action={<Link className="text-link" href="/checkout">Browse programmes</Link>}>
         {orders.data?.length ? <DashboardList items={orders.data.map((item) => ({ key: item.id,
           title: money(item.total_minor, item.currency),
           detail: <><p>{date(item.created_at)} · Order {item.reference}</p>
             {item.payments.map((payment) => <p key={payment.id}>{money(payment.amount_minor, payment.currency)} · {label(payment.status)}</p>)}</>,
-          action: <DashboardStatus value={item.status} /> }))} /> : <DashboardEmpty>No orders on record</DashboardEmpty>}
+          action: <div className="dashboard-action-list"><DashboardStatus value={item.status} />
+            {checkoutReferences.has(item.reference) && <Link href={`/payment-confirmation?reference=${item.reference}`} className="text-link">View order</Link>}</div> }))} /> : <DashboardEmpty>No orders on record</DashboardEmpty>}
       </DashboardPanel>
       <DashboardPanel title="Academy support" icon={LifeBuoy}>
         <p>Get help with your account, enrolment or learning materials.</p>

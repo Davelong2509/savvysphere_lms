@@ -151,7 +151,8 @@ export async function AdminDashboard({ query }: { query: Query }) {
       <ActionForm action={updateSupport} label="Save address"><Field id="dashboard-support-url" name="url" type="url"
         label="HTTPS contact address" maxLength={400} defaultValue={support.data ?? ""} required /></ActionForm>
     </DashboardPanel>}
-    {tab.id === "payments" && <Panel className="content-panel"><p>Review recorded payment states here. Stripe fulfilment, refunds and reconciliation await provider integration.</p>
+    {tab.id === "payments" && <Panel className="content-panel"><p>Review recorded payment states here. Sandbox order management includes Stripe reconciliation, refunds and disputes.</p>
+      <Link className="text-link" href="/admin/payments">Manage Stripe sandbox orders</Link>
       <a className="text-link" href="/api/reports/revenue">Download aggregate revenue CSV</a></Panel>}
     {tab.id === "enrolments" && !process.env.SUPABASE_SECRET_KEY &&
       <p className="inline-notice">Invitation and approval actions await Academy server configuration.</p>}

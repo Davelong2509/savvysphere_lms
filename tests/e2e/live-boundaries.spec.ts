@@ -61,3 +61,16 @@ test("dashboard reports, coursework downloads and certificates reject anonymous 
     expect(response.headers().location).toBe("/sign-in");
   }
 });
+
+test("Stripe checkout, staff reporting and webhook fail closed without sandbox configuration", async ({ request }) => {
+  const webhook = await request.post("/api/payments/stripe-webhook", { data: { livemode: true } });
+  expect(webhook.status()).toBe(503);
+  const queue = await request.post("/api/payments/email-queue");
+  expect(queue.status()).toBe(401);
+  const report = await request.get("/api/reports/checkout");
+  expect(report.status()).toBe(401);
+  expect(report.headers()["cache-control"]).toContain("no-store");
+  const admin = await request.get("/admin/payments", { maxRedirects: 0 });
+  expect(admin.status()).toBe(307);
+  expect(admin.headers().location).toBe("/sign-in");
+});

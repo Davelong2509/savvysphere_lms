@@ -52,3 +52,7 @@ Start with separate test and live provider environments and one application/data
 ## Dashboard queries
 
 Dashboard pages render on the server through the caller’s Supabase session. Reporting procedures project scoped rows and aggregates. Isolated database operations for published grading, certificate issuance and revocation, and support settings record an audit event in the same transaction. See [DASHBOARDS.md](DASHBOARDS.md).
+
+## Stripe sandbox checkout
+
+A verified learner quotes a published path through a scoped database procedure. The server creates one Stripe Checkout Session per stored order and verifies its binding and amount. Signed events reconcile canonical Stripe data into one database transaction. Manual approval uses the existing invitation flow. Automatic approval inserts an email outbox entry for controlled sandbox delivery.

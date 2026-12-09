@@ -4,12 +4,12 @@ import { ActionForm, EmailField, PasswordField } from "@/components/auth-forms";
 import { ButtonLink, PageTitle, Panel } from "@/components/ui";
 import { signIn } from "@/features/auth/actions";
 import { authConfig, previewMode } from "@/features/auth/config";
-import { onboardingContinuation } from "@/features/auth/policy";
+import { signInContinuation } from "@/features/auth/policy";
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const params = await searchParams;
   const preview = previewMode();
-  const next = onboardingContinuation(params.next);
+  const next = signInContinuation(params.next);
   return <div className="sign-in-layout">
     <div className="entry-art" aria-hidden="true" />
     <Panel className="sign-in-panel">
