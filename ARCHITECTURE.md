@@ -1,0 +1,28 @@
+# Architecture
+
+## Phase 1 runtime
+
+The Next.js App Router serves the LMS entry screen and `GET /api/health`. The app uses server-rendered React, Tailwind through PostCSS and local system fonts. The build has no runtime dependency on Supabase or other providers. GitHub Actions configuration runs local-equivalent checks with Chromium. The production target is a separate Vercel project. Sites continues hosting the Academy marketing site.
+
+## Planned application boundaries
+
+Start with a modular monolith. Keep route handlers and server actions thin and put business rules beside their owning feature. Introduce a database client, authorization layer and provider adapters when they have real callers. Prefer PostgreSQL constraints and transactions over coordination across services. Keep media transfer out of web requests.
+
+| Boundary | Ownership and behaviour |
+| --- | --- |
+| Identity | Supabase Auth identifies users. Server access checks derive role and ownership from the verified identity. |
+| Persistence | Supabase PostgreSQL stores business and lifecycle state. RLS scopes API access. Versioned migrations define data contracts. |
+| Resources | Supabase Storage serves authorised private documents and submissions through short-lived signed URLs after entitlement checks. |
+| Payments | Stripe Checkout handles payment. Signed webhook events update orders and queue or expose the approval work. Browser redirects show status from the app. |
+| Transactional email | Resend sends invites and notices after a durable state change. Track retries and use stable delivery identities. Supabase Auth controls invite acceptance and identity. |
+| Video | Bunny Stream handles processing and signed browser playback after server-side entitlement checks. Store asset IDs and processing state in the database. |
+| Live classes | Zoom API provisions sessions and reports recording availability. Keep provider host credentials unavailable to learners. |
+| Recording ingest | A verified Zoom event records an import job. Process it outside the webhook request, using supported transfer or trusted worker execution. Publish to the relevant cohort only after processing and staff release checks. |
+
+## Access and lifecycle
+
+A learner needs an active enrolment for the correct offering. Published self-paced lessons become eligible immediately. Instructor-led content needs both the matching cohort and a satisfied release rule. Apply this policy to lesson reads, playback tokens, resource downloads and submissions. Release times and assignment deadlines use `timestamptz`. The instructor sees cohort-local times and the learner can see their local equivalent.
+
+Store verified payment and access decisions separately. Payment retries or duplicate events may update the same order and must not create duplicate enrolments. Use a transaction to approve an enrolment and record an invitation job. Provider webhook processing must consider delayed or out-of-order state changes. Use transaction-backed queues only when asynchronous work is introduced and select tools based on measured volume.
+
+Start with separate test and live provider environments and one application/database stack per environment. Review provider regions, video retention and cost, Zoom cloud recording eligibility and Vercel execution limits before committing to a recording strategy.

@@ -1,0 +1,29 @@
+# Deployment
+
+## Current state
+
+Phase 1 runs locally from the dedicated Git repository. The production build command creates a local build artifact. GitHub and Vercel will be connected after a dedicated GitHub repository and hosting project are available.
+
+## Separate release topology
+
+| Environment | Setup |
+| --- | --- |
+| Local | Node.js 24, `npm ci`, `npm run dev`. Phase 1 requires no credentials. |
+| Test or preview | Dedicated Vercel preview environment, a test Supabase project, sandbox/test provider configuration and restricted access before exposing integration runs. |
+| Production | Separate Vercel project settings and production-only provider keys and data. Connect the LMS domain after written release approval. |
+
+Keep the existing Sites project and Academy marketing domain separate. A dedicated LMS subdomain is a proposed future choice. Check Git-triggered deployment settings before linking the repository or pushing branches. A check-only GitHub Actions workflow is included. Configure branch protection and required checks on the GitHub repository when connected.
+
+## Provider setup by phase
+
+| Provider | Required configuration before verification |
+| --- | --- |
+| Supabase | Dedicated test project or local CLI environment, publishable key, server secret for restricted admin flows, auth redirect allowlist and private Storage policies. |
+| Stripe | Test account keys, test prices and currency policy, signing secret and configured webhook endpoint. |
+| Resend | API key, verified sending domain and sender address. Verify Supabase Auth email delivery end to end. |
+| WhatsApp | Academy support number in international format for optional `wa.me` link. No API credentials for this link. |
+| Bunny Stream | Video library, API key, signed playback setup and app host restrictions. |
+| Zoom | Academy-managed app, appropriate meeting and recording scopes, signing token and a host account eligible for cloud recording. |
+| Vercel | Dedicated project, isolated environment variables, approved deployment settings and domain. |
+
+Before an approved production release, validate secrets, auth redirects, webhook destinations, migrations, observability and backups against the target environment. Rehearse restoring an app artifact and document the safest recovery for each data migration. Use official provider documentation at implementation time.

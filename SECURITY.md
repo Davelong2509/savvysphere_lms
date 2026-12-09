@@ -1,0 +1,20 @@
+# Security and privacy
+
+## Current baseline
+
+The scaffold stores no learner data, accepts no writes and requires no credentials. It disables the framework identification header and sets response headers for MIME sniffing, framing, referrer policy and search indexing. Search indexing directives are advisory. Limit hosted preview access through the hosting platform if previews are later enabled.
+
+## Controls to implement with protected features
+
+- Verify authentication and authorisation at each protected operation. Treat browser values, URLs and provider metadata as untrusted. Keep staff roles restricted and require MFA for privileged accounts before launch.
+- Use deny-by-default RLS and private storage. Scope queries to the user or cohort, keep private responses out of shared caches, and return short-lived signed URLs only after access checks. Test revocation and the remaining validity of previously signed URLs.
+- Verify webhook signatures against the original request body where required by the provider. Implement timestamp and replay handling, exact deduplication and transaction-safe updates. Record attempts without retaining unnecessary personal data.
+- Enforce upload size, allowed format, file signature and ownership. Quarantine uploads pending review or scanning as appropriate. Rate-limit costly and sensitive endpoints.
+- Configure TLS, review HSTS at the hosting layer and introduce a scoped Content Security Policy once supported provider origins are known. Test embeds and interactive flows against the deployed headers.
+- Keep secrets out of client code, logs, artifacts and source. Scope provider credentials per environment. Document rotation, alert ownership, backup recovery and incident handling before release.
+
+## UK data protection design
+
+Inventory collected data, staff and provider access, processing purposes, retention and deletion. Confirm controller and processor responsibilities, lawful bases, privacy notices, processor contracts and international transfer arrangements with the Academy before launch. Plan access, correction and deletion requests, documented retention for payments and awards, and a recording notice for live classes. Evaluate whether a DPIA is required. Keep real learner data and recordings out of development by default.
+
+See the [ICO guidance on data protection by design and by default](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/guide-to-accountability-and-governance/data-protection-by-design-and-by-default/).
