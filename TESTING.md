@@ -67,3 +67,7 @@ Use [AUTHENTICATION.md](AUTHENTICATION.md) to run the explicit provider acceptan
 The curriculum SQL suite covers administrator and instructor scoping, ordering, pricing, all release modes, lesson and course prerequisites, asset path ownership, quiz scoring, assignment deadlines, cohort privacy, and automatic versus manual access approval. File-format, byte-range and price conversion tests run in Vitest. Playwright also checks anonymous access to the curriculum editor and media endpoint.
 
 Use a complete isolated Supabase stack to test signed upload, authenticated editor use and byte-range media delivery through the browser. See [CURRICULUM.md](CURRICULUM.md).
+
+## Phase 5 dashboards
+
+Run `npm run verify`, `npm run test:e2e` and `supabase test db` against the isolated development database. The dashboard database suite tests administrator assurance, an instructor’s own and other cohorts, explicit self-paced assignments, learner privacy, successful payment aggregation, grading, certificate issuance and revocation, settings, audit records and suspension. The production Next.js build has also been exercised in Chromium against local PostgREST and PostgreSQL using development-only signed sessions. Repeat registration, recovery, MFA enrolment, email and Storage operations against a full isolated Supabase stack before release.

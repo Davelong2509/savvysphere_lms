@@ -2,7 +2,7 @@
 
 ## Current state
 
-Phase 4 runs locally from the dedicated Git repository. The private Phase 2 Sites preview remains available separately. The production build command creates a local build artifact. GitHub and Vercel will be connected after a dedicated GitHub repository and hosting project are available.
+The LMS source is maintained on the [development branch](https://github.com/Davelong2509/savvysphere_lms/tree/development) of its dedicated GitHub repository. The Phase 2 Sites design preview has a separate project. The verification workflow creates test builds only. Connecting a Vercel project and selecting its production branch require release approval.
 
 ## Database migration gate
 
@@ -39,3 +39,7 @@ Apply the Phase 4 migration to the isolated environment. Verify provider upload 
 | Vercel | Dedicated project, isolated environment variables, approved deployment settings and domain. |
 
 Before an approved production release, validate secrets, auth redirects, webhook destinations, migrations, observability and backups against the target environment. Rehearse restoring an app artifact and document the safest recovery for each data migration. Use official provider documentation at implementation time.
+
+## Dashboard rollout
+
+Apply the dashboard migration after the curriculum migration. Smoke-test student enrolment switching, cohort assignment isolation, grading and published feedback, privileged reporting, certificate ownership, and CSV downloads. Verify the test admin session uses AAL2. Configure the optional support link in Platform Settings. See [DASHBOARDS.md](DASHBOARDS.md).

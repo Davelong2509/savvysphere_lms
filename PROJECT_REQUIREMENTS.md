@@ -41,3 +41,7 @@ Confirm staff approval turnaround, refund and dispute rules, entitlement duratio
 | 7. Release readiness | Accessibility review, security and privacy checks, operational runbooks, recovery drill and owner-approved launch. |
 
 Apply keyboard, screen-reader, mobile and WCAG 2.2 AA checks during feature work. Confirm international time zone display, clear access and payment status, and actionable error messages before launch.
+
+## Phase 5 acceptance
+
+The student, instructor and administrator dashboards use real LMS records. Acceptance covers multiple learning environments, staff scope, server-side reporting and grade publication, certificate privacy, aggregate export protections and responsive reflow. Feature boundaries and provider acceptance are tracked in [DASHBOARDS.md](DASHBOARDS.md).

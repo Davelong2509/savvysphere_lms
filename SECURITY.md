@@ -25,3 +25,7 @@ See the [ICO guidance on data protection by design and by default](https://ico.o
 
 
 Curriculum uploads use narrowly scoped signed upload tickets and private buckets. A separate database write rechecks staff authority and the expected object path before attaching a file. Learner asset endpoints use the verified user's scoped access, including on byte-range requests. Curriculum ordering and prerequisite mutations are transactional.
+
+## Dashboard boundaries
+
+The reporting and grading operations use a current confirmed session and database permissions. Course staff access is scoped separately for a named cohort and for explicitly assigned self-paced courses. Revenue exports contain aggregates and were checked with student, instructor and administrator sessions. Certificate and coursework APIs enforce the current caller’s ownership and clearance. Audit actions contain record identifiers and avoid raw feedback, URL values and secrets.

@@ -123,3 +123,7 @@ erDiagram
 ```
 
 Delivery logs store provider message IDs, attempt counters and status codes. Platform settings are for non-secret configuration. Audit records are append-only for the service role. Learner histories default to restricted deletion; agree retention and anonymisation rules before enabling live writes. Timestamps use `timestamptz`. Time zone names are validated for profiles and cohorts. Primary and unique keys cover stable identifiers, with additional indexes for enrolment scope, learner billing, schedules, content joins and inbox pagination.
+
+## Phase 5 reporting
+
+The Phase 5 migration adds no tables. It adds bounded reporting procedures and indexes for settled payments and submitted work. Rosters read progress, lessons and enrolments. Certificate changes reuse the existing partial uniqueness constraint, and grades reuse the per-submission uniqueness constraint. The public generated Typescript types include the new operations.

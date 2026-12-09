@@ -1,5 +1,24 @@
 # Development progress
 
+## Phase 5 — Student, instructor and administrator dashboards · 9 December 2026
+
+**Status** Implemented and verified against the development database. The dedicated GitHub repository uses the `development` branch for LMS source.
+
+- Built the student workspace around the learner’s selected enrolment, with programme switching, progress, resume, schedule, deadlines, results, materials, announcements, payment history, certificates and support.
+- Built instructor review for explicitly assigned cohorts and self-paced courses. Staff can review progress, publish feedback and grades, and open curriculum tools for scheduled classes, announcements and recorded lessons.
+- Built the administration portal with real enrolment and payment reporting, operational search, status filtering, sorting and pagination, protected aggregate CSV export, scoped review, certificate operations and Super Administrator settings and audit.
+- Introduced Plus Jakarta Sans and Lucide navigation and dashboard icons within the Academy’s plum and warm-neutral design system.
+
+| Check | Result |
+| --- | --- |
+| PostgreSQL 17.12 | All five migrations applied, the development seed guard held, and 32 SQL test groups passed |
+| Lint, TypeScript and Next.js production build | Passed |
+| Vitest | 16 passed |
+| Playwright | 20 passed across desktop, mobile and anonymous route checks |
+| Authenticated browser acceptance | Student, instructor and admin workflows exercised through local PostgREST and PostgreSQL with signed development session fixtures |
+
+Hosted Supabase Auth and Storage acceptance, learner file upload and clearance, Stripe reconciliation and refunds, Zoom import, and Bunny playback remain pending. Administrator account and invitation actions depend on the Supabase server secret and configured transactional email. See [DASHBOARDS.md](DASHBOARDS.md) for reporting definitions, access rules and settings. No hosted database migration, production deployment or merge occurred.
+
 ## Phase 4 — Curriculum and cohort management · 9 December 2026
 
 **Status** Implemented on the local `development` branch. The application and PostgreSQL suites passed. Provider acceptance remains pending.

@@ -1,6 +1,6 @@
 # SavvySphere Academy LMS
 
-A dedicated learning platform for SavvySphere Academy. Phase 1 includes the application shell and the Supabase/PostgreSQL foundation. Phase 2 adds the responsive application shell and design system. Phase 3 adds the private account and access flows. Phase 4 adds real curriculum authoring, release and learning controls. Set `LMS_PREVIEW_MODE=true` to run the local design preview without credentials. The existing public Academy website has its own project and hosting.
+A dedicated learning platform for SavvySphere Academy. Phase 1 includes the application shell and the Supabase/PostgreSQL foundation. Phase 2 adds the responsive application shell and design system. Phase 3 adds the private account and access flows. Phase 4 adds real curriculum authoring, release and learning controls. Phase 5 adds database-backed student, instructor and administration dashboards. Set `LMS_PREVIEW_MODE=true` to run the local design preview without credentials. The existing public Academy website has its own project and hosting.
 
 ## Run locally
 
@@ -31,6 +31,7 @@ The verification script runs lint, type checks, Vitest and the production build.
 | [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md) | Scope, acceptance criteria and phased delivery |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Runtime boundaries and integration design |
 | [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | Implemented schema and entity relationship diagrams |
+| [DASHBOARDS.md](DASHBOARDS.md) | Dashboard workflows, reporting definitions and access |
 | [CURRICULUM.md](CURRICULUM.md) | Staff editor, releases, progress and curriculum integration |
 | [AUTHENTICATION.md](AUTHENTICATION.md) | Auth configuration, invitations, staff controls and verification |
 | [ACCESS_CONTROL.md](ACCESS_CONTROL.md) | Role, row, column and Storage access matrix |

@@ -2,7 +2,7 @@
 
 ## Visual language
 
-Warm paper and soft grey-plum borders establish the reading surface. Aubergine anchors navigation. Muted plum identifies the current route, focus, progress and primary actions. Green-grey is reserved for success and muted rose for errors. Body text uses Manrope Variable. Newsreader Variable marks page titles and primary section headings, helping distinguish the Academy's learning material from controls and data.
+Warm paper and soft grey-plum borders establish the reading surface. Aubergine anchors navigation. Muted plum identifies the current route, focus, progress and primary actions. Green-grey is reserved for success and muted rose for errors. Body text and live dashboard headings use Plus Jakarta Sans Variable. Newsreader Variable marks editorial headings and certificates. The dashboard uses labelled Lucide icons and shares the core tokens, forms and data-table components.
 
 | Token | Value | Use |
 | --- | --- | --- |

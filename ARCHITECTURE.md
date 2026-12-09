@@ -48,3 +48,7 @@ A learner needs an active enrolment for the correct offering. Published self-pac
 Store verified payment and access decisions separately. Payment retries or duplicate events may update the same order and must not create duplicate enrolments. Use a transaction to approve an enrolment and record an invitation job. Provider webhook processing must consider delayed or out-of-order state changes. Use transaction-backed queues only when asynchronous work is introduced and select tools based on measured volume.
 
 Start with separate test and live provider environments and one application/database stack per environment. Review provider regions, video retention and cost, Zoom cloud recording eligibility and Vercel execution limits before committing to a recording strategy.
+
+## Dashboard queries
+
+Dashboard pages render on the server through the caller’s Supabase session. Reporting procedures project scoped rows and aggregates. Isolated database operations for published grading, certificate issuance and revocation, and support settings record an audit event in the same transaction. See [DASHBOARDS.md](DASHBOARDS.md).

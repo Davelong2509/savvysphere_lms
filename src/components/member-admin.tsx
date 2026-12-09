@@ -3,11 +3,13 @@ import { approveOrResend, inviteOrAssign, manageAccount } from "@/features/auth/
 import { serviceClient } from "@/features/auth/client";
 import { requireIdentity } from "@/features/auth/identity";
 import { DataTable, Field, PageTitle, Panel, SectionTitle, Status } from "./ui";
+import { validUuid } from "@/features/auth/policy";
 
-export async function MemberAdmin() {
+export async function MemberAdmin({ embedded = false, account }: { embedded?: boolean; account?: string }) {
   const actor = await requireIdentity("admin");
   if (!process.env.SUPABASE_SECRET_KEY) return <PageTitle title="Administration portal" description="Account management is awaiting Academy configuration." />;
   const service = serviceClient();
+  const requestedAccount = validUuid(account) ? await actor.client.from("profiles").select("id,display_name,suspended_at").eq("id", account).maybeSingle() : undefined;
   const [people, roles, offerings, cohorts, courses, enrolments, activity] = await Promise.all([
     actor.client.from("profiles").select("id,display_name,suspended_at").order("display_name").limit(100),
     service.from("user_roles").select("user_id,role_code").in("role_code", ["admin", "super_admin", "instructor"]),
@@ -23,9 +25,11 @@ export async function MemberAdmin() {
     throw new Error("Administration records unavailable");
   }
   const title = (id: string) => courses.data?.find((course) => course.id === id)?.title ?? "Programme";
-  const name = (id: string | null) => people.data?.find((profile) => profile.id === id)?.display_name || id || "System";
+  const accounts = [...(people.data ?? [])];
+  if (requestedAccount?.data && !accounts.some((person) => person.id === account)) accounts.unshift(requestedAccount.data);
+  const name = (id: string | null) => accounts.find((profile) => profile.id === id)?.display_name || id || "System";
   const protectedAccounts = new Set((roles.data ?? []).filter((role) => ["admin", "super_admin"].includes(role.role_code)).map((role) => role.user_id));
-  return <><PageTitle eyebrow="Staff workspace" title="Administration portal" description="Manage eligible enrolments, invitations and account access." />
+  return <>{!embedded && <PageTitle eyebrow="Staff workspace" title="Administration portal" description="Manage eligible enrolments, invitations and account access." />}
     <div className="content-flow">
       <div className="account-admin-grid">
         <Panel className="content-panel"><SectionTitle title="Assign programme and invite" />
@@ -51,8 +55,8 @@ export async function MemberAdmin() {
         <Panel className="content-panel"><SectionTitle title="Manage accounts" />
           <ActionForm action={manageAccount} label="Update account">
             <div className="field"><label htmlFor="managed-account">Account</label>
-              <select id="managed-account" name="target" defaultValue=""><option value="">Choose an account</option>
-                {people.data?.filter((person) => !protectedAccounts.has(person.id)).map((person) => <option key={person.id} value={person.id}>
+              <select id="managed-account" name="target" defaultValue={account ?? ""}><option value="">Choose an account</option>
+                {accounts.filter((person) => !protectedAccounts.has(person.id)).map((person) => <option key={person.id} value={person.id}>
                   {name(person.id)}{roles.data?.some((role) => role.user_id === person.id && role.role_code === "instructor") ? " · Instructor" : ""}{person.suspended_at ? " · Suspended" : ""}
                 </option>)}
               </select>

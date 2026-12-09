@@ -1,4 +1,5 @@
-import { MemberLearning } from "@/components/member-learning";
+import { StudentDashboard } from "@/components/student-dashboard";
+import { queryValue, type Query } from "@/features/dashboard/format";
 import { previewMode } from "@/features/auth/config";
 import Link from "next/link";
 import { FileText } from "lucide-react";
@@ -6,8 +7,8 @@ import { Courses, CourseSummary, FeatureCourse, Upcoming } from "@/components/le
 import { StudentWelcome } from "@/components/preview-interactions";
 import { Panel, SectionTitle } from "@/components/ui";
 
-export default function StudentOverview() {
-  if (!previewMode()) return <MemberLearning view="overview" />;
+export default async function StudentOverview({ searchParams }: { searchParams: Promise<Query> }) {
+  if (!previewMode()) return <StudentDashboard selected={queryValue(await searchParams, "enrolment")} />;
   return <>
     <StudentWelcome />
     <div className="dashboard-grid">

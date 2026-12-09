@@ -47,3 +47,17 @@ test("curriculum media endpoints reject anonymous range requests", async ({ requ
   expect(await response.body()).toHaveLength(0);
   expect(response.headers()["cache-control"]).toContain("no-store");
 });
+
+test("dashboard reports, coursework downloads and certificates reject anonymous access", async ({ request }) => {
+  for (const path of ["/api/reports/revenue", `/api/submission-files/${knownLesson}`]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(401);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    expect(await response.body()).toHaveLength(0);
+  }
+  for (const path of [`/student/certificates/${knownLesson}`, `/admin/review?cohort=${knownLesson}`]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(307);
+    expect(response.headers().location).toBe("/sign-in");
+  }
+});

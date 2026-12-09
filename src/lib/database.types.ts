@@ -2095,6 +2095,64 @@ export type Database = {
         Args: { fields: Json; operation: string }
         Returns: string
       }
+      lms_dashboard_certificate: {
+        Args: { operation: string; target: string }
+        Returns: string
+      }
+      lms_dashboard_grade: {
+        Args: { commentary: string; score: number; target: string }
+        Returns: string
+      }
+      lms_dashboard_list: {
+        Args: {
+          alphabetical: boolean
+          area: string
+          needle: string
+          page_number: number
+          state: string
+        }
+        Returns: {
+          detail: string
+          id: string
+          label: string
+          occurred_at: string
+          status: string
+          total: number
+        }[]
+      }
+      lms_dashboard_revenue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount_minor: string
+          currency: string
+          month: string
+          payments: number
+        }[]
+      }
+      lms_dashboard_roster: {
+        Args: { page_number: number; self_paced?: boolean; target: string }
+        Returns: {
+          completed: number
+          id: string
+          published: number
+          status: string
+          student_name: string
+          total: number
+        }[]
+      }
+      lms_dashboard_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_enrolments: number
+          pending_enrolments: number
+          students: number
+        }[]
+      }
+      lms_dashboard_support: { Args: { url: string }; Returns: undefined }
+      lms_dashboard_support_url: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       lms_editor_answer_keys: {
         Args: { target: string }
         Returns: {
