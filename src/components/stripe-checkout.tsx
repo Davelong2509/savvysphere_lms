@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BookOpen, Users, ShieldCheck } from "lucide-react";
-import { serviceClient } from "@/features/auth/client";
+import { serviceClient, sessionClient } from "@/features/auth/client";
 import { ActionForm } from "@/components/auth-forms";
 import { Button, Field, PageTitle, Panel, SectionTitle, Status } from "@/components/ui";
 import { identity, requireIdentity } from "@/features/auth/identity";
@@ -15,8 +15,9 @@ export async function StripeCheckout({ query }: { query: Query }) {
   const user = await identity() ? await requireIdentity("student") : null;
   const setup = paymentSetup();
   const title = <PageTitle title="Programme checkout" eyebrow="SavvySphere Academy" description="Choose your learning path and review your test order." />;
-  if (!authConfig() || !process.env.SUPABASE_SECRET_KEY) return <Panel className="content-panel">{title}<p role="status">Stripe sandbox checkout is awaiting Academy configuration.</p></Panel>;
-  const catalogue = await (user ? user.client.rpc("lms_checkout_catalogue") : serviceClient().rpc("lms_guest_catalogue")).order("programme_title").order("course_title").order("starts_at");
+  if (!authConfig()) return <Panel className="content-panel">{title}<p role="status">Stripe sandbox checkout is awaiting Academy configuration.</p></Panel>;
+  const client = user?.client ?? await sessionClient();
+  const catalogue = await client.rpc(user ? "lms_checkout_catalogue" : "lms_guest_catalogue").order("programme_title").order("course_title").order("starts_at");
   if (catalogue.error) throw new Error("Checkout catalogue could not be loaded");
   const currencies = checkoutCurrencies();
   const choices = (catalogue.data ?? []).filter((item) => currencies.has(item.currency)).sort((a, b) =>
@@ -27,7 +28,7 @@ export async function StripeCheckout({ query }: { query: Query }) {
   const discount = queryValue(query, "discount").trim().slice(0, 32);
   const code = discountCode(discount);
   const date = timeFormatter("Europe/London");
-  const quote = choice && (!discount || code) ? await (user?.client ?? serviceClient()).rpc(user ? "lms_checkout_quote" : "lms_guest_quote", {
+  const quote = choice && (!discount || code) ? await client.rpc(user ? "lms_checkout_quote" : "lms_guest_quote", {
     programme: choice.programme_id, price: choice.price_id, discount: code ?? "", ...(choice.cohort_id ? { cohort: choice.cohort_id } : {}),
   }).maybeSingle() : null;
   const [profile, auth] = user ? await Promise.all([
@@ -35,6 +36,11 @@ export async function StripeCheckout({ query }: { query: Query }) {
     user.client.auth.getUser(),
   ]) : [null, null];
   const email = auth?.data.user?.email;
+  // A read-only service call distinguishes a configured checkout from a
+  // Preview with a missing, revoked or mismatched service credential.
+  const serviceReady = setup && choice && quote?.data
+    ? !(await serviceClient().rpc("lms_guest_paid_account", { target: "00000000-0000-0000-0000-000000000000" })).error
+    : false;
   const terms = safeSupportUrl(process.env.ACADEMY_TERMS_URL ?? null);
   const privacy = safeSupportUrl(process.env.ACADEMY_PRIVACY_URL ?? null);
   return <>
@@ -80,7 +86,7 @@ export async function StripeCheckout({ query }: { query: Query }) {
           {quote.data.total_minor !== quote.data.subtotal_minor && <div className="totals">
             <span>Discount ({code})</span><strong>−{money(quote.data.subtotal_minor - quote.data.total_minor, choice.currency)}</strong></div>}
           <div className="totals"><span>Test payment total</span><strong>{money(quote.data.total_minor, choice.currency)} {choice.currency}</strong></div>
-          {!setup ? <p role="status">Stripe sandbox checkout is awaiting Academy configuration.</p> : <ActionForm action={createCheckout} label="Confirm and continue to Stripe">
+          {!serviceReady ? <p role="status">Stripe sandbox checkout is awaiting Academy configuration.</p> : <ActionForm action={createCheckout} label="Confirm and continue to Stripe">
             <input type="hidden" name="programme" value={choice.programme_id} />
             <input type="hidden" name="price" value={choice.price_id} />
             <input type="hidden" name="cohort" value={choice.cohort_id ?? ""} />
