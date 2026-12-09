@@ -75,8 +75,8 @@ $$;
 select 'ok 3 - administrators require MFA on database access';
 
 reset role;
-insert into auth.mfa_factors(user_id,friendly_name,factor_type,status,secret,created_at,updated_at)
-values(pg_temp.fixture(4),'Fixture authenticator','totp','verified','local-fixture-secret',now(),now());
+insert into auth.mfa_factors(id,user_id,friendly_name,factor_type,status,secret,created_at,updated_at)
+values(pg_temp.fixture(200),pg_temp.fixture(4),'Fixture authenticator','totp','verified','local-fixture-secret',now(),now());
 set local role authenticated;
 do $$
 begin

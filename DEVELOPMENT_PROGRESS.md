@@ -1,5 +1,26 @@
 # Development progress
 
+## Hosted development connection — 9 December 2026
+
+**Status** Connected and deployed on the `development` Preview only. Production remains untouched.
+
+- Paused the explicitly selected `classdues` Supabase project to free a free-plan project slot. It can be restored from Supabase; no data was deleted.
+- Created `savvysphere-academy-lms` in the `mevon labs` organization, London (`eu-west-2`), at the current quoted project cost of $0/month. Project ref: `nanqqtevdqntfhkjlagn`.
+- Applied all six versioned migrations to the new development database. Verification found 54 public LMS tables with RLS enabled, two private LMS Storage buckets and no persisted development fixtures.
+- Configured the Supabase URL, publishable key, server-only key, application URL and test database guard in Vercel Preview for the `development` branch. The Stripe sandbox key and `STRIPE_MODE=test` remain Preview-only.
+- Redeployed the latest `development` commit to Vercel Preview. The deployment is Ready and the sign-in form loads with Supabase configuration.
+- Corrected the development test fixtures for Supabase Auth's required MFA factor ID and Storage's protected metadata deletion. The dashboard test compares the summary against the live list total so unrelated project accounts do not invalidate the fixture check.
+
+| Check | Result |
+| --- | --- |
+| Hosted migrations | All six applied successfully to the new development project |
+| Hosted SQL security tests | All five suites passed in transactions that were rolled back |
+| RLS and Storage checks | 54/54 public tables have RLS; 2/2 LMS buckets are private |
+| ESLint, TypeScript, Vitest and production build | Passed; 21 Vitest tests passed |
+| Vercel development Preview | Ready after redeployment; sign-in form renders |
+
+**Remaining configuration:** `STRIPE_WEBHOOK_SECRET` is not configured, so Stripe webhook delivery and checkout fulfilment remain unverified. Email delivery, Zoom, Bunny Stream and other provider credentials are also not configured. The `SUPABASE_SECRET_KEY` is held by Vercel and is not committed. No production variables, deployment, merge or live Stripe processing were enabled.
+
 ## Phase 6 — Sandbox payments and enrolment · 9 December 2026
 
 **Status** Implemented and verified locally on the development branch. Stripe-hosted sandbox acceptance remains pending credentials.

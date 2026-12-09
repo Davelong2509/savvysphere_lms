@@ -26,7 +26,9 @@ from (values (1, 'Local super administrator'), (2, 'Local administrator'),
 where id = pg_temp.fixture(fixtures.n);
 
 insert into public.user_roles (user_id, role_code) values
-  (pg_temp.fixture(1), 'super_admin'), (pg_temp.fixture(2), 'admin'), (pg_temp.fixture(3), 'instructor')
+  (pg_temp.fixture(1), 'super_admin'), (pg_temp.fixture(2), 'admin'), (pg_temp.fixture(3), 'instructor'),
+  (pg_temp.fixture(4), 'student'), (pg_temp.fixture(5), 'student'),
+  (pg_temp.fixture(6), 'student'), (pg_temp.fixture(7), 'student')
 on conflict do nothing;
 
 insert into public.programmes (id, slug, title, status)

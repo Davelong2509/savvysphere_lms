@@ -54,7 +54,9 @@ begin
   perform pg_temp.actor(2);
   perform pg_temp.denied('select * from public.lms_dashboard_revenue()','42501');
   perform pg_temp.actor(2,'aal2');
-  perform pg_temp.assert((select students=4 and active_enrolments=3 and pending_enrolments=1 from public.lms_dashboard_summary()),'actual totals keep payment and enrolment separate');
+  perform pg_temp.assert((select active_enrolments=3 and pending_enrolments=1 from public.lms_dashboard_summary()),'verified payment and pending approval remain separate');
+  perform pg_temp.assert((select summary.students=(select coalesce(max(total),0) from public.lms_dashboard_list('students','','',true,1))
+    from public.lms_dashboard_summary() summary),'student summary matches the live account list');
   perform pg_temp.assert((select count(*)=1 and min(currency)='GBP' and min(amount_minor)='25000' and sum(payments)=1
     from public.lms_dashboard_revenue()),'revenue includes only successful in-period settlements');
   perform pg_temp.assert((select count(id)=3 from public.lms_dashboard_list('enrolments','','active',true,1)),
