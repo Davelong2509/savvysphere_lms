@@ -60,3 +60,10 @@ The Playwright suite starts isolated preview and fail-closed app instances. The 
 The SQL suites exercise the actual migrations using synthetic Auth/Storage records, including verified registrations without access, current-session and factor checks, instructor scoping, account revocation and restore, payment-backed approval, invitation expiry and replay protection, and blocked client staff operations.
 
 Use [AUTHENTICATION.md](AUTHENTICATION.md) to run the explicit provider acceptance checks against isolated Supabase and test mail accounts. The unauthenticated browser checks and SQL fixtures do not validate live Auth, actual email receipt or Storage HTTP behaviour.
+
+
+## Phase 4 curriculum coverage
+
+The curriculum SQL suite covers administrator and instructor scoping, ordering, pricing, all release modes, lesson and course prerequisites, asset path ownership, quiz scoring, assignment deadlines, cohort privacy, and automatic versus manual access approval. File-format, byte-range and price conversion tests run in Vitest. Playwright also checks anonymous access to the curriculum editor and media endpoint.
+
+Use a complete isolated Supabase stack to test signed upload, authenticated editor use and byte-range media delivery through the browser. See [CURRICULUM.md](CURRICULUM.md).

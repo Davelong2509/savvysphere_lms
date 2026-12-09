@@ -1,6 +1,6 @@
 # Database schema
 
-The three migrations in [supabase/migrations](supabase/migrations) create 46 LMS tables on PostgreSQL 17. The foundation migration creates constraints, indexes, role definitions and a deny-by-default RLS baseline. The access migration adds scoped grants, policies and private Storage buckets. The authentication migration adds suspension fields, a current-session RLS gate and trusted account/enrolment procedures. See [AUTHENTICATION.md](AUTHENTICATION.md). [Generated TypeScript types](src/lib/database.types.ts) mirror the public schema. Column visibility and row access still depend on the caller's grants and RLS.
+The four migrations in [supabase/migrations](supabase/migrations) create 51 LMS tables on PostgreSQL 17. The foundation migration creates constraints, indexes, role definitions and a deny-by-default RLS baseline. The access migration adds scoped grants, policies and private Storage buckets. The authentication migration adds suspension fields, a current-session RLS gate and trusted account/enrolment procedures. See [AUTHENTICATION.md](AUTHENTICATION.md). The curriculum migration adds prerequisite edges, programme and course instructor assignments, private media, release rules, access duration and learner progress operations. See [CURRICULUM.md](CURRICULUM.md). [Generated TypeScript types](src/lib/database.types.ts) mirror the public schema. Column visibility and row access still depend on the caller's grants and RLS.
 
 ## Identity and access
 

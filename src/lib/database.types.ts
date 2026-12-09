@@ -102,6 +102,7 @@ export type Database = {
           course_id: string
           created_at: string
           id: string
+          instructions: string
           lesson_id: string
           max_attempts: number | null
           pass_percent: number
@@ -114,6 +115,7 @@ export type Database = {
           course_id: string
           created_at?: string
           id?: string
+          instructions?: string
           lesson_id: string
           max_attempts?: number | null
           pass_percent?: number
@@ -125,6 +127,7 @@ export type Database = {
           course_id?: string
           created_at?: string
           id?: string
+          instructions?: string
           lesson_id?: string
           max_attempts?: number | null
           pass_percent?: number
@@ -405,7 +408,10 @@ export type Database = {
           course_id: string
           created_at: string
           lesson_id: string
-          releases_at: string
+          offset_days: number | null
+          releases_at: string | null
+          rule: Database["public"]["Enums"]["release_kind"]
+          unlocked_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -413,14 +419,20 @@ export type Database = {
           course_id: string
           created_at?: string
           lesson_id: string
-          releases_at: string
+          offset_days?: number | null
+          releases_at?: string | null
+          rule?: Database["public"]["Enums"]["release_kind"]
+          unlocked_at?: string | null
         }
         Update: {
           cohort_id?: string
           course_id?: string
           created_at?: string
           lesson_id?: string
-          releases_at?: string
+          offset_days?: number | null
+          releases_at?: string | null
+          rule?: Database["public"]["Enums"]["release_kind"]
+          unlocked_at?: string | null
         }
         Relationships: [
           {
@@ -445,7 +457,9 @@ export type Database = {
           created_at: string
           ends_at: string | null
           id: string
+          join_url: string | null
           kind: string
+          lesson_id: string | null
           starts_at: string
           status: Database["public"]["Enums"]["publication_state"]
           title: string
@@ -457,7 +471,9 @@ export type Database = {
           created_at?: string
           ends_at?: string | null
           id?: string
+          join_url?: string | null
           kind?: string
+          lesson_id?: string | null
           starts_at: string
           status?: Database["public"]["Enums"]["publication_state"]
           title: string
@@ -468,7 +484,9 @@ export type Database = {
           created_at?: string
           ends_at?: string | null
           id?: string
+          join_url?: string | null
           kind?: string
+          lesson_id?: string | null
           starts_at?: string
           status?: Database["public"]["Enums"]["publication_state"]
           title?: string
@@ -480,6 +498,13 @@ export type Database = {
             columns: ["cohort_id"]
             isOneToOne: false
             referencedRelation: "cohorts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cohort_schedule_items_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
             referencedColumns: ["id"]
           },
         ]
@@ -532,6 +557,68 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "offerings"
             referencedColumns: ["id", "course_id", "mode"]
+          },
+        ]
+      }
+      course_instructors: {
+        Row: {
+          course_id: string
+          instructor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          instructor_id: string
+        }
+        Update: {
+          course_id?: string
+          instructor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_instructors_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_instructors_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_prerequisites: {
+        Row: {
+          course_id: string
+          required_course_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          required_course_id: string
+        }
+        Update: {
+          course_id?: string
+          required_course_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_prerequisites_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_prerequisites_required_course_id_fkey"
+            columns: ["required_course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -882,6 +969,67 @@ export type Database = {
           },
         ]
       }
+      lesson_media: {
+        Row: {
+          lesson_id: string
+          mime_type: string
+          object_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          lesson_id: string
+          mime_type: string
+          object_key: string
+        }
+        Update: {
+          lesson_id?: string
+          mime_type?: string
+          object_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_media_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: true
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lesson_prerequisites: {
+        Row: {
+          course_id: string
+          lesson_id: string
+          required_lesson_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          lesson_id: string
+          required_lesson_id: string
+        }
+        Update: {
+          course_id?: string
+          lesson_id?: string
+          required_lesson_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_prerequisites_lesson_id_course_id_fkey"
+            columns: ["lesson_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id", "course_id"]
+          },
+          {
+            foreignKeyName: "lesson_prerequisites_required_lesson_id_course_id_fkey"
+            columns: ["required_lesson_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id", "course_id"]
+          },
+        ]
+      }
       lesson_videos: {
         Row: {
           lesson_id: string
@@ -921,10 +1069,13 @@ export type Database = {
           body: string
           course_id: string
           created_at: string
+          duration_minutes: number | null
           id: string
+          kind: Database["public"]["Enums"]["lesson_kind"]
           module_id: string
           position: number
           status: Database["public"]["Enums"]["publication_state"]
+          summary: string
           title: string
           updated_at: string
         }
@@ -933,10 +1084,13 @@ export type Database = {
           body?: string
           course_id: string
           created_at?: string
+          duration_minutes?: number | null
           id?: string
+          kind?: Database["public"]["Enums"]["lesson_kind"]
           module_id: string
           position: number
           status?: Database["public"]["Enums"]["publication_state"]
+          summary?: string
           title: string
           updated_at?: string
         }
@@ -944,10 +1098,13 @@ export type Database = {
           body?: string
           course_id?: string
           created_at?: string
+          duration_minutes?: number | null
           id?: string
+          kind?: Database["public"]["Enums"]["lesson_kind"]
           module_id?: string
           position?: number
           status?: Database["public"]["Enums"]["publication_state"]
+          summary?: string
           title?: string
           updated_at?: string
         }
@@ -1092,6 +1249,7 @@ export type Database = {
       }
       offerings: {
         Row: {
+          access_days: number | null
           course_id: string
           created_at: string
           id: string
@@ -1102,6 +1260,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          access_days?: number | null
           course_id: string
           created_at?: string
           id?: string
@@ -1111,6 +1270,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          access_days?: number | null
           course_id?: string
           created_at?: string
           id?: string
@@ -1392,8 +1552,40 @@ export type Database = {
           },
         ]
       }
+      programme_instructors: {
+        Row: {
+          instructor_id: string
+          programme_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          instructor_id: string
+          programme_id: string
+        }
+        Update: {
+          instructor_id?: string
+          programme_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "programme_instructors_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "programme_instructors_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "programmes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       programmes: {
         Row: {
+          cover_key: string | null
           created_at: string
           id: string
           slug: string
@@ -1404,6 +1596,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cover_key?: string | null
           created_at?: string
           id?: string
           slug: string
@@ -1413,6 +1606,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          cover_key?: string | null
           created_at?: string
           id?: string
           slug?: string
@@ -1893,12 +2087,41 @@ export type Database = {
           registered_email: string
         }[]
       }
+      lms_curriculum_scope: {
+        Args: { area: string; target: string }
+        Returns: boolean
+      }
+      lms_curriculum_write: {
+        Args: { fields: Json; operation: string }
+        Returns: string
+      }
+      lms_editor_answer_keys: {
+        Args: { target: string }
+        Returns: {
+          option_id: string
+          question_id: string
+        }[]
+      }
       lms_invitation_state: { Args: { digest: string }; Returns: string }
       lms_issue_invitation: {
         Args: { actor: string; digest: string; enrolment: string }
         Returns: {
           invitation_id: string
           registered_email: string
+        }[]
+      }
+      lms_learning_path: {
+        Args: { current_enrolment: string }
+        Returns: {
+          available: boolean
+          completed: boolean
+          duration_minutes: number
+          kind: Database["public"]["Enums"]["lesson_kind"]
+          last_opened: string
+          lesson_id: string
+          lesson_title: string
+          module_title: string
+          position_seconds: number
         }[]
       }
       lms_lookup_account: {
@@ -1917,12 +2140,37 @@ export type Database = {
         }
         Returns: undefined
       }
+      lms_save_lesson_progress: {
+        Args: {
+          completed?: boolean
+          current_enrolment: string
+          seconds?: number
+          target: string
+        }
+        Returns: undefined
+      }
+      lms_submit_learning_work: {
+        Args: {
+          current_enrolment: string
+          response: Json
+          target: string
+          work_kind: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       delivery_state: "queued" | "sent" | "delivered" | "failed" | "bounced"
       enrolment_state: "pending" | "approved" | "rejected" | "withdrawn"
       entitlement_state: "active" | "suspended" | "revoked"
       learning_mode: "self_paced" | "instructor_led"
+      lesson_kind:
+        | "text"
+        | "video"
+        | "live"
+        | "recording"
+        | "assessment"
+        | "assignment"
       media_state: "pending" | "processing" | "ready" | "failed"
       order_state: "open" | "confirmed" | "cancelled"
       payment_state:
@@ -1933,6 +2181,7 @@ export type Database = {
         | "refunded"
         | "disputed"
       publication_state: "draft" | "published" | "archived"
+      release_kind: "immediate" | "date" | "offset" | "manual" | "prerequisites"
       work_state: "draft" | "submitted" | "graded"
     }
     CompositeTypes: {
@@ -2065,6 +2314,14 @@ export const Constants = {
       enrolment_state: ["pending", "approved", "rejected", "withdrawn"],
       entitlement_state: ["active", "suspended", "revoked"],
       learning_mode: ["self_paced", "instructor_led"],
+      lesson_kind: [
+        "text",
+        "video",
+        "live",
+        "recording",
+        "assessment",
+        "assignment",
+      ],
       media_state: ["pending", "processing", "ready", "failed"],
       order_state: ["open", "confirmed", "cancelled"],
       payment_state: [
@@ -2076,6 +2333,7 @@ export const Constants = {
         "disputed",
       ],
       publication_state: ["draft", "published", "archived"],
+      release_kind: ["immediate", "date", "offset", "manual", "prerequisites"],
       work_state: ["draft", "submitted", "graded"],
     },
   },

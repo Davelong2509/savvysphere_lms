@@ -6,7 +6,7 @@ type Client = Awaited<ReturnType<typeof sessionClient>>;
 
 export async function visibleLesson(client: Client, id: string) {
   if (!validUuid(id)) return null;
-  const { data, error } = await client.from("lessons").select("id,title,body,course_id").eq("id", id).maybeSingle();
+  const { data, error } = await client.from("lessons").select("id,title,body,summary,course_id,kind").eq("id", id).maybeSingle();
   if (error) throw new Error("Lesson lookup failed");
   return data;
 }

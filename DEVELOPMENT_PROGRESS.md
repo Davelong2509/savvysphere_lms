@@ -1,5 +1,23 @@
 # Development progress
 
+## Phase 4 — Curriculum and cohort management · 9 December 2026
+
+**Status** Implemented on the local `development` branch. The application and PostgreSQL suites passed. Provider acceptance remains pending.
+
+- Added the staff curriculum editor, scoped to administrators and assigned instructors. It manages programme, course, module and lesson records with drag-and-drop and keyboard ordering, publication, covers, prices, approval modes, access duration and prerequisites.
+- Added cohort allocation, instructors, schedules, deadlines, announcements and five server-enforced release modes. Automatic approval consumes confirmed, verified internal payment records for eligible offerings.
+- Replaced the live learner view with a database-backed outline, lesson navigation, private media, supporting resources, bookmark and completion tracking, auto-graded quizzes and written assignment submissions. The Sites design preview is separate.
+
+| Check | Result |
+| --- | --- |
+| PostgreSQL 17.12 migration and fixtures | All four migrations applied to a fresh development database |
+| PostgreSQL security suites | 24 groups and 162 assertions passed |
+| Lint, TypeScript and Next.js build | Passed |
+| Vitest | 12 passed |
+| Playwright | 19 passed across preview and private-mode projects |
+
+SQL verification used a native PostgreSQL instance with Supabase Auth and Storage metadata fixtures. Browser checks included fail-closed private routes and verified preview regressions. Authenticated editor use, signed Storage uploads and range playback still need provider acceptance on an isolated Supabase test stack. The editor supports Zoom attendee links and manually uploaded recordings. Automatic Zoom recording, external player integrations, student file submissions and instructor marking are separate work. No hosted migrations, production deployment or merge occurred.
+
 ## Phase 3 — Authentication and role-based access · 9 December 2026
 
 **Status** Implemented on `development`, with application and PostgreSQL checks passed. Provider acceptance is pending.

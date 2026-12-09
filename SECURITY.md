@@ -22,3 +22,6 @@ Session cookies are HTTP-only and use Secure on HTTPS. Staff actions are MFA-gat
 Inventory collected data, staff and provider access, processing purposes, retention and deletion. Confirm controller and processor responsibilities, lawful bases, privacy notices, processor contracts and international transfer arrangements with the Academy before launch. Plan access, correction and deletion requests, documented retention for payments and awards, and a recording notice for live classes. Evaluate whether a DPIA is required. Keep real learner data and recordings out of development by default.
 
 See the [ICO guidance on data protection by design and by default](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/guide-to-accountability-and-governance/data-protection-by-design-and-by-default/).
+
+
+Curriculum uploads use narrowly scoped signed upload tickets and private buckets. A separate database write rechecks staff authority and the expected object path before attaching a file. Learner asset endpoints use the verified user's scoped access, including on byte-range requests. Curriculum ordering and prerequisite mutations are transactional.

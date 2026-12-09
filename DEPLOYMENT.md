@@ -2,7 +2,7 @@
 
 ## Current state
 
-Phase 3 runs locally from the dedicated Git repository. The private Phase 2 Sites preview remains available separately. The production build command creates a local build artifact. GitHub and Vercel will be connected after a dedicated GitHub repository and hosting project are available.
+Phase 4 runs locally from the dedicated Git repository. The private Phase 2 Sites preview remains available separately. The production build command creates a local build artifact. GitHub and Vercel will be connected after a dedicated GitHub repository and hosting project are available.
 
 ## Database migration gate
 
@@ -21,6 +21,10 @@ Keep the existing Sites project and Academy marketing domain separate. A dedicat
 ## Authentication configuration
 
 Use a server-capable Next.js environment for Phase 3. Set `LMS_PREVIEW_MODE=false` and follow the configuration and gated verification in [AUTHENTICATION.md](AUTHENTICATION.md). Keep the static Sites preview separate. Verify the provider email templates and storage access against the intended test project before connecting a live domain.
+
+## Curriculum rollout
+
+Apply the Phase 4 migration to the isolated environment. Verify provider upload limits and private cover, video and resource bucket behaviour with the same authenticated user and service roles used by the server. See [CURRICULUM.md](CURRICULUM.md).
 
 ## Provider setup by phase
 

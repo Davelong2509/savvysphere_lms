@@ -1,20 +1,30 @@
+import Image from "next/image";
 import Link from "next/link";
 import { requireIdentity } from "@/features/auth/identity";
-import { DataTable, EmptyState, PageTitle, Panel, SectionTitle, Status } from "./ui";
+import { ButtonLink, DataTable, EmptyState, PageTitle, Panel, Progress, SectionTitle, Status } from "./ui";
 
 export async function MemberLearning({ view, selected }: { view: "overview" | "courses" | "calendar" | "resources"; selected?: string }) {
   const user = await requireIdentity("student");
   if (view === "calendar") {
-    const { data: events, error } = await user.client.from("cohort_schedule_items")
-      .select("id,title,starts_at,ends_at").eq("status", "published").order("starts_at").limit(100);
-    if (error) throw new Error("Schedule unavailable");
+    const [events, announcements] = await Promise.all([
+      user.client.from("cohort_schedule_items").select("id,title,starts_at,ends_at,join_url").eq("status", "published").order("starts_at").limit(100),
+      user.client.from("announcements").select("id,title,body,publishes_at").eq("status", "published")
+        .lte("publishes_at", new Date().toISOString()).order("publishes_at", { ascending: false }).limit(30),
+    ]);
+    if (events.error || announcements.error) throw new Error("Schedule unavailable");
     const { data: profile } = await user.client.from("profiles").select("time_zone").eq("id", user.id).maybeSingle();
     const format = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: profile?.time_zone ?? "UTC" });
-    return <><PageTitle title="Schedule" description={`Times shown in ${profile?.time_zone ?? "UTC"}.`} /><Panel>
-      <DataTable caption="Cohort schedule" columns={["Session", "Starts", "Ends"]} rows={(events ?? []).map((event) => ({
-        key: event.id, cells: [event.title, format.format(new Date(event.starts_at)), event.ends_at ? format.format(new Date(event.ends_at)) : "—"],
-      }))} />
-    </Panel></>;
+    return <><PageTitle title="Schedule" description={`Times shown in ${profile?.time_zone ?? "UTC"}.`} />
+      <div className="content-flow">
+        <Panel><DataTable caption="Cohort schedule" columns={["Session", "Starts", "Ends", "Join"]} rows={(events.data ?? []).map((event) => ({
+          key: event.id, cells: [event.title, format.format(new Date(event.starts_at)), event.ends_at ? format.format(new Date(event.ends_at)) : "—",
+            event.join_url ? <a className="text-link" key={event.id} href={event.join_url} rel="noreferrer">Join class</a> : "—"],
+        }))} /></Panel>
+        {!!announcements.data?.length && <Panel className="content-panel"><SectionTitle title="Announcements" />
+          {announcements.data.map((item) => <article key={item.id}><h3><strong>{item.title}</strong></h3><p className="curriculum-reading">{item.body}</p></article>)}
+        </Panel>}
+      </div>
+    </>;
   }
   if (view === "resources") {
     const { data, error } = await user.client.from("learning_resources").select("id,title").order("title");
@@ -33,22 +43,40 @@ export async function MemberLearning({ view, selected }: { view: "overview" | "c
   ]);
   if (enrolmentError) throw new Error("Enrolments unavailable");
   const ids = [...new Set((enrolments ?? []).map((enrolment) => enrolment.course_id))];
-  const [courses, lessons] = ids.length ? await Promise.all([
-    user.client.from("courses").select("id,title").in("id", ids),
-    user.client.from("lessons").select("id,title,course_id").in("course_id", ids).order("position"),
-  ]) : [{ data: [] }, { data: [] }];
+  const [courses, groupings, enrolmentPaths] = await Promise.all([
+    ids.length ? user.client.from("courses").select("id,title,summary").in("id", ids) : { data: [], error: null },
+    ids.length ? user.client.from("programme_courses").select("course_id,programmes(id,title,cover_key,status)").in("course_id", ids) : { data: [], error: null },
+    Promise.all((enrolments ?? []).map(async (enrolment) => ({
+      id: enrolment.id, path: await user.client.rpc("lms_learning_path", { current_enrolment: enrolment.id }),
+    }))),
+  ]);
+  if (courses.error || groupings.error || enrolmentPaths.some((entry) => entry.path.error)) throw new Error("Learning paths unavailable");
   return <>
     <PageTitle eyebrow="Student workspace" title={view === "courses" ? "My learning" : `Welcome${profile?.display_name ? `, ${profile.display_name}` : ""}`}
-      description="Your approved and released lessons appear with the programme they belong to." />
+      description="Resume where you left off or explore the lessons released for your enrolment." />
     <div className="content-flow wide-content">
       {enrolments?.length ? enrolments.map((enrolment) => {
-        const title = courses.data?.find((course) => course.id === enrolment.course_id)?.title ?? "Programme enrolment";
-        const visible = enrolment.status === "approved" ? lessons.data?.filter((lesson) => lesson.course_id === enrolment.course_id) ?? [] : [];
+        const course = courses.data?.find((item) => item.id === enrolment.course_id);
+        const programme = groupings.data?.find((item) => item.course_id === enrolment.course_id && item.programmes?.status === "published")?.programmes;
+        const path = enrolmentPaths.find((entry) => entry.id === enrolment.id)?.path.data ?? [];
+        const open = path.filter((lesson) => lesson.available);
+        const resume = open.filter((lesson) => !lesson.completed && lesson.last_opened)
+          .sort((a,b) => Date.parse(b.last_opened)-Date.parse(a.last_opened))[0]
+          ?? open.find((lesson) => !lesson.completed) ?? open[0];
+        const completed = path.filter((lesson) => lesson.completed).length;
         return <Panel className="content-panel" key={enrolment.id}>
-          <SectionTitle title={title}><Status tone={selected === enrolment.id ? "plum" : "neutral"}>{enrolment.status}</Status></SectionTitle>
+          <SectionTitle title={course?.title ?? "Course enrolment"}><Status tone={selected === enrolment.id ? "plum" : "neutral"}>{enrolment.status}</Status></SectionTitle>
+          {programme && <p>{programme.title}</p>}
+          {programme?.cover_key && <Image className="course-cover" src={`/api/curriculum-assets/cover/${programme.id}`} alt="" width={260} height={140} unoptimized />}
           <p>{enrolment.mode === "self_paced" ? "Self-paced" : "Instructor-led"}</p>
-          {visible.length ? <ul className="content-flow">{visible.map((lesson) => <li key={lesson.id}><Link href={`/learn/${lesson.id}`} className="text-link">{lesson.title}</Link></li>)}</ul>
-            : <p>No lessons are available for this enrolment yet.</p>}
+          {!!course?.summary && <p>{course.summary}</p>}
+          {!!path.length && <><Progress label={`Progress in ${course?.title ?? "course"}`} value={Math.round(completed * 100 / path.length)} />
+            <p>{completed} of {path.length} lessons completed</p></>}
+          {resume ? <ButtonLink href={`/learn/${resume.lesson_id}?enrolment=${enrolment.id}`}>Resume learning</ButtonLink>
+            : <p>No lessons are available yet. Check approval, access dates or prerequisites with the Academy.</p>}
+          {view === "courses" && open.length > 0 && <ul className="content-flow">
+            {open.map((lesson) => <li key={lesson.lesson_id}><Link className="text-link" href={`/learn/${lesson.lesson_id}?enrolment=${enrolment.id}`}>{lesson.lesson_title}</Link></li>)}
+          </ul>}
         </Panel>;
       }) : <Panel><EmptyState title="No enrolments yet"><p>Contact the Academy to enrol in a programme.</p></EmptyState></Panel>}
     </div>

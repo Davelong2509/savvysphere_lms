@@ -4,7 +4,7 @@ const knownLesson = "00000000-0000-4600-8000-000000000041";
 
 test("live routes redirect anonymous requests without sending fixture content", async ({ request }) => {
   for (const path of ["/student", "/student/courses", "/student/resources", "/student/calendar",
-    "/settings", "/instructor", "/admin", `/learn/${knownLesson}`, "/learn/data-ownership",
+    "/settings", "/instructor", "/admin", "/curriculum", `/learn/${knownLesson}`, "/learn/data-ownership",
     "/checkout", "/payment-confirmation"]) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(307);
@@ -38,4 +38,12 @@ test("sign-in and invitations fail closed if provider configuration is absent", 
   await expect(page.locator("main").getByRole("alert")).toContainText("This invitation is unavailable");
   const response = await request.get("/onboarding?token=invalid");
   expect(response.headers()["referrer-policy"]).toBe("no-referrer");
+});
+
+
+test("curriculum media endpoints reject anonymous range requests", async ({ request }) => {
+  const response = await request.get(`/api/curriculum-assets/media/${knownLesson}`, { headers: { Range: "bytes=0-50" } });
+  expect(response.status()).toBe(401);
+  expect(await response.body()).toHaveLength(0);
+  expect(response.headers()["cache-control"]).toContain("no-store");
 });

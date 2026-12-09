@@ -66,7 +66,8 @@ export function Workspace({ children, account }: { children: ReactNode; account?
 
   const isCurrent = (url: string) => path === url || (url === "/student/courses" && path.startsWith("/learn/"));
   const scopedStaff = staffLinks.filter((link) => !account || hasRole(account.roles, link.url === "/admin" ? "admin" : "instructor"));
-  const scopedSearch = account ? [...studentLinks, ...scopedStaff, { title: "Account settings", url: "/settings" }] : searchItems;
+  const curriculumLink = scopedStaff.length && account ? [{ title: "Curriculum editor", url: "/curriculum", icon: ClipboardCheck }] : [];
+  const scopedSearch = account ? [...studentLinks, ...scopedStaff, ...curriculumLink, { title: "Account settings", url: "/settings" }] : searchItems;
   const matches = scopedSearch.filter((item) => item.title.toLowerCase().includes(search.trim().toLowerCase()));
 
   useEffect(() => {
@@ -104,7 +105,7 @@ export function Workspace({ children, account }: { children: ReactNode; account?
           <Icon size={18} strokeWidth={1.7} aria-hidden="true" />{title}
         </Link>)}
         {scopedStaff.length > 0 && <p className="nav-label nav-label--section">{account ? "Staff workspace" : "Staff preview"}</p>}
-        {scopedStaff.map(({ title, url, icon: Icon }) => <Link key={url} href={url} aria-current={isCurrent(url) ? "page" : undefined} onClick={() => setSidebar(false)}>
+        {[...scopedStaff, ...curriculumLink].map(({ title, url, icon: Icon }) => <Link key={url} href={url} aria-current={isCurrent(url) ? "page" : undefined} onClick={() => setSidebar(false)}>
           <Icon size={18} strokeWidth={1.7} aria-hidden="true" />{title}
         </Link>)}
       </nav>

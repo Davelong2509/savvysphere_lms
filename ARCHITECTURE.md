@@ -22,6 +22,10 @@ Fixture reads are isolated in the preview feature. Simulated actions change only
 
 The session proxy refreshes Supabase cookies and keeps protected responses private. Server-side identity verifies the token then checks the current role, account, session and MFA status through PostgreSQL. Workspace routes and individual lesson and resource endpoints require this identity. Member content is fetched with the user-scoped client. The service client is confined to trusted identity, onboarding and administration operations. See [AUTHENTICATION.md](AUTHENTICATION.md).
 
+## Phase 4 curriculum services
+
+The staff editor uses authenticated RPCs with private PostgreSQL scope checks. Publication, cohort release and prerequisites are evaluated by the same database functions used by RLS and protected file routes. Ordered sibling writes and prerequisite graph updates use transactions. The learner path exposes locked titles without revealing content and stores progress per enrolment. See [CURRICULUM.md](CURRICULUM.md).
+
 ## Planned application boundaries
 
 Start with a modular monolith. Keep route handlers and server actions thin and put business rules beside their owning feature. Introduce a database client, authorization layer and provider adapters when they have real callers. Prefer PostgreSQL constraints and transactions over coordination across services. Keep media transfer out of web requests.

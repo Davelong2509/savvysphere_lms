@@ -34,8 +34,8 @@ Confirm staff approval turnaround, refund and dispute rules, entitlement duratio
 | 1. Foundation and database | Separate repository, runnable Next.js app, schema and types, scoped RLS, private Storage policies, local migration verification and development commit. |
 | 2. Premium UI and design system | Responsive role-specific and transactional layouts, reusable interface components and isolated development fixtures. |
 | 3. Authentication and role-based access | Supabase identity and session integration, email verification, invitations, password flows, MFA, staff provisioning and scoped API authorization. |
-| 3. Catalogue and learning access | Course and cohort management, release rules, learner dashboard, private resources, progress and cross-cohort denial tests. |
-| 4. Payments and enrolment | Stripe test checkout, verified event processing, refund handling rules, staff approval, email invitations and optional WhatsApp handoff. |
+| 4. Curriculum and cohorts | Database-backed programme and course authoring, ordering, pricing, schedules, server-side release rules, prerequisites and learner progress. |
+| Payments and enrolment integration | Stripe test checkout, webhook-driven payment verification, refunds, approval and email. |
 | 5. Video and live teaching | Signed Bunny playback, cohort Zoom schedules, recording ingest with retries and publication controls, captions and end-to-end provider tests. |
 | 6. Assessment and completion | Assessments, upload validation, feedback, deadlines, milestones and certificate issue/revocation. |
 | 7. Release readiness | Accessibility review, security and privacy checks, operational runbooks, recovery drill and owner-approved launch. |

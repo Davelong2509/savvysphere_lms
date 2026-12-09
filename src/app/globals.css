@@ -324,3 +324,20 @@ h1, h2, h3, p, figure, dl, dd { margin: 0; }
 .account-admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px),1fr)); gap: 1rem; align-items: start; }
 .profile-sign-out { width: 100%; padding: .55rem .65rem; border-radius: 6px; text-align: left; font-size: .875rem; }
 .profile-sign-out:hover { background: var(--plum-light); }
+
+.editor-tabs, .editor-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.editor-tabs { margin-block: .8rem 1.4rem; }
+.editor-details { border: 1px solid var(--edge); border-radius: var(--radius); background: var(--surface); }
+.editor-details > summary { padding: .75rem 1rem; font-weight: 800; min-height: 44px; }
+.editor-details > div { padding: .8rem 1rem 1rem; border-top: 1px solid var(--edge); }
+.editor-order { display: grid; gap: .5rem; padding: 0; margin: 0; list-style: none; }
+.editor-order li { display: flex; align-items: center; gap: .4rem; padding: .2rem .5rem; border: 1px solid var(--edge); border-radius: 6px; }
+.editor-order li[draggable="true"] { cursor: grab; }
+.editor-order li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.editor-order li > .icon-button:disabled { opacity: .35; cursor: default; }
+.field textarea { min-width: 0; width: 100%; padding: .6rem .7rem; border: 1px solid #cfc2cd; border-radius: 6px; font: inherit; }
+.editor-fieldset { display: grid; gap: .45rem; border: 1px solid var(--edge); border-radius: 7px; padding: .7rem; }
+.editor-fieldset label { display: flex; gap: .55rem; align-items: center; }
+.curriculum-reading { white-space: pre-wrap; overflow-wrap: anywhere; }
+.course-cover { display: block; max-width: 100%; height: auto; border-radius: 7px; }
+.lesson-row--locked { color: var(--muted); }

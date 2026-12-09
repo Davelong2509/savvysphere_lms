@@ -25,3 +25,6 @@ Instructor visibility follows cohort assignment for student records. Shared cour
 Private buckets are `lms-learning-resources` and `lms-assignment-submissions`. Downloads require both a corresponding LMS record and a current authorisation decision. Submission files require the clearance flag. Direct client uploads, replacement, deletion and bucket visibility changes are restricted. Planned server-side upload handling must validate file content and scan for unsafe files before setting clearance. Use short-lived URLs if a later signed-download flow is introduced and account for URL validity after revocation.
 
 References [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Storage access control](https://supabase.com/docs/guides/storage/security/access-control) · [Database types](https://supabase.com/docs/guides/api/rest/generating-types)
+
+
+Phase 4 grants global course authoring and pricing to administrators. Instructors can author within assigned courses and manage schedules, releases, deadlines and announcements for assigned cohorts. The shared release policy guards learner reads, asset delivery and progress mutations. Assessment answer keys are returned only to authorised course staff through a scoped procedure. See [CURRICULUM.md](CURRICULUM.md).
