@@ -47,3 +47,5 @@ Apply the dashboard migration after the curriculum migration. Smoke-test student
 ## Stripe sandbox rollout
 
 Use an isolated Supabase environment and the sandbox key and signing secret documented in [PAYMENTS.md](PAYMENTS.md). Configure the webhook destination, verify it with Stripe test cards and confirm database role separation. Keep email delivery opt-in.
+
+For guest checkout, disable public signups in the hosted Supabase Auth configuration. The server provisions paid learners through the Auth Admin API. Configure the Stripe signing secret and sandbox invitation settings described in [PAYMENTS.md](PAYMENTS.md) on the development Preview.

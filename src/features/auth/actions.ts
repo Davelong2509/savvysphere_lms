@@ -45,23 +45,6 @@ export async function signIn(_state: FormResult, form: FormData): Promise<FormRe
   redirect(next ?? dashboardFor(context.role_codes));
 }
 
-export async function register(_state: FormResult, form: FormData): Promise<FormResult> {
-  const client = await publicAuth();
-  if (!client) return unavailable;
-  const email = validEmail(form.get("email"));
-  const password = form.get("password");
-  if (!email || !passwordValid(password)) return { error: "Enter a valid email address and a password of at least 12 characters (72 bytes maximum)." };
-  let origin: string;
-  try { origin = accountOrigin(); } catch { return unavailable; }
-  const { data, error } = await client.auth.signUp({
-    email, password, options: { emailRedirectTo: new URL("/account/confirm", origin).href },
-  });
-  // A misconfigured provider must not leave an unverified registration signed in.
-  if (data.session) await client.auth.signOut({ scope: "local" });
-  if (error?.status === 429) return { error: "Too many attempts. Please wait and try again." };
-  return { notice: "If this address can register, check your email for a confirmation link. Course access requires a separate enrolment." };
-}
-
 export async function forgotPassword(_state: FormResult, form: FormData): Promise<FormResult> {
   const client = await publicAuth();
   if (!client) return unavailable;

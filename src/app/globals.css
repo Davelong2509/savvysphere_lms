@@ -418,3 +418,12 @@ h1, h2, h3, p, figure, dl, dd { margin: 0; }
 .checkbox-row, .actions-row { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
 .checkbox-row { align-items: start; flex-wrap: nowrap; }
 .checkbox-row input { margin-top: .35rem; accent-color: var(--plum); }
+
+.checkout-paths { display: grid; gap: .85rem; min-width: 0; border: 0; padding: 0; }
+.checkout-paths legend { font-weight: 750; margin-bottom: .7rem; }
+.checkout-path { display: grid; gap: .45rem; padding: 1rem; border: 1px solid var(--edge); border-radius: 12px; }
+.checkout-path > svg { color: var(--plum, #62385d); }
+.checkout-path h3, .checkout-path p { margin: 0; }
+.checkout-path-option { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .65rem; padding: .75rem; border: 1px solid var(--edge); border-radius: 8px; cursor: pointer; }
+.checkout-path-option:has(:checked) { border-color: #62385d; background: #f5edf5; }
+.checkout-path-option small { display: block; color: var(--muted); }

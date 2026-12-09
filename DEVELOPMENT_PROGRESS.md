@@ -1,5 +1,12 @@
 # Development progress
 
+## Phase 6 guest checkout — 10 December 2026
+
+- Added public, database-backed path selection and order review. The development catalogue shows self-paced at £1 and tutor-led at £2. Returning learners can use their existing accounts.
+- The signed Stripe webhook verifies payment before account provisioning. Tutor-led test enrolments wait for staff approval before the invitation can be issued. Guest order status requires the purchasing browser cookie.
+- Applied the guest checkout migration to the development database. Verified catalogue prices, approval modes and anonymous denial of direct guest status RPC access. Locally, all seven migrations applied to clean PostgreSQL, all 13 checkout SQL groups and 21 unit tests passed, and lint, TypeScript and build passed.
+- Hosted acceptance still requires a real sandbox purchase and an invitation received at a controlled test mailbox. Confirm the Vercel Preview signing secret and Resend settings, and disable public signups in hosted Supabase Auth. Keep Phase 7 gated on hosted acceptance.
+
 ## Hosted development connection — 9 December 2026
 
 **Status** Connected and deployed on the `development` Preview only. Production remains untouched.
@@ -23,7 +30,7 @@
 
 ## Phase 6 — Sandbox payments and enrolment · 9 December 2026
 
-**Status** Implemented and verified locally on the development branch. Stripe-hosted sandbox acceptance remains pending credentials.
+**Status** Checkout and fulfilment logic implemented and covered by local tests. Actual Stripe-hosted webhook delivery is not yet independently verified.
 
 - Added signed-in, server-priced Checkout with GBP by default, configured currencies, offering discounts, terms acceptance and test-mode guards.
 - Added signed-webhook verification, canonical Stripe reconciliation, durable event idempotency, payment history, test receipts, and optional WhatsApp confirmation.
@@ -37,6 +44,14 @@
 | Authenticated browser and signed webhook | Verified purchase, payment delay, duplicate event, receipt, ownership, aggregate report, refund access hold, decline and cancellation with a local Stripe API fixture and real PostgreSQL/PostgREST. |
 
 Hosted Stripe sandbox and Resend acceptance require an isolated configured Supabase project, a Stripe sandbox key and endpoint signing secret, and controlled test mailboxes. The local Stripe fixture does not validate external provider delivery. No production checkout or instalment processing was activated. No hosted migration or deployment was performed.
+
+### Phase 6 verification follow-up — 9 December 2026
+
+- Confirmed the connected Supabase development project is `ACTIVE_HEALTHY` and the authenticated checkout catalogue returns two clearly marked test choices: self-paced at **£1.00 GBP** with automatic approval after verified payment, and tutor-led at **£2.00 GBP** for a future cohort with manual approval. These are development-only records; do not treat them as Academy programme prices.
+- Re-ran Vitest (**21 passed**), ESLint, TypeScript and the production build (**passed**). Re-ran the isolated PostgreSQL checkout security suite (**10 test groups passed**), including failed, cancelled, delayed, duplicate and verified payment states, ownership checks, approval separation and refund/dispute handling.
+- Opened the deployed `development` checkout route. Anonymous visitors are redirected to sign-in, as intended by the current account-first checkout flow. Signing in by itself never grants paid-course access; the entitlement remains bound to the specific offering and, for tutor-led learning, the selected cohort. Existing students use the same account for later purchases. Guest checkout and post-purchase account creation are not currently implemented.
+- The bundled Chromium executable was unavailable in this verification environment, so the browser payment simulation could not be rerun here. Unit and database tests do not verify Stripe’s external delivery. A real test-mode event delivery and matching order status in `/admin/payments` are still required before calling the hosted webhook operational. The Vercel environment value could not be confirmed from this run; keep `STRIPE_WEBHOOK_SECRET` server-side and Preview-only, and do not copy it into source control or chat.
+- Supabase’s security advisor reports leaked-password protection disabled. Enable it in the development Auth settings before treating the authentication configuration as release-ready.
 
 ## Phase 5 — Student, instructor and administrator dashboards · 9 December 2026
 

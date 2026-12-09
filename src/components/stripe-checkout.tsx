@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
-import { redirect } from "next/navigation";
+import { BookOpen, Users, ShieldCheck } from "lucide-react";
+import { serviceClient } from "@/features/auth/client";
 import { ActionForm } from "@/components/auth-forms";
 import { Button, Field, PageTitle, Panel, SectionTitle, Status } from "@/components/ui";
 import { identity, requireIdentity } from "@/features/auth/identity";
@@ -12,12 +12,11 @@ import { money, queryValue, timeFormatter, type Query } from "@/features/dashboa
 import { safeSupportUrl } from "@/features/dashboard/format";
 
 export async function StripeCheckout({ query }: { query: Query }) {
-  if (authConfig() && !(await identity())) redirect("/sign-in?next=%2Fcheckout");
-  const user = await requireIdentity("student");
+  const user = await identity() ? await requireIdentity("student") : null;
   const setup = paymentSetup();
   const title = <PageTitle title="Programme checkout" eyebrow="SavvySphere Academy" description="Choose your learning path and review your test order." />;
-  if (!setup) return <Panel className="content-panel">{title}<p role="status">Stripe sandbox checkout is awaiting Academy configuration.</p></Panel>;
-  const catalogue = await user.client.rpc("lms_checkout_catalogue").order("programme_title").order("course_title").order("starts_at");
+  if (!authConfig() || !process.env.SUPABASE_SECRET_KEY) return <Panel className="content-panel">{title}<p role="status">Stripe sandbox checkout is awaiting Academy configuration.</p></Panel>;
+  const catalogue = await (user ? user.client.rpc("lms_checkout_catalogue") : serviceClient().rpc("lms_guest_catalogue")).order("programme_title").order("course_title").order("starts_at");
   if (catalogue.error) throw new Error("Checkout catalogue could not be loaded");
   const currencies = checkoutCurrencies();
   const choices = (catalogue.data ?? []).filter((item) => currencies.has(item.currency)).sort((a, b) =>
@@ -28,29 +27,40 @@ export async function StripeCheckout({ query }: { query: Query }) {
   const discount = queryValue(query, "discount").trim().slice(0, 32);
   const code = discountCode(discount);
   const date = timeFormatter("Europe/London");
-  const quote = choice && (!discount || code) ? await user.client.rpc("lms_checkout_quote", {
+  const quote = choice && (!discount || code) ? await (user?.client ?? serviceClient()).rpc(user ? "lms_checkout_quote" : "lms_guest_quote", {
     programme: choice.programme_id, price: choice.price_id, discount: code ?? "", ...(choice.cohort_id ? { cohort: choice.cohort_id } : {}),
   }).maybeSingle() : null;
-  const [profile, auth] = await Promise.all([
+  const [profile, auth] = user ? await Promise.all([
     user.client.from("profiles").select("display_name").eq("id", user.id).maybeSingle(),
     user.client.auth.getUser(),
-  ]);
-  const email = auth.data.user?.email;
+  ]) : [null, null];
+  const email = auth?.data.user?.email;
   const terms = safeSupportUrl(process.env.ACADEMY_TERMS_URL ?? null);
   const privacy = safeSupportUrl(process.env.ACADEMY_PRIVACY_URL ?? null);
   return <>
     {title}
+    {!user && <p>Already enrolled? <Link className="text-link" href="/sign-in?next=%2Fcheckout">Sign in to your Academy account</Link>.</p>}
     <div className="checkout-layout">
       <Panel className="content-panel">
         <SectionTitle title="Learning path" />
         {choices.length ? <form action="/checkout" method="get" className="settings-form">
-          <div className="field"><label htmlFor="checkout-selection">Programme, learning path and currency</label>
-            <select id="checkout-selection" name="selection" defaultValue={selection || ""} required className="checkout-select">
-              <option value="" disabled>Choose a learning path</option>
-              {choices.map((item) => <option value={encode(item)} key={encode(item)}>
-                {item.programme_title} · {item.course_title} · {item.cohort_name ?? "Self-paced"} · {money(item.amount_minor, item.currency)} {item.currency}
-              </option>)}
-            </select></div>
+          <fieldset className="checkout-paths">
+            <legend>Choose how you want to learn</legend>
+            {(["self_paced", "instructor_led"] as const).map((mode) => {
+              const options = choices.filter((item) => item.delivery === mode);
+              const Icon = mode === "self_paced" ? BookOpen : Users;
+              return <div className="checkout-path" key={mode}>
+                <Icon size={24} aria-hidden="true" />
+                <h3>{mode === "self_paced" ? "Self-paced" : "Learn with a tutor"}</h3>
+                <p>{mode === "self_paced" ? "Study independently on your own schedule." : "Join a cohort with scheduled sessions and tutor guidance."}</p>
+                {options.length ? options.map((item) => <label className="checkout-path-option" key={encode(item)}>
+                  <input type="radio" name="selection" value={encode(item)} defaultChecked={selection === encode(item)} required />
+                  <span>{item.programme_title}<small>{item.course_title}{item.cohort_name ? ` · ${item.cohort_name}` : ""}</small></span>
+                  <strong>{money(item.amount_minor, item.currency)}</strong>
+                </label>) : <p>No places available for this path.</p>}
+              </div>;
+            })}
+          </fieldset>
           <Field id="checkout-discount" name="discount" label="Discount code (optional)" defaultValue={discount} maxLength={32} autoComplete="off" />
           <Button type="submit" tone="secondary">Review order</Button>
         </form> : <p>No learning paths are currently available for test checkout.</p>}
@@ -66,22 +76,23 @@ export async function StripeCheckout({ query }: { query: Query }) {
         <Status tone="plum">Stripe sandbox · No real charge</Status>
         {!choice && <p>Select a learning path to review the price.</p>}
         {choice && (!quote?.data || quote.error) && <p role="alert">This discount could not be applied. Check the code or clear it and review again.</p>}
-        {choice && quote?.data && email && <>
+        {choice && quote?.data && (!user || email) && <>
           {quote.data.total_minor !== quote.data.subtotal_minor && <div className="totals">
             <span>Discount ({code})</span><strong>−{money(quote.data.subtotal_minor - quote.data.total_minor, choice.currency)}</strong></div>}
           <div className="totals"><span>Test payment total</span><strong>{money(quote.data.total_minor, choice.currency)} {choice.currency}</strong></div>
-          <ActionForm action={createCheckout} label="Continue to Stripe test checkout">
+          {!setup ? <p role="status">Stripe sandbox checkout is awaiting Academy configuration.</p> : <ActionForm action={createCheckout} label="Confirm and continue to Stripe">
             <input type="hidden" name="programme" value={choice.programme_id} />
             <input type="hidden" name="price" value={choice.price_id} />
             <input type="hidden" name="cohort" value={choice.cohort_id ?? ""} />
             <input type="hidden" name="discount" value={code ?? ""} />
             <input type="hidden" name="total" value={quote.data.total_minor} />
-            <Field id="checkout-name" name="name" label="Full name" autoComplete="name" defaultValue={profile.data?.display_name ?? ""} required maxLength={120} />
-            <Field id="checkout-email" type="email" label="Verified account email" value={email} readOnly />
+            <Field id="checkout-name" name="name" label="Full name" autoComplete="name" defaultValue={profile?.data?.display_name ?? ""} required maxLength={120} />
+            {user ? <Field id="checkout-email" type="email" label="Verified account email" value={email} readOnly />
+              : <Field id="checkout-email" name="email" type="email" autoComplete="email" label="Email for your Academy invitation" required maxLength={254} />}
             <Field id="checkout-whatsapp" name="whatsapp" type="tel" label="WhatsApp number (optional)" autoComplete="tel"
               placeholder="+447700900000" hint="Use international format, including the plus sign." maxLength={16} />
             <details className="checkout-terms"><summary>Sandbox terms and data use</summary>
-              <p>Use only Stripe test payment details. Your Academy account email, name and optional WhatsApp number are recorded for the test order. Stripe hosts card entry. Access depends on verified payment and the selected approval mode.</p>
+              <p>Use only Stripe test payment details. Your email, name and optional WhatsApp number are recorded for the test order. Stripe hosts card entry. Access depends on verified payment and the selected approval mode.</p>
               <small>Version {checkoutTerms}</small>
             </details>
             {(terms || privacy) && <p className="account-links">
@@ -89,9 +100,9 @@ export async function StripeCheckout({ query }: { query: Query }) {
               {privacy && <Link className="text-link" href={privacy}>Privacy policy</Link>}
             </p>}
             <label className="checkbox-row"><input type="checkbox" name="accept" required /> I accept the sandbox terms and applicable Academy policies.</label>
-          </ActionForm>
+          </ActionForm>}
         </>}
-        {choice && quote?.data && !email && <p role="alert">Your verified email could not be loaded. Sign in again before checking out.</p>}
+        {choice && quote?.data && user && !email && <p role="alert">Your verified email could not be loaded. Sign in again before checking out.</p>}
       </Panel>
     </div>
   </>;

@@ -407,6 +407,7 @@ export type Database = {
           discount_code: string | null
           dispute_status: string | null
           expires_at: string
+          guest_digest: string | null
           learner_name: string
           manual_approval: boolean
           observation: number
@@ -432,6 +433,7 @@ export type Database = {
           discount_code?: string | null
           dispute_status?: string | null
           expires_at: string
+          guest_digest?: string | null
           learner_name: string
           manual_approval: boolean
           observation?: number
@@ -456,6 +458,7 @@ export type Database = {
           discount_code?: string | null
           dispute_status?: string | null
           expires_at?: string
+          guest_digest?: string | null
           learner_name?: string
           manual_approval?: boolean
           observation?: number
@@ -1462,7 +1465,7 @@ export type Database = {
           price_id: string
           reference: string
           status: Database["public"]["Enums"]["order_state"]
-          student_id: string
+          student_id: string | null
           total_minor: number
           updated_at: string
         }
@@ -1475,7 +1478,7 @@ export type Database = {
           price_id: string
           reference?: string
           status?: Database["public"]["Enums"]["order_state"]
-          student_id: string
+          student_id?: string | null
           total_minor: number
           updated_at?: string
         }
@@ -1487,7 +1490,7 @@ export type Database = {
           price_id?: string
           reference?: string
           status?: Database["public"]["Enums"]["order_state"]
-          student_id?: string
+          student_id?: string | null
           total_minor?: number
           updated_at?: string
         }
@@ -2279,6 +2282,22 @@ export type Database = {
         Args: { session_id: string; target: string }
         Returns: boolean
       }
+      lms_guest_catalogue: Database["public"]["Functions"]["lms_checkout_catalogue"]
+      lms_guest_quote: Database["public"]["Functions"]["lms_checkout_quote"]
+      lms_guest_status: {
+        Args: { purchase_reference: string; browser_digest: string }
+        Returns: Database["public"]["Functions"]["lms_checkout_status"]["Returns"]
+      }
+      lms_guest_prepare: {
+        Args: Database["public"]["Functions"]["lms_checkout_prepare"]["Args"] & { email: string; browser_digest: string }
+        Returns: string
+      }
+      lms_guest_paid_account: {
+        Args: { target: string }
+        Returns: { recipient: string; learner: string | null }[]
+      }
+      lms_guest_bind: { Args: { target: string; learner: string }; Returns: undefined }
+      lms_guest_invitation: { Args: { target: string; digest: string }; Returns: string | null }
       lms_checkout_catalogue: {
         Args: Record<PropertyKey, never>
         Returns: {

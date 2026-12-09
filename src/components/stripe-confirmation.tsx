@@ -1,7 +1,7 @@
 import { ReceiptText } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { identity, requireIdentity } from "@/features/auth/identity";
-import { authConfig } from "@/features/auth/config";
+import { guestStatus } from "@/features/payments/guest";
 import { validUuid } from "@/features/auth/policy";
 import { manageCheckout } from "@/features/payments/actions";
 import { stripeReceiptUrl, whatsappLink } from "@/features/payments/policy";
@@ -12,15 +12,14 @@ import { ButtonLink, PageTitle, Panel, Status } from "@/components/ui";
 
 export async function StripeConfirmation({ query }: { query: Query }) {
   const reference = queryValue(query, "reference");
-  if (validUuid(reference) && authConfig() && !(await identity())) {
-    redirect(`/sign-in?next=${encodeURIComponent(`/payment-confirmation?reference=${reference}`)}`);
-  }
-  const user = await requireIdentity("student");
   if (!reference) return <Panel className="confirmation"><PageTitle title="Payment status" description="Select a programme or open an order from your payment history." />
     <ButtonLink href="/checkout">Browse programmes</ButtonLink></Panel>;
   if (!validUuid(reference)) notFound();
-  const { data, error } = await user.client.rpc("lms_checkout_status", { purchase_reference: reference }).maybeSingle();
-  if (error) throw new Error("The payment could not be loaded");
+  const guest = await guestStatus(reference);
+  if (!guest && !(await identity())) redirect(`/sign-in?next=${encodeURIComponent(`/payment-confirmation?reference=${reference}`)}`);
+  const own = guest ? null : await (await requireIdentity("student")).client.rpc("lms_checkout_status", { purchase_reference: reference }).maybeSingle();
+  if (own?.error) throw new Error("The payment could not be loaded");
+  const data = guest ?? own?.data;
   if (!data) notFound();
   const paid = data.checkout_state === "paid";
   const completed = ["paid", "partially_refunded", "refunded", "disputed", "dispute_lost"].includes(data.checkout_state);
@@ -50,12 +49,12 @@ export async function StripeConfirmation({ query }: { query: Query }) {
       <div><dt>Enrolment status</dt><dd><Status tone={data.entitlement_status === "active" ? "positive" : "plum"}>{enrolment}</Status></dd></div>
     </dl>
     {data.review_required ? <p>The Academy will review this order and advise on next steps.</p>
-      : paid ? <p>{data.entitlement_status === "active" ? "Your learning workspace is ready." : "The Academy will email you after reviewing your enrolment."}</p>
+      : paid ? <p>{data.entitlement_status === "active" ? guest ? "Your enrolment is approved. Check the registered email for your next step." : "Your learning workspace is ready." : "The Academy will email you after reviewing your enrolment."}</p>
         : <p>{checkoutClosed ? "You can choose a new learning path to start again." : "Refresh this page for the latest verified Stripe status."}</p>}
     <div className="actions-row">
       {whatsapp && <a className="button button--primary" href={whatsapp} target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a>}
       {receipt && <a className="button button--secondary" href={receipt} target="_blank" rel="noopener noreferrer">View test receipt</a>}
-      <ButtonLink href="/student" tone={whatsapp ? "secondary" : "primary"}>Return to workspace</ButtonLink>
+      {!guest && <ButtonLink href="/student" tone={whatsapp ? "secondary" : "primary"}>Return to workspace</ButtonLink>}
       {!checkoutClosed && <ButtonLink href={`/payment-confirmation?reference=${reference}`} tone="secondary">Refresh status</ButtonLink>}
       {checkoutClosed && !completed && <ButtonLink href="/checkout" tone="secondary">Start again</ButtonLink>}
     </div>

@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { ActionForm, EmailField, MfaChallenge, MfaSetup, PasswordField } from "@/components/auth-forms";
 import { Button, ButtonLink, PageTitle, Panel } from "@/components/ui";
-import { confirmEmail, forgotPassword, register, removeMfa, resetPassword, signOut } from "@/features/auth/actions";
+import { confirmEmail, forgotPassword, removeMfa, resetPassword, signOut } from "@/features/auth/actions";
 import { authConfig, previewMode } from "@/features/auth/config";
 import { identity } from "@/features/auth/identity";
 import { signInContinuation } from "@/features/auth/policy";
@@ -22,6 +22,7 @@ export default async function AccountPage({ params, searchParams }: Props) {
     </Panel>;
   }
 
+  if (step === "register") redirect("/checkout");
   if (!authConfig()) redirect("/sign-in");
 
   if (step === "mfa") {
@@ -47,7 +48,6 @@ export default async function AccountPage({ params, searchParams }: Props) {
   }
 
   const forms = {
-    register: { title: "Create an account", message: "Verify your email to sign in. Course access is granted through enrolment.", action: register, label: "Create account", email: true, password: true },
     "forgot-password": { title: "Forgot password", message: "Request a reset link for the email address registered with the Academy.", action: forgotPassword, label: "Send reset link", email: true, password: false },
     "reset-password": { title: "Set a new password", message: "Use the link from your reset email to set a new password.", action: resetPassword, label: "Change password", email: false, password: true },
     confirm: { title: "Confirm your email", message: "Confirm that this email address belongs to you.", action: confirmEmail, label: "Confirm email", email: false, password: false },

@@ -1,7 +1,9 @@
 import "server-only";
 import Stripe from "stripe";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { accountOrigin, authConfig, previewMode } from "@/features/auth/config";
+import { bindPaidGuest } from "./guest";
+import { sendOnboardingEmail } from "@/features/auth/mail";
 import { serviceClient } from "@/features/auth/client";
 import { validUuid } from "@/features/auth/policy";
 import { allowedCurrencies, checkoutState, isStripeTestKey, isTestSession, stripeReceiptUrl } from "./policy";
@@ -27,7 +29,7 @@ export function checkoutCurrencies() {
 
 export async function paymentOrder(id: string) {
   const { data, error } = await serviceClient().from("checkout_orders").select(
-    "order_id,stripe_session_id,checkout_state,programme_title,course_title,registered_email,expires_at,orders!inner(reference,student_id,currency,total_minor,status)",
+    "order_id,guest_digest,stripe_session_id,checkout_state,programme_title,course_title,registered_email,expires_at,orders!inner(reference,student_id,currency,total_minor,status)",
   ).eq("order_id", id).maybeSingle();
   if (error) throw new Error("Test order lookup failed");
   return data;
@@ -183,6 +185,7 @@ export async function reconcileStripe(order: PaymentOrder, event?: Stripe.Event)
     },
   });
   if (error) throw new Error("Stripe state could not be recorded");
+  if (state === "paid" && order.guest_digest && !order.orders.student_id) await bindPaidGuest(order.order_id);
 }
 
 export function isQueueAuthorised(header: string | null) {
@@ -199,6 +202,22 @@ export async function deliverCheckoutEmail(target?: string) {
   const { data, error } = await service.rpc("lms_checkout_email_claim", target ? { target } : {});
   if (error) throw new Error("Checkout email queue unavailable");
   await Promise.all((data ?? []).map(async (entry) => {
+    const secret = process.env.PAYMENT_QUEUE_SECRET;
+    const order = await paymentOrder(entry.order_id);
+    if (order?.guest_digest) {
+      if (!secret || secret.length < 32) throw new Error("Guest invitation queue is not configured");
+      const token = createHmac("sha256", secret).update(`academy-guest-invitation:${entry.order_id}`).digest("base64url");
+      const digest = createHash("sha256").update(token).digest("hex");
+      const invitation = await service.rpc("lms_guest_invitation", { target: entry.order_id, digest });
+      if (invitation.error) throw new Error("Guest invitation could not be issued");
+      if (!invitation.data) throw new Error("Guest invitation is unavailable");
+      if (invitation.data !== "00000000-0000-0000-0000-000000000000") {
+        await sendOnboardingEmail(entry.recipient, token, invitation.data);
+        const sent = await service.rpc("lms_checkout_email_sent", { target: entry.order_id });
+        if (sent.error) throw new Error("Checkout mail could not be marked sent");
+        return;
+      }
+    }
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json",
         "Idempotency-Key": `savvy-test-enrolment-${entry.order_id}` },

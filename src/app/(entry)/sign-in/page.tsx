@@ -23,7 +23,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           {next && <input type="hidden" name="next" value={next} />}
           <EmailField /><PasswordField current />
         </ActionForm>
-        <div className="entry-alternative account-links"><Link className="text-link" href="/account/forgot-password">Forgot your password?</Link><Link className="text-link" href="/account/register">Create an account</Link></div>
+        <div className="entry-alternative account-links"><Link className="text-link" href="/account/forgot-password">Forgot your password?</Link><Link className="text-link" href="/checkout">Browse programmes</Link></div>
       </> : <p className="inline-notice" role="status">Authentication is awaiting Academy configuration.</p>}
     </Panel>
   </div>;

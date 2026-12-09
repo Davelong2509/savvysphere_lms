@@ -4,13 +4,21 @@ const knownLesson = "00000000-0000-4600-8000-000000000041";
 
 test("live routes redirect anonymous requests without sending fixture content", async ({ request }) => {
   for (const path of ["/student", "/student/courses", "/student/resources", "/student/calendar",
-    "/settings", "/instructor", "/admin", "/curriculum", `/learn/${knownLesson}`, "/learn/data-ownership",
-    "/checkout", "/payment-confirmation"]) {
+    "/settings", "/instructor", "/admin", "/curriculum", `/learn/${knownLesson}`, "/learn/data-ownership"]) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(307);
     expect(response.headers().location).toBe("/sign-in");
     expect(await response.text()).not.toContain("Data ownership and stewardship");
   }
+});
+
+test("public checkout stays available without exposing private data", async ({ request }) => {
+  const checkout = await request.get("/checkout", { maxRedirects: 0 });
+  expect(checkout.status()).toBe(200);
+  expect(await checkout.text()).toContain("Stripe sandbox checkout is awaiting Academy configuration.");
+  const order = await request.get("/payment-confirmation?reference=00000000-0000-4600-8000-000000000099", { maxRedirects: 0 });
+  expect(order.status()).toBe(307);
+  expect(order.headers().location).toContain("/sign-in?next=");
 });
 
 test("protected APIs reject anonymous and fabricated cookies", async ({ request }) => {

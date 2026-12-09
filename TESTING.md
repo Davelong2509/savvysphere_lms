@@ -75,3 +75,5 @@ Run `npm run verify`, `npm run test:e2e` and `supabase test db` against the isol
 ## Phase 6 payment verification
 
 The checkout SQL suite covers quote and channel authorisation, duplicate attempts and events, verified delayed settlement, cancellations and declines, refund and dispute policy, existing learner access, queue leasing and administration. Vitest verifies Stripe’s signature parser with synthetic signed payloads, live-mode rejection and checkout policy. Run the provider sandbox acceptance matrix in [PAYMENTS.md](PAYMENTS.md) when a sandbox is configured.
+
+Run `guest_checkout.test.sql` with the isolated development fixtures to verify browser-bound order status, duplicate prevention, account provisioning after verified payment, the manual invitation gate and entitlement scope. In the hosted sandbox, open checkout in a private window and complete the £1 and £2 paths with controlled test addresses. Confirm the tutor-led invitation only arrives after approval.
