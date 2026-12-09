@@ -28,3 +28,21 @@ Use synthetic fixtures and isolated provider accounts. Record which provider pat
 ## Tooling references
 
 [Next.js App Router](https://nextjs.org/docs/app/getting-started/installation) · [Tailwind CSS with Next.js](https://tailwindcss.com/docs/installation/framework-guides/nextjs) · [Vitest](https://vitest.dev/guide/) · [Playwright web server](https://playwright.dev/docs/test-webserver) · [GitHub Actions for Node.js](https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs)
+
+## Phase 1 database joins and policy tests
+
+Use the Supabase CLI 3.5.0, Docker or Podman, and `psql`. These commands reset the dedicated local development database. The seed includes synthetic accounts with no login credentials.
+
+```bash
+supabase start
+supabase db reset --no-seed
+PGPASSWORD=postgres psql \
+  --host=127.0.0.1 --port=54322 --username=postgres --dbname=postgres \
+  --set=ON_ERROR_STOP=1 \
+  --command="SET lms.enable_development_seed = 'on'" \
+  --file=supabase/seed.sql
+supabase test db
+supabase gen types --schema public > src/lib/database.types.ts
+```
+
+The roll-back-only security suite tests positive and negative paths under `anon`, `authenticated` and the trusted service role. It covers both learning modes, target learner and cohort, release and expiry, authorised approval, access revocation, protected quiz and provider data, private object policy composition, billing independence, profile edits, draft feedback and role escalation resistance. Storage tests write metadata rows inside the test transaction. Exercise real uploads and downloads over HTTP separately when the Storage and Auth services are available.

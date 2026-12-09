@@ -1,0 +1,2016 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  public: {
+    Tables: {
+      access_entitlements: {
+        Row: {
+          created_at: string
+          enrolment_id: string
+          expires_at: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["entitlement_state"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enrolment_id: string
+          expires_at?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["entitlement_state"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enrolment_id?: string
+          expires_at?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["entitlement_state"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_entitlements_enrolment_id_fkey"
+            columns: ["enrolment_id"]
+            isOneToOne: true
+            referencedRelation: "enrolments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcements: {
+        Row: {
+          author_id: string | null
+          body: string
+          cohort_id: string | null
+          created_at: string
+          id: string
+          publishes_at: string | null
+          status: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body: string
+          cohort_id?: string | null
+          created_at?: string
+          id?: string
+          publishes_at?: string | null
+          status?: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          cohort_id?: string | null
+          created_at?: string
+          id?: string
+          publishes_at?: string | null
+          status?: Database["public"]["Enums"]["publication_state"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assessments: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          lesson_id: string
+          max_attempts: number | null
+          pass_percent: number
+          status: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          lesson_id: string
+          max_attempts?: number | null
+          pass_percent?: number
+          status?: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          lesson_id?: string
+          max_attempts?: number | null
+          pass_percent?: number
+          status?: Database["public"]["Enums"]["publication_state"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessments_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessments_lesson_id_course_id_fkey"
+            columns: ["lesson_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id", "course_id"]
+          },
+        ]
+      }
+      assignment_submissions: {
+        Row: {
+          assignment_id: string
+          attempt_number: number
+          course_id: string
+          created_at: string
+          enrolment_id: string
+          id: string
+          notes: string
+          status: Database["public"]["Enums"]["work_state"]
+          submitted_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_id: string
+          attempt_number: number
+          course_id: string
+          created_at?: string
+          enrolment_id: string
+          id?: string
+          notes?: string
+          status?: Database["public"]["Enums"]["work_state"]
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          assignment_id?: string
+          attempt_number?: number
+          course_id?: string
+          created_at?: string
+          enrolment_id?: string
+          id?: string
+          notes?: string
+          status?: Database["public"]["Enums"]["work_state"]
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignment_submissions_assignment_id_course_id_fkey"
+            columns: ["assignment_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id", "course_id"]
+          },
+          {
+            foreignKeyName: "assignment_submissions_enrolment_id_course_id_fkey"
+            columns: ["enrolment_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "enrolments"
+            referencedColumns: ["id", "course_id"]
+          },
+        ]
+      }
+      assignments: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          instructions: string
+          lesson_id: string
+          status: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          instructions: string
+          lesson_id: string
+          status?: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          instructions?: string
+          lesson_id?: string
+          status?: Database["public"]["Enums"]["publication_state"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignments_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_lesson_id_course_id_fkey"
+            columns: ["lesson_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id", "course_id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: never
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      certificates: {
+        Row: {
+          course_title: string
+          enrolment_id: string
+          id: string
+          issued_at: string
+          recipient_name: string
+          revoked_at: string | null
+          verification_code: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_title: string
+          enrolment_id: string
+          id?: string
+          issued_at?: string
+          recipient_name: string
+          revoked_at?: string | null
+          verification_code?: string
+        }
+        Update: {
+          course_title?: string
+          enrolment_id?: string
+          id?: string
+          issued_at?: string
+          recipient_name?: string
+          revoked_at?: string | null
+          verification_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificates_enrolment_id_fkey"
+            columns: ["enrolment_id"]
+            isOneToOne: false
+            referencedRelation: "enrolments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cohort_assignment_deadlines: {
+        Row: {
+          assignment_id: string
+          cohort_id: string
+          course_id: string
+          due_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_id: string
+          cohort_id: string
+          course_id: string
+          due_at: string
+        }
+        Update: {
+          assignment_id?: string
+          cohort_id?: string
+          course_id?: string
+          due_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohort_assignment_deadlines_assignment_id_course_id_fkey"
+            columns: ["assignment_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id", "course_id"]
+          },
+          {
+            foreignKeyName: "cohort_assignment_deadlines_cohort_id_course_id_fkey"
+            columns: ["cohort_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id", "course_id"]
+          },
+        ]
+      }
+      cohort_instructors: {
+        Row: {
+          cohort_id: string
+          created_at: string
+          instructor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cohort_id: string
+          created_at?: string
+          instructor_id: string
+        }
+        Update: {
+          cohort_id?: string
+          created_at?: string
+          instructor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohort_instructors_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cohort_instructors_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cohort_lesson_releases: {
+        Row: {
+          cohort_id: string
+          course_id: string
+          created_at: string
+          lesson_id: string
+          releases_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cohort_id: string
+          course_id: string
+          created_at?: string
+          lesson_id: string
+          releases_at: string
+        }
+        Update: {
+          cohort_id?: string
+          course_id?: string
+          created_at?: string
+          lesson_id?: string
+          releases_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohort_lesson_releases_cohort_id_course_id_fkey"
+            columns: ["cohort_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id", "course_id"]
+          },
+          {
+            foreignKeyName: "cohort_lesson_releases_lesson_id_course_id_fkey"
+            columns: ["lesson_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id", "course_id"]
+          },
+        ]
+      }
+      cohort_schedule_items: {
+        Row: {
+          cohort_id: string
+          created_at: string
+          ends_at: string | null
+          id: string
+          kind: string
+          starts_at: string
+          status: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cohort_id: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          kind?: string
+          starts_at: string
+          status?: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          cohort_id?: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          kind?: string
+          starts_at?: string
+          status?: Database["public"]["Enums"]["publication_state"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohort_schedule_items_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cohorts: {
+        Row: {
+          course_id: string
+          created_at: string
+          ends_at: string | null
+          id: string
+          mode: Database["public"]["Enums"]["learning_mode"] | null
+          name: string
+          offering_id: string
+          starts_at: string
+          status: Database["public"]["Enums"]["publication_state"]
+          time_zone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          mode?: never
+          name: string
+          offering_id: string
+          starts_at: string
+          status?: Database["public"]["Enums"]["publication_state"]
+          time_zone?: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          mode?: never
+          name?: string
+          offering_id?: string
+          starts_at?: string
+          status?: Database["public"]["Enums"]["publication_state"]
+          time_zone?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohorts_offering_id_course_id_mode_fkey"
+            columns: ["offering_id", "course_id", "mode"]
+            isOneToOne: false
+            referencedRelation: "offerings"
+            referencedColumns: ["id", "course_id", "mode"]
+          },
+        ]
+      }
+      course_prices: {
+        Row: {
+          active: boolean
+          amount_minor: number
+          created_at: string
+          currency: string
+          id: string
+          offering_id: string
+          provider_price_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          amount_minor: number
+          created_at?: string
+          currency: string
+          id?: string
+          offering_id: string
+          provider_price_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          amount_minor?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          offering_id?: string
+          provider_price_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_prices_offering_id_fkey"
+            columns: ["offering_id"]
+            isOneToOne: false
+            referencedRelation: "offerings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      courses: {
+        Row: {
+          created_at: string
+          id: string
+          slug: string
+          status: Database["public"]["Enums"]["publication_state"]
+          summary: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          slug: string
+          status?: Database["public"]["Enums"]["publication_state"]
+          summary?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          slug?: string
+          status?: Database["public"]["Enums"]["publication_state"]
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      email_delivery_logs: {
+        Row: {
+          attempt_count: number
+          created_at: string
+          id: string
+          idempotency_key: string
+          last_error_code: string | null
+          notification_id: string | null
+          provider_message_id: string | null
+          recipient_id: string | null
+          status: Database["public"]["Enums"]["delivery_state"]
+          template: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_count?: number
+          created_at?: string
+          id?: string
+          idempotency_key: string
+          last_error_code?: string | null
+          notification_id?: string | null
+          provider_message_id?: string | null
+          recipient_id?: string | null
+          status?: Database["public"]["Enums"]["delivery_state"]
+          template: string
+          updated_at?: string
+        }
+        Update: {
+          attempt_count?: number
+          created_at?: string
+          id?: string
+          idempotency_key?: string
+          last_error_code?: string | null
+          notification_id?: string | null
+          provider_message_id?: string | null
+          recipient_id?: string | null
+          status?: Database["public"]["Enums"]["delivery_state"]
+          template?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_delivery_logs_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_delivery_logs_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      enrolments: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          cohort_id: string | null
+          course_id: string
+          created_at: string
+          id: string
+          manual_approval_required: boolean
+          mode: Database["public"]["Enums"]["learning_mode"]
+          offering_id: string
+          order_id: string | null
+          status: Database["public"]["Enums"]["enrolment_state"]
+          student_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          cohort_id?: string | null
+          course_id: string
+          created_at?: string
+          id?: string
+          manual_approval_required?: boolean
+          mode: Database["public"]["Enums"]["learning_mode"]
+          offering_id: string
+          order_id?: string | null
+          status?: Database["public"]["Enums"]["enrolment_state"]
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          cohort_id?: string | null
+          course_id?: string
+          created_at?: string
+          id?: string
+          manual_approval_required?: boolean
+          mode?: Database["public"]["Enums"]["learning_mode"]
+          offering_id?: string
+          order_id?: string | null
+          status?: Database["public"]["Enums"]["enrolment_state"]
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrolments_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enrolments_cohort_id_offering_id_course_id_fkey"
+            columns: ["cohort_id", "offering_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id", "offering_id", "course_id"]
+          },
+          {
+            foreignKeyName: "enrolments_offering_id_course_id_mode_fkey"
+            columns: ["offering_id", "course_id", "mode"]
+            isOneToOne: false
+            referencedRelation: "offerings"
+            referencedColumns: ["id", "course_id", "mode"]
+          },
+          {
+            foreignKeyName: "enrolments_order_id_student_id_offering_id_fkey"
+            columns: ["order_id", "student_id", "offering_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id", "student_id", "offering_id"]
+          },
+          {
+            foreignKeyName: "enrolments_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grades: {
+        Row: {
+          feedback: string
+          graded_at: string
+          graded_by: string | null
+          id: string
+          published_at: string | null
+          quiz_attempt_id: string | null
+          score_percent: number
+          submission_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          feedback?: string
+          graded_at?: string
+          graded_by?: string | null
+          id?: string
+          published_at?: string | null
+          quiz_attempt_id?: string | null
+          score_percent: number
+          submission_id?: string | null
+        }
+        Update: {
+          feedback?: string
+          graded_at?: string
+          graded_by?: string | null
+          id?: string
+          published_at?: string | null
+          quiz_attempt_id?: string | null
+          score_percent?: number
+          submission_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grades_graded_by_fkey"
+            columns: ["graded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grades_quiz_attempt_id_fkey"
+            columns: ["quiz_attempt_id"]
+            isOneToOne: true
+            referencedRelation: "quiz_attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grades_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: true
+            referencedRelation: "assignment_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invitations: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          enrolment_id: string
+          expires_at: string
+          id: string
+          revoked_at: string | null
+          token_digest: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          enrolment_id: string
+          expires_at: string
+          id?: string
+          revoked_at?: string | null
+          token_digest: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          enrolment_id?: string
+          expires_at?: string
+          id?: string
+          revoked_at?: string | null
+          token_digest?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitations_enrolment_id_fkey"
+            columns: ["enrolment_id"]
+            isOneToOne: false
+            referencedRelation: "enrolments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learning_resources: {
+        Row: {
+          created_at: string
+          id: string
+          lesson_id: string
+          object_key: string
+          status: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          lesson_id: string
+          object_key: string
+          status?: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lesson_id?: string
+          object_key?: string
+          status?: Database["public"]["Enums"]["publication_state"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_resources_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lesson_videos: {
+        Row: {
+          lesson_id: string
+          position: number
+          video_asset_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          lesson_id: string
+          position: number
+          video_asset_id: string
+        }
+        Update: {
+          lesson_id?: string
+          position?: number
+          video_asset_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_videos_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_videos_video_asset_id_fkey"
+            columns: ["video_asset_id"]
+            isOneToOne: false
+            referencedRelation: "video_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lessons: {
+        Row: {
+          body: string
+          course_id: string
+          created_at: string
+          id: string
+          module_id: string
+          position: number
+          status: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          course_id: string
+          created_at?: string
+          id?: string
+          module_id: string
+          position: number
+          status?: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          course_id?: string
+          created_at?: string
+          id?: string
+          module_id?: string
+          position?: number
+          status?: Database["public"]["Enums"]["publication_state"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lessons_module_id_course_id_fkey"
+            columns: ["module_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id", "course_id"]
+          },
+        ]
+      }
+      live_class_connections: {
+        Row: {
+          live_class_id: string
+          zoom_meeting_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          live_class_id: string
+          zoom_meeting_id: string
+        }
+        Update: {
+          live_class_id?: string
+          zoom_meeting_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_class_connections_live_class_id_fkey"
+            columns: ["live_class_id"]
+            isOneToOne: true
+            referencedRelation: "live_classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_classes: {
+        Row: {
+          cohort_id: string
+          created_at: string
+          id: string
+          schedule_item_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cohort_id: string
+          created_at?: string
+          id?: string
+          schedule_item_id: string
+        }
+        Update: {
+          cohort_id?: string
+          created_at?: string
+          id?: string
+          schedule_item_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_classes_schedule_item_id_cohort_id_fkey"
+            columns: ["schedule_item_id", "cohort_id"]
+            isOneToOne: false
+            referencedRelation: "cohort_schedule_items"
+            referencedColumns: ["id", "cohort_id"]
+          },
+        ]
+      }
+      modules: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          position: number
+          status: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          position: number
+          status?: Database["public"]["Enums"]["publication_state"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          position?: number
+          status?: Database["public"]["Enums"]["publication_state"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "modules_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          message: string
+          read_at: string | null
+          recipient_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          message: string
+          read_at?: string | null
+          recipient_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string
+          read_at?: string | null
+          recipient_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offerings: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          manual_approval_required: boolean
+          mode: Database["public"]["Enums"]["learning_mode"]
+          status: Database["public"]["Enums"]["publication_state"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          manual_approval_required?: boolean
+          mode: Database["public"]["Enums"]["learning_mode"]
+          status?: Database["public"]["Enums"]["publication_state"]
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          manual_approval_required?: boolean
+          mode?: Database["public"]["Enums"]["learning_mode"]
+          status?: Database["public"]["Enums"]["publication_state"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offerings_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          created_at: string
+          currency: string
+          id: string
+          offering_id: string
+          price_id: string
+          reference: string
+          status: Database["public"]["Enums"]["order_state"]
+          student_id: string
+          total_minor: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency: string
+          id?: string
+          offering_id: string
+          price_id: string
+          reference?: string
+          status?: Database["public"]["Enums"]["order_state"]
+          student_id: string
+          total_minor: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          id?: string
+          offering_id?: string
+          price_id?: string
+          reference?: string
+          status?: Database["public"]["Enums"]["order_state"]
+          student_id?: string
+          total_minor?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_offering_id_fkey"
+            columns: ["offering_id"]
+            isOneToOne: false
+            referencedRelation: "offerings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_price_id_offering_id_currency_fkey"
+            columns: ["price_id", "offering_id", "currency"]
+            isOneToOne: false
+            referencedRelation: "course_prices"
+            referencedColumns: ["id", "offering_id", "currency"]
+          },
+          {
+            foreignKeyName: "orders_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_events: {
+        Row: {
+          event_type: string
+          id: string
+          occurred_at: string
+          payment_id: string | null
+          processed_at: string | null
+          processing_error_code: string | null
+          provider: string
+          provider_event_id: string
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_type: string
+          id?: string
+          occurred_at: string
+          payment_id?: string | null
+          processed_at?: string | null
+          processing_error_code?: string | null
+          provider: string
+          provider_event_id: string
+          received_at?: string
+        }
+        Update: {
+          event_type?: string
+          id?: string
+          occurred_at?: string
+          payment_id?: string | null
+          processed_at?: string | null
+          processing_error_code?: string | null
+          provider?: string
+          provider_event_id?: string
+          received_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_events_payment_id_provider_fkey"
+            columns: ["payment_id", "provider"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id", "provider"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount_minor: number
+          created_at: string
+          currency: string
+          id: string
+          order_id: string
+          provider: string
+          provider_payment_id: string
+          settled_at: string | null
+          status: Database["public"]["Enums"]["payment_state"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_minor: number
+          created_at?: string
+          currency: string
+          id?: string
+          order_id: string
+          provider: string
+          provider_payment_id: string
+          settled_at?: string | null
+          status?: Database["public"]["Enums"]["payment_state"]
+          updated_at?: string
+        }
+        Update: {
+          amount_minor?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          order_id?: string
+          provider?: string
+          provider_payment_id?: string
+          settled_at?: string | null
+          status?: Database["public"]["Enums"]["payment_state"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_order_id_currency_fkey"
+            columns: ["order_id", "currency"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id", "currency"]
+          },
+        ]
+      }
+      permissions: {
+        Row: {
+          code: string
+          description: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          description: string
+        }
+        Update: {
+          code?: string
+          description?: string
+        }
+        Relationships: []
+      }
+      platform_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          time_zone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string
+          id: string
+          time_zone?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          time_zone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      programme_courses: {
+        Row: {
+          course_id: string
+          position: number
+          programme_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          position: number
+          programme_id: string
+        }
+        Update: {
+          course_id?: string
+          position?: number
+          programme_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "programme_courses_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "programme_courses_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "programmes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      programmes: {
+        Row: {
+          created_at: string
+          id: string
+          slug: string
+          status: Database["public"]["Enums"]["publication_state"]
+          summary: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          slug: string
+          status?: Database["public"]["Enums"]["publication_state"]
+          summary?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          slug?: string
+          status?: Database["public"]["Enums"]["publication_state"]
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      quiz_answer_keys: {
+        Row: {
+          option_id: string
+          question_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          option_id: string
+          question_id: string
+        }
+        Update: {
+          option_id?: string
+          question_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_answer_keys_option_id_question_id_fkey"
+            columns: ["option_id", "question_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_options"
+            referencedColumns: ["id", "question_id"]
+          },
+        ]
+      }
+      quiz_attempts: {
+        Row: {
+          assessment_id: string
+          attempt_number: number
+          course_id: string
+          enrolment_id: string
+          id: string
+          started_at: string
+          status: Database["public"]["Enums"]["work_state"]
+          submitted_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assessment_id: string
+          attempt_number: number
+          course_id: string
+          enrolment_id: string
+          id?: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["work_state"]
+          submitted_at?: string | null
+        }
+        Update: {
+          assessment_id?: string
+          attempt_number?: number
+          course_id?: string
+          enrolment_id?: string
+          id?: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["work_state"]
+          submitted_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_attempts_assessment_id_course_id_fkey"
+            columns: ["assessment_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "assessments"
+            referencedColumns: ["id", "course_id"]
+          },
+          {
+            foreignKeyName: "quiz_attempts_enrolment_id_course_id_fkey"
+            columns: ["enrolment_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "enrolments"
+            referencedColumns: ["id", "course_id"]
+          },
+        ]
+      }
+      quiz_options: {
+        Row: {
+          id: string
+          label: string
+          position: number
+          question_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          label: string
+          position: number
+          question_id: string
+        }
+        Update: {
+          id?: string
+          label?: string
+          position?: number
+          question_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_options_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_questions: {
+        Row: {
+          assessment_id: string
+          id: string
+          points: number
+          position: number
+          prompt: string
+        }
+        ComputedFields: never
+        Insert: {
+          assessment_id: string
+          id?: string
+          points?: number
+          position: number
+          prompt: string
+        }
+        Update: {
+          assessment_id?: string
+          id?: string
+          points?: number
+          position?: number
+          prompt?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_questions_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_responses: {
+        Row: {
+          assessment_id: string
+          attempt_id: string
+          option_id: string
+          question_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assessment_id: string
+          attempt_id: string
+          option_id: string
+          question_id: string
+        }
+        Update: {
+          assessment_id?: string
+          attempt_id?: string
+          option_id?: string
+          question_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_responses_attempt_id_assessment_id_fkey"
+            columns: ["attempt_id", "assessment_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_attempts"
+            referencedColumns: ["id", "assessment_id"]
+          },
+          {
+            foreignKeyName: "quiz_responses_option_id_question_id_fkey"
+            columns: ["option_id", "question_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_options"
+            referencedColumns: ["id", "question_id"]
+          },
+          {
+            foreignKeyName: "quiz_responses_question_id_assessment_id_fkey"
+            columns: ["question_id", "assessment_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_questions"
+            referencedColumns: ["id", "assessment_id"]
+          },
+        ]
+      }
+      role_permissions: {
+        Row: {
+          permission_code: string
+          role_code: string
+        }
+        ComputedFields: never
+        Insert: {
+          permission_code: string
+          role_code: string
+        }
+        Update: {
+          permission_code?: string
+          role_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_permissions_permission_code_fkey"
+            columns: ["permission_code"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "role_permissions_role_code_fkey"
+            columns: ["role_code"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      roles: {
+        Row: {
+          code: string
+          created_at: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          name: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      student_progress: {
+        Row: {
+          completed_at: string | null
+          course_id: string
+          created_at: string
+          enrolment_id: string
+          lesson_id: string
+          position_seconds: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          course_id: string
+          created_at?: string
+          enrolment_id: string
+          lesson_id: string
+          position_seconds?: number
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          course_id?: string
+          created_at?: string
+          enrolment_id?: string
+          lesson_id?: string
+          position_seconds?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_progress_enrolment_id_course_id_fkey"
+            columns: ["enrolment_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "enrolments"
+            referencedColumns: ["id", "course_id"]
+          },
+          {
+            foreignKeyName: "student_progress_lesson_id_course_id_fkey"
+            columns: ["lesson_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id", "course_id"]
+          },
+        ]
+      }
+      submission_files: {
+        Row: {
+          cleared_for_download: boolean
+          created_at: string
+          id: string
+          object_key: string
+          original_name: string
+          submission_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cleared_for_download?: boolean
+          created_at?: string
+          id?: string
+          object_key: string
+          original_name: string
+          submission_id: string
+        }
+        Update: {
+          cleared_for_download?: boolean
+          created_at?: string
+          id?: string
+          object_key?: string
+          original_name?: string
+          submission_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "submission_files_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "assignment_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          assigned_by: string | null
+          created_at: string
+          role_code: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by?: string | null
+          created_at?: string
+          role_code: string
+          user_id: string
+        }
+        Update: {
+          assigned_by?: string | null
+          created_at?: string
+          role_code?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_roles_role_code_fkey"
+            columns: ["role_code"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "user_roles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      video_assets: {
+        Row: {
+          created_at: string
+          duration_seconds: number | null
+          id: string
+          provider: string
+          provider_asset_id: string
+          status: Database["public"]["Enums"]["media_state"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          provider: string
+          provider_asset_id: string
+          status?: Database["public"]["Enums"]["media_state"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          provider?: string
+          provider_asset_id?: string
+          status?: Database["public"]["Enums"]["media_state"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      zoom_recordings: {
+        Row: {
+          created_at: string
+          id: string
+          live_class_id: string
+          released_at: string | null
+          status: Database["public"]["Enums"]["media_state"]
+          updated_at: string
+          video_asset_id: string | null
+          zoom_recording_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          live_class_id: string
+          released_at?: string | null
+          status?: Database["public"]["Enums"]["media_state"]
+          updated_at?: string
+          video_asset_id?: string | null
+          zoom_recording_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          live_class_id?: string
+          released_at?: string | null
+          status?: Database["public"]["Enums"]["media_state"]
+          updated_at?: string
+          video_asset_id?: string | null
+          zoom_recording_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zoom_recordings_live_class_id_fkey"
+            columns: ["live_class_id"]
+            isOneToOne: false
+            referencedRelation: "live_classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "zoom_recordings_video_asset_id_fkey"
+            columns: ["video_asset_id"]
+            isOneToOne: true
+            referencedRelation: "video_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      delivery_state: "queued" | "sent" | "delivered" | "failed" | "bounced"
+      enrolment_state: "pending" | "approved" | "rejected" | "withdrawn"
+      entitlement_state: "active" | "suspended" | "revoked"
+      learning_mode: "self_paced" | "instructor_led"
+      media_state: "pending" | "processing" | "ready" | "failed"
+      order_state: "open" | "confirmed" | "cancelled"
+      payment_state:
+        | "pending"
+        | "processing"
+        | "succeeded"
+        | "failed"
+        | "refunded"
+        | "disputed"
+      publication_state: "draft" | "published" | "archived"
+      work_state: "draft" | "submitted" | "graded"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      delivery_state: ["queued", "sent", "delivered", "failed", "bounced"],
+      enrolment_state: ["pending", "approved", "rejected", "withdrawn"],
+      entitlement_state: ["active", "suspended", "revoked"],
+      learning_mode: ["self_paced", "instructor_led"],
+      media_state: ["pending", "processing", "ready", "failed"],
+      order_state: ["open", "confirmed", "cancelled"],
+      payment_state: [
+        "pending",
+        "processing",
+        "succeeded",
+        "failed",
+        "refunded",
+        "disputed",
+      ],
+      publication_state: ["draft", "published", "archived"],
+      work_state: ["draft", "submitted", "graded"],
+    },
+  },
+} as const

@@ -4,6 +4,10 @@
 
 Phase 1 runs locally from the dedicated Git repository. The production build command creates a local build artifact. GitHub and Vercel will be connected after a dedicated GitHub repository and hosting project are available.
 
+## Database migration gate
+
+Run the development checks in [TESTING.md](TESTING.md) against an isolated Supabase stack before any hosted rollout. Verify Auth registration or invitation, the generated Data API permissions and actual private blob delivery. Confirm backups and the target PostgreSQL version. Keep local seed SQL out of hosted commands. The app still runs without database credentials.
+
 ## Separate release topology
 
 | Environment | Setup |

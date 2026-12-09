@@ -31,8 +31,8 @@ Confirm staff approval turnaround, refund and dispute rules, entitlement duratio
 
 | Phase | Deliverable and exit criteria |
 | --- | --- |
-| 1. Foundation | Separate repository, runnable Next.js app, verification scripts, documentation and development commit. |
-| 2. Identity and data | Supabase Auth, migration-backed profiles and roles, user-scoped access, RLS policy tests and staff setup. |
+| 1. Foundation and database | Separate repository, runnable Next.js app, schema and types, scoped RLS, private Storage policies, local migration verification and development commit. |
+| 2. Identity and staff setup | Connect the app to Supabase Auth, implement session and invitation flows, establish staff provisioning, and verify through Auth and Data API requests. |
 | 3. Catalogue and learning access | Course and cohort management, release rules, learner dashboard, private resources, progress and cross-cohort denial tests. |
 | 4. Payments and enrolment | Stripe test checkout, verified event processing, refund handling rules, staff approval, email invitations and optional WhatsApp handoff. |
 | 5. Video and live teaching | Signed Bunny playback, cohort Zoom schedules, recording ingest with retries and publication controls, captions and end-to-end provider tests. |

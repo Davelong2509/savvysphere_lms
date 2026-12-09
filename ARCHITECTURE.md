@@ -4,6 +4,14 @@
 
 The Next.js App Router serves the LMS entry screen and `GET /api/health`. The app uses server-rendered React, Tailwind through PostCSS and local system fonts. The build has no runtime dependency on Supabase or other providers. GitHub Actions configuration runs local-equivalent checks with Chromium. The production target is a separate Vercel project. Sites continues hosting the Academy marketing site.
 
+## Implemented PostgreSQL foundation
+
+Two migrations create the LMS tables, indexes, private policy helpers, RLS grants and Storage policies on PostgreSQL 17. The local Supabase config exposes the public business schema and keeps `lms_private` outside the Data API. Profiles use the verified Auth subject. Granular permissions use protected database assignments, with Instructor scope derived from cohort membership.
+
+The database joins the enrolment, current entitlement, offering publication and lesson release to authorise content. A payment event can be processed independently. Creating an entitlement early cannot bypass a pending manual approval. Strict course and cohort foreign keys carry scope into release schedules, enrolments, progress and assessed work.
+
+See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) for relationships, [ACCESS_CONTROL.md](ACCESS_CONTROL.md) for capabilities and [TESTING.md](TESTING.md) for database verification.
+
 ## Planned application boundaries
 
 Start with a modular monolith. Keep route handlers and server actions thin and put business rules beside their owning feature. Introduce a database client, authorization layer and provider adapters when they have real callers. Prefer PostgreSQL constraints and transactions over coordination across services. Keep media transfer out of web requests.

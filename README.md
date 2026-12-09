@@ -1,6 +1,6 @@
 # SavvySphere Academy LMS
 
-A dedicated learning platform for SavvySphere Academy. Phase 1 establishes the application shell, development workflow and system design. The existing public Academy website has its own project and hosting.
+A dedicated learning platform for SavvySphere Academy. Phase 1 includes the application shell and the Supabase/PostgreSQL foundation. The shell still runs without database credentials. The existing public Academy website has its own project and hosting.
 
 ## Run locally
 
@@ -30,7 +30,8 @@ The verification script runs lint, type checks, Vitest and the production build.
 | [AGENTS.md](AGENTS.md) | Persistent engineering instructions |
 | [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md) | Scope, acceptance criteria and phased delivery |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Runtime boundaries and integration design |
-| [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | Proposed relational model and access rules |
+| [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | Implemented schema and entity relationship diagrams |
+| [ACCESS_CONTROL.md](ACCESS_CONTROL.md) | Role, row, column and Storage access matrix |
 | [SECURITY.md](SECURITY.md) | Implemented baseline and planned security controls |
 | [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) | Phase results, limitations and prerequisites |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Separate environment and release workflow |

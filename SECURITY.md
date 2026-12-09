@@ -2,12 +2,12 @@
 
 ## Current baseline
 
-The scaffold stores no learner data, accepts no writes and requires no credentials. It disables the framework identification header and sets response headers for MIME sniffing, framing, referrer policy and search indexing. Search indexing directives are advisory. Limit hosted preview access through the hosting platform if previews are later enabled.
+The app shell stores no learner data, accepts no writes and requires no credentials. The database migrations implement RLS, explicit grants, server-owned permission assignments and private Storage policies. See [ACCESS_CONTROL.md](ACCESS_CONTROL.md) for the enforced scopes. It disables the framework identification header and sets response headers for MIME sniffing, framing, referrer policy and search indexing. Search indexing directives are advisory. Limit hosted preview access through the hosting platform if previews are later enabled.
 
 ## Controls to implement with protected features
 
 - Verify authentication and authorisation at each protected operation. Treat browser values, URLs and provider metadata as untrusted. Keep staff roles restricted and require MFA for privileged accounts before launch.
-- Use deny-by-default RLS and private storage. Scope queries to the user or cohort, keep private responses out of shared caches, and return short-lived signed URLs only after access checks. Test revocation and the remaining validity of previously signed URLs.
+- Exercise the existing policies through real Auth, Data API and Storage requests before deployment. Keep private responses out of shared caches. Return short-lived signed URLs only after access checks and test their remaining validity after revocation.
 - Verify webhook signatures against the original request body where required by the provider. Implement timestamp and replay handling, exact deduplication and transaction-safe updates. Record attempts without retaining unnecessary personal data.
 - Enforce upload size, allowed format, file signature and ownership. Quarantine uploads pending review or scanning as appropriate. Rate-limit costly and sensitive endpoints.
 - Configure TLS, review HSTS at the hosting layer and introduce a scoped Content Security Policy once supported provider origins are known. Test embeds and interactive flows against the deployed headers.

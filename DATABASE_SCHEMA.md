@@ -1,24 +1,125 @@
-# Database schema proposal
+# Database schema
 
-Phase 1 establishes the data model for review. The schema below will be introduced through versioned SQL migrations in later phases.
+The two migrations in [supabase/migrations](supabase/migrations) create 46 LMS tables on PostgreSQL 17. The foundation migration creates constraints, indexes, role definitions and a deny-by-default RLS baseline. The access migration adds scoped grants, policies and private Storage buckets. [Generated TypeScript types](src/lib/database.types.ts) mirror the public schema. Column visibility and row access still depend on the caller's grants and RLS.
 
-| Entity | Core relationships and invariants |
-| --- | --- |
-| profiles, user_roles | Reference Supabase Auth user IDs. Roles come from restricted writes. |
-| courses, offerings | Unique course slug. Each offering belongs to a course and has a self-paced or instructor-led mode. |
-| cohorts, cohort_instructors | A cohort belongs to an instructor-led offering. Instructor membership is unique per cohort and user. |
-| modules, lessons | Ordered under a course. Publication state is independent of cohort release. |
-| cohort_lesson_releases | Unique cohort and lesson. Reference compatible course lineage and store explicit UTC release time. |
-| enrolments | User, offering and optional cohort. Cohort is mandatory for instructor-led access and absent for self-paced access. Enforce compatible offering and cohort and prevent duplicate active access for the same scope. |
-| orders, payments, provider_events | Orders store opaque public references, offering, purchaser identity or verified claim data, currency and integer minor units. Provider session and event IDs are unique per provider. Payment state stays separate from access. |
-| sessions, media_assets, learning_resources | Sessions reference cohorts. Media rows track provider asset IDs and availability. Resource records bind private storage object keys to an access scope. |
-| progress, milestones | One progress record per enrolment and lesson. Scope milestones to an offering or cohort. |
-| assessments, attempts, assignments, submissions, feedback | Reference course content and the applicable enrolment or cohort. Keep assessment answer keys restricted. Control attempt and submission uniqueness according to configured rules. |
-| certificates | One certificate identifier per issuance and supported replacement policy. Record issue and revocation timestamps. Public verification scope requires product approval. |
-| audit_events, outbox_jobs | Restrict reads and writes to required actors. Store minimal event data and stable keys for retries and idempotent external delivery. |
+## Identity and access
 
-## Access policy design
+```mermaid
+erDiagram
+  direction TB
+  AUTH_USERS ||--|| PROFILES : provisions
+  PROFILES ||--o{ USER_ROLES : receives
+  ROLES ||--o{ USER_ROLES : assigned_as
+  ROLES ||--o{ ROLE_PERMISSIONS : contains
+  PERMISSIONS ||--o{ ROLE_PERMISSIONS : allows
+```
 
-Enable RLS on API-exposed tables before exposing them. Start from denial for anonymous users, then grant reviewed public catalogue reads if needed. Learners can read their own enrolments and eligible content and mutate only allowed progress or submissions. Instructors are scoped through cohort membership. Keep staff management and webhook writes behind explicit privileged server boundaries. Use database policy tests for learner A versus learner B, cohort membership, unpublished and future release content, role changes, revocation and object ownership.
+Auth holds the login identity. On user creation, a trigger creates an empty profile and assigns Student. The permission registry resolves staff privileges from the database, and cohort assignment limits Instructor access. Staff can also enrol as learners. [Access control matrix](ACCESS_CONTROL.md)
 
-Use UUID identifiers, foreign keys and indexed policy predicates. Keep webhook payloads to the minimum needed for audit and recovery. Plan deletion and anonymisation rules per data category before selecting foreign-key delete actions. Use synthetic local fixtures outside production workflows.
+## Curriculum and delivery
+
+```mermaid
+erDiagram
+  direction TB
+  PROGRAMMES ||--o{ PROGRAMME_COURSES : includes
+  COURSES ||--o{ PROGRAMME_COURSES : appears_in
+  COURSES ||--o{ OFFERINGS : delivers
+  COURSES ||--o{ MODULES : contains
+  MODULES ||--o{ LESSONS : groups
+  OFFERINGS ||--o{ COURSE_PRICES : prices
+  OFFERINGS ||--o{ COHORTS : schedules
+  COHORTS ||--o{ COHORT_INSTRUCTORS : assigns
+  COHORTS ||--o{ COHORT_LESSON_RELEASES : releases
+  LESSONS ||--o{ COHORT_LESSON_RELEASES : scheduled_for
+```
+
+An offering is either self-paced or instructor-led. A cohort belongs to an instructor-led offering. Modules and lessons use unique positions within their parent. Composite foreign keys carry course and offering identifiers where needed to prevent cross-course associations. A cohort release row and its timestamp control access to cohort lessons.
+
+```mermaid
+erDiagram
+  direction TB
+  COHORTS ||--o{ COHORT_SCHEDULE_ITEMS : schedules
+  COHORT_SCHEDULE_ITEMS ||--o| LIVE_CLASSES : hosts
+  LIVE_CLASSES ||--o| LIVE_CLASS_CONNECTIONS : maps_to
+  LIVE_CLASSES ||--o{ ZOOM_RECORDINGS : produces
+  VIDEO_ASSETS o|--o| ZOOM_RECORDINGS : stores
+  LESSONS ||--o{ LESSON_VIDEOS : contains
+  VIDEO_ASSETS ||--o{ LESSON_VIDEOS : plays
+  LESSONS ||--o{ LEARNING_RESOURCES : attaches
+```
+
+Schedule items also support milestones and workshops. Zoom connectivity is server-owned. Recording and video processing states are separate. Learning resources store document object keys. A lesson can reuse a video asset without duplicating provider records.
+
+## Orders and access
+
+```mermaid
+erDiagram
+  direction TB
+  PROFILES ||--o{ ORDERS : places
+  COURSE_PRICES ||--o{ ORDERS : prices
+  ORDERS ||--o{ PAYMENTS : attempts
+  PAYMENTS o|--o{ PAYMENT_EVENTS : reconciles
+  PROFILES ||--o{ ENROLMENTS : joins
+  OFFERINGS ||--o{ ENROLMENTS : receives
+  COHORTS o|--o{ ENROLMENTS : groups
+  ORDERS o|--o| ENROLMENTS : funds
+  ENROLMENTS ||--o| ACCESS_ENTITLEMENTS : controls
+  ENROLMENTS ||--o{ INVITATIONS : invites
+```
+
+Each order covers one offering and one currency. Currency uses three uppercase letters, and amounts are integer minor units bounded to JavaScript's safe integer range. The order total is a historical snapshot. A partial unique index allows one current price per offering and currency. Provider identifiers and event keys are idempotency anchors.
+
+An enrolment snapshots the offering's approval policy at creation. Manual approval requires a distinct staff approver who holds `enrolment.manage`. Approved enrolments also need a currently active entitlement to reach published content. Withdrawal or expiry removes content access while preserving historical learning records. Invitation records store token digests and expiry. Checkout, event reconciliation, invitation acceptance, refund policy and scheduled delivery will use these tables in later phases.
+
+## Learning records
+
+```mermaid
+erDiagram
+  direction TB
+  LESSONS ||--o{ ASSESSMENTS : assesses
+  ASSESSMENTS ||--o{ QUIZ_QUESTIONS : asks
+  QUIZ_QUESTIONS ||--o{ QUIZ_OPTIONS : offers
+  QUIZ_OPTIONS ||--o| QUIZ_ANSWER_KEYS : correct_when
+  ENROLMENTS ||--o{ QUIZ_ATTEMPTS : makes
+  ASSESSMENTS ||--o{ QUIZ_ATTEMPTS : attempted_as
+  QUIZ_ATTEMPTS ||--o{ QUIZ_RESPONSES : records
+  QUIZ_OPTIONS ||--o{ QUIZ_RESPONSES : selected_as
+```
+
+```mermaid
+erDiagram
+  direction TB
+  LESSONS ||--o{ STUDENT_PROGRESS : tracks
+  ENROLMENTS ||--o{ STUDENT_PROGRESS : owns
+  LESSONS ||--o{ ASSIGNMENTS : assigns
+  ASSIGNMENTS ||--o{ COHORT_ASSIGNMENT_DEADLINES : due_by
+  COHORTS ||--o{ COHORT_ASSIGNMENT_DEADLINES : sets
+  ASSIGNMENTS ||--o{ ASSIGNMENT_SUBMISSIONS : receives
+  ENROLMENTS ||--o{ ASSIGNMENT_SUBMISSIONS : submits
+  ASSIGNMENT_SUBMISSIONS ||--o{ SUBMISSION_FILES : attaches
+  ASSIGNMENT_SUBMISSIONS o|--o| GRADES : earns
+  QUIZ_ATTEMPTS o|--o| GRADES : earns
+  ENROLMENTS ||--o{ CERTIFICATES : earns
+```
+
+Each grade targets exactly one attempt or submission. Learners can read their own published grades and feedback. Correct options and their answer-key mapping are separate. Certificate rows preserve the issued recipient name and course title. A partial index restricts each enrolment to one unrevoked certificate. Completing a lesson and issuing a certificate are trusted writes.
+
+## Operations
+
+```mermaid
+erDiagram
+  direction TB
+  PROFILES ||--o{ NOTIFICATIONS : receives
+  NOTIFICATIONS o|--o{ EMAIL_DELIVERY_LOGS : sent_as
+  PROFILES o|--o{ EMAIL_DELIVERY_LOGS : concerns
+  PROFILES o|--o{ ANNOUNCEMENTS : authors
+  COHORTS o|--o{ ANNOUNCEMENTS : receives
+  PROFILES o|--o{ AUDIT_LOGS : acts
+  PLATFORM_SETTINGS {
+    text key PK
+    jsonb value
+    timestamptz updated_at
+  }
+```
+
+Delivery logs store provider message IDs, attempt counters and status codes. Platform settings are for non-secret configuration. Audit records are append-only for the service role. Learner histories default to restricted deletion; agree retention and anonymisation rules before enabling live writes. Timestamps use `timestamptz`. Time zone names are validated for profiles and cohorts. Primary and unique keys cover stable identifiers, with additional indexes for enrolment scope, learner billing, schedules, content joins and inbox pagination.

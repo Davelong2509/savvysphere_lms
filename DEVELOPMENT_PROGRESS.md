@@ -1,6 +1,26 @@
 # Development progress
 
-## Phase 1 — Foundation · 8 December 2026
+## Phase 1 — Database architecture · 8 December 2026
+
+**Status** Migrations and access policies verified at the PostgreSQL layer on the local `development` branch.
+
+- Added 46 RLS-protected LMS tables, four seeded role definitions and granular permission mappings.
+- Enforced course and cohort consistency, idempotent billing events, immutable enrolment approval requirements and publication-aware access rules. The two private buckets restrict object reads by eligibility and keep writes behind trusted services.
+- Generated TypeScript types from the migrated schema with Supabase PostgreSQL Meta. Added grouped entity diagrams, an access control matrix, guarded and repeatable synthetic fixtures, and the SQL security suite.
+
+| Check | Result |
+| --- | --- |
+| New PostgreSQL 17.12 development database | Both migrations applied successfully |
+| Development seed | Rejected without opt-in and loaded twice with opt-in |
+| Database security suite | 8 groups passed, covering 76 assertions |
+| Application lint, TypeScript, unit test and production build | Passed |
+| Desktop and mobile Playwright smoke tests | 4 passed using local Chromium |
+
+The workspace lacks Docker and Podman. SQL verification used a fresh native PostgreSQL database with a minimal Supabase-compatible Auth and Storage schema and role fixture. The suite exercised PostgreSQL grants, constraints, triggers and RLS against synthetic identities and Storage object metadata. Actual Auth, Data API and Storage HTTP requests still require a full test stack. No hosted database changes, merge, or deployment occurred. Phase 2 has not started.
+
+No credentials are required by the app shell or the SQL verification. The full-stack check requires local Supabase services or an isolated Supabase test project with server-side credentials, a test administrator and configured Auth redirects. Use the commands in [TESTING.md](TESTING.md) to repeat the local check. The package includes a Git bundle with the complete development branch.
+
+## Phase 1 — Initial scaffold · 8 December 2026
 
 **Status** Complete locally on `development`.
 
@@ -27,7 +47,7 @@ The Playwright browser download was unavailable in the workspace. The browser su
 
 ### Limitations and configuration
 
-Phase 1 requires no credentials. Identity, database migrations, RLS, checkout, email, media, Zoom and learning workflows are specified for later phases. No provider integration has been exercised. The smoke tests do not establish full WCAG 2.2 AA conformance.
+The initial scaffold required no credentials. Database migrations and RLS were added in the database architecture milestone above. Full provider workflows were outside the scaffold. The smoke tests do not establish full WCAG 2.2 AA conformance.
 
 Phase 2 requires a local Supabase CLI environment or dedicated Supabase test project, an Auth redirect allowlist and a test administrator identity. See DEPLOYMENT.md for later provider prerequisites. A dedicated GitHub remote is required to run hosted CI and a separate Vercel project is required for deployment. No merge or deployment occurred in this phase.
 
