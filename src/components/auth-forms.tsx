@@ -11,11 +11,11 @@ export function FormFeedback({ result }: { result: FormResult }) {
   return <>{result.error && <ErrorState>{result.error}</ErrorState>}{result.notice && <p className="inline-notice" role="status">{result.notice}</p>}</>;
 }
 
-export function ActionForm({ action, label, children }: { action: Action; label: string; children?: ReactNode }) {
+export function ActionForm({ action, label, children, disabled = false }: { action: Action; label: string; children?: ReactNode; disabled?: boolean }) {
   const [result, submit, pending] = useActionState(action, {});
   return <form action={submit} className="settings-form">
     {children}
-    <Button type="submit" disabled={pending}>{pending ? "Please wait" : label}</Button>
+    <Button type="submit" disabled={pending || disabled}>{pending ? "Please wait" : label}</Button>
     <FormFeedback result={result} />
   </form>;
 }

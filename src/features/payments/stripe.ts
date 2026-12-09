@@ -18,9 +18,35 @@ export function paymentSetup() {
   catch { return null; }
 }
 
+export function paymentConfigurationChecks() {
+  const database = authConfig();
+  const boundScope = process.env.STRIPE_TEST_SUPABASE_URL;
+  let validOrigin = false;
+  try { accountOrigin(); validOrigin = true; } catch { /* Keep the public checkout fail-closed. */ }
+  return [
+    { key: "sandbox", label: "Sandbox-only safeguards", ready: !previewMode() && process.env.STRIPE_MODE === "test" },
+    { key: "stripe-key", label: "Stripe test API key", ready: isStripeTestKey(process.env.STRIPE_SECRET_KEY) },
+    { key: "webhook", label: "Stripe webhook signing secret", ready: !!process.env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_") },
+    { key: "database", label: "Isolated Supabase server access", ready: !!database && !!process.env.SUPABASE_SECRET_KEY
+      && !!boundScope && database.url.replace(/\/$/, "") === boundScope.replace(/\/$/, "") },
+    { key: "origin", label: "Academy return address", ready: validOrigin },
+  ] as const;
+}
+
 export function stripeTest() {
   if (!paymentSetup()) throw new Error("Stripe test setup is unavailable");
   return new Stripe(process.env.STRIPE_SECRET_KEY!, { timeout: 10_000, maxNetworkRetries: 1 });
+}
+
+export async function stripeSandboxConnected() {
+  try {
+    // A read-only request confirms that the server key authenticates against
+    // Stripe's test environment before the learner is asked to submit an order.
+    const sessions = await stripeTest().checkout.sessions.list({ limit: 1 }, { timeout: 4_000 });
+    return sessions.data.every((session) => session.livemode === false);
+  } catch {
+    return false;
+  }
 }
 
 export function checkoutCurrencies() {

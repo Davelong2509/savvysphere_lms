@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, Users, ShieldCheck } from "lucide-react";
+import { BookOpen, Users, ShieldCheck, CircleCheck, CircleX, CreditCard } from "lucide-react";
 import { serviceClient, sessionClient } from "@/features/auth/client";
 import { ActionForm } from "@/components/auth-forms";
 import { Button, Field, PageTitle, Panel, SectionTitle, Status } from "@/components/ui";
@@ -7,15 +7,30 @@ import { identity, requireIdentity } from "@/features/auth/identity";
 import { authConfig } from "@/features/auth/config";
 import { createCheckout } from "@/features/payments/actions";
 import { checkoutTerms, discountCode } from "@/features/payments/policy";
-import { checkoutCurrencies, paymentSetup } from "@/features/payments/stripe";
+import { checkoutCurrencies, paymentConfigurationChecks, paymentSetup, stripeSandboxConnected } from "@/features/payments/stripe";
 import { money, queryValue, timeFormatter, type Query } from "@/features/dashboard/format";
 import { safeSupportUrl } from "@/features/dashboard/format";
+
+function CheckoutWorkflow() {
+  return <Panel className="content-panel checkout-flow">
+    <SectionTitle title="What happens next" />
+    <ol className="checkout-steps">
+      <li><span>1</span><div><strong>Choose your learning path</strong><small>Prices and cohort availability come from the Academy catalogue.</small></div></li>
+      <li><span>2</span><div><strong>Pay securely with Stripe</strong><small>Card details are entered on Stripe Checkout. The LMS never receives or stores them.</small></div></li>
+      <li><span>3</span><div><strong>Wait for payment verification</strong><small>A signed Stripe event confirms payment. Returning to this page alone never grants course access.</small></div></li>
+      <li><span>4</span><div><strong>Set up or use your Academy account</strong><small>New learners get a secure invitation after payment and approval. Existing learners keep using their current sign-in.</small></div></li>
+    </ol>
+  </Panel>;
+}
 
 export async function StripeCheckout({ query }: { query: Query }) {
   const user = await identity() ? await requireIdentity("student") : null;
   const setup = paymentSetup();
-  const title = <PageTitle title="Programme checkout" eyebrow="SavvySphere Academy" description="Choose your learning path and review your test order." />;
-  if (!authConfig()) return <Panel className="content-panel">{title}<p role="status">Stripe sandbox checkout is awaiting Academy configuration.</p></Panel>;
+  const title = <PageTitle title="Programme checkout" eyebrow="SavvySphere Academy" description="Choose your learning path, confirm the server-calculated price, then pay through Stripe’s secure sandbox. Your Academy account and course access follow verified payment." />;
+  if (!authConfig()) return <>{title}<CheckoutWorkflow /><Panel className="content-panel">
+    <SectionTitle title="Programme selection" />
+    <p role="status">Learning paths will appear here when the Academy catalogue is connected. Checkout stays closed until the isolated database and Stripe sandbox are ready.</p>
+  </Panel></>;
   const client = user?.client ?? await sessionClient();
   const catalogue = await client.rpc(user ? "lms_checkout_catalogue" : "lms_guest_catalogue").order("programme_title").order("course_title").order("starts_at");
   if (catalogue.error) throw new Error("Checkout catalogue could not be loaded");
@@ -36,15 +51,24 @@ export async function StripeCheckout({ query }: { query: Query }) {
     user.client.auth.getUser(),
   ]) : [null, null];
   const email = auth?.data.user?.email;
-  // A read-only service call distinguishes a configured checkout from a
-  // Preview with a missing, revoked or mismatched service credential.
-  const serviceReady = setup && choice && quote?.data
-    ? !(await serviceClient().rpc("lms_guest_paid_account", { target: "00000000-0000-0000-0000-000000000000" })).error
-    : false;
+  // Exercise both the isolated database service credential and Stripe's
+  // sandbox API before presenting an actionable checkout button.
+  let serviceReady = false;
+  let stripeConnected = false;
+  if (setup && choice && quote?.data) {
+    try {
+      serviceReady = !(await serviceClient().rpc("lms_guest_paid_account", { target: "00000000-0000-0000-0000-000000000000" })).error;
+      if (serviceReady) stripeConnected = await stripeSandboxConnected();
+    } catch { serviceReady = false; }
+  }
+  const configuration = paymentConfigurationChecks();
+  const webhookConfigured = !!configuration.find((item) => item.key === "webhook")?.ready;
+  const checkoutReady = !!setup && serviceReady && stripeConnected;
   const terms = safeSupportUrl(process.env.ACADEMY_TERMS_URL ?? null);
   const privacy = safeSupportUrl(process.env.ACADEMY_PRIVACY_URL ?? null);
   return <>
     {title}
+    <CheckoutWorkflow />
     {!user && <p>Already enrolled? <Link className="text-link" href="/sign-in?next=%2Fcheckout">Sign in to your Academy account</Link>.</p>}
     <div className="checkout-layout">
       <Panel className="content-panel">
@@ -74,19 +98,30 @@ export async function StripeCheckout({ query }: { query: Query }) {
         {choice && <div className="content-flow"><h3>{choice.programme_title}</h3><p>{choice.summary}</p>
           <p>{choice.course_title} · {choice.cohort_name ?? "Self-paced"}</p>
           {choice.starts_at && <p>Starts {date.format(new Date(choice.starts_at))} (Europe/London)</p>}
-          <p>{choice.manual_approval ? "The Academy reviews verified payments before granting access."
-            : "Eligible enrolments are approved after Stripe verifies payment."}</p></div>}
+          <p>{choice.manual_approval ? "After Stripe verifies payment, this tutor-led enrolment waits for Academy approval. The secure invitation follows approval."
+            : "After Stripe verifies payment, this self-paced enrolment is automatically approved and its secure invitation can be issued."}</p></div>}
       </Panel>
       <Panel className="content-panel checkout-summary">
         <SectionTitle title="Order summary"><ShieldCheck aria-hidden="true" size={20} /></SectionTitle>
-        <Status tone="plum">Stripe sandbox · No real charge</Status>
+        <Status tone="plum"><CreditCard size={14} aria-hidden="true" /> Stripe sandbox · No real charge</Status>
         {!choice && <p>Select a learning path to review the price.</p>}
         {choice && (!quote?.data || quote.error) && <p role="alert">This discount could not be applied. Check the code or clear it and review again.</p>}
         {choice && quote?.data && (!user || email) && <>
           {quote.data.total_minor !== quote.data.subtotal_minor && <div className="totals">
             <span>Discount ({code})</span><strong>−{money(quote.data.subtotal_minor - quote.data.total_minor, choice.currency)}</strong></div>}
           <div className="totals"><span>Test payment total</span><strong>{money(quote.data.total_minor, choice.currency)} {choice.currency}</strong></div>
-          {!serviceReady ? <p role="status">Stripe sandbox checkout is awaiting Academy configuration.</p> : <ActionForm action={createCheckout} label="Confirm and continue to Stripe">
+          <section className="payment-readiness" aria-labelledby="payment-readiness-title">
+            <h3 id="payment-readiness-title">Payment connection</h3>
+            <ul>
+              <li>{stripeConnected ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Stripe sandbox API</span><strong>{stripeConnected ? "Connected" : setup ? "Not responding" : "Setup needed"}</strong></li>
+              <li>{serviceReady ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Academy order and account service</span><strong>{serviceReady ? "Connected" : "Setup needed"}</strong></li>
+              <li>{webhookConfigured ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Stripe payment verification</span><strong>{webhookConfigured ? "Signing secret configured" : "Setup needed"}</strong></li>
+            </ul>
+            {!checkoutReady && <p role="status">Checkout is paused until the sandbox connections are ready. No payment or account access will be created yet.</p>}
+            {checkoutReady && <p role="status">Sandbox connections are ready. A successful test payment still needs a signed Stripe webhook before access is approved.</p>}
+            {checkoutReady && <small>Webhook delivery remains unverified until a test event is received successfully.</small>}
+          </section>
+          <ActionForm action={createCheckout} label="Confirm and continue to Stripe" disabled={!checkoutReady}>
             <input type="hidden" name="programme" value={choice.programme_id} />
             <input type="hidden" name="price" value={choice.price_id} />
             <input type="hidden" name="cohort" value={choice.cohort_id ?? ""} />
@@ -106,7 +141,7 @@ export async function StripeCheckout({ query }: { query: Query }) {
               {privacy && <Link className="text-link" href={privacy}>Privacy policy</Link>}
             </p>}
             <label className="checkbox-row"><input type="checkbox" name="accept" required /> I accept the sandbox terms and applicable Academy policies.</label>
-          </ActionForm>}
+          </ActionForm>
         </>}
         {choice && quote?.data && user && !email && <p role="alert">Your verified email could not be loaded. Sign in again before checking out.</p>}
       </Panel>

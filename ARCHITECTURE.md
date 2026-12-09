@@ -56,3 +56,5 @@ Dashboard pages render on the server through the caller’s Supabase session. Re
 ## Stripe sandbox checkout
 
 A verified learner quotes a published path through a scoped database procedure. The server creates one Stripe Checkout Session per stored order and verifies its binding and amount. Signed events reconcile canonical Stripe data into one database transaction. Manual approval uses the existing invitation flow. Automatic approval inserts an email outbox entry for controlled sandbox delivery.
+
+The checkout entry page presents the learner-facing order of operations and selected-path approval policy. Before enabling the Stripe handoff, its server component performs a read-only Stripe sandbox API request and a read-only privileged Supabase probe; it exposes only connection booleans and never returns credentials, payment data or provider account details. Presence of the webhook signing secret is shown separately from actual webhook acceptance. Payment access remains gated on successful signature verification and canonical event reconciliation.

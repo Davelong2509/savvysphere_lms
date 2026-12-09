@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Stripe from "stripe";
 import { allowedCurrencies, checkoutState, discountCode, isStripeTestKey, isTestSession, stripeReceiptUrl, whatsappLink } from "@/features/payments/policy";
+import { paymentConfigurationChecks } from "@/features/payments/stripe";
 
 vi.mock("server-only", () => ({}));
 
@@ -21,6 +22,20 @@ describe("Stripe sandbox policy", () => {
     expect([...allowedCurrencies("GBP, eur,GBP,invalid,usd")]).toEqual(["GBP", "EUR", "USD"]);
     expect(discountCode(" academy-25 ")).toBe("ACADEMY-25");
     expect(discountCode("a")).toBeNull();
+  });
+
+  it("reports only sandbox setup states and detects mismatched test projects", () => {
+    for (const [key, value] of Object.entries({
+      LMS_PREVIEW_MODE: "false", STRIPE_MODE: "test", STRIPE_SECRET_KEY: "sk_test_" + "a".repeat(24),
+      STRIPE_WEBHOOK_SECRET: "whsec_fixture", SUPABASE_SECRET_KEY: "server-only-fixture",
+      NEXT_PUBLIC_SUPABASE_URL: "https://academy-test.supabase.co", STRIPE_TEST_SUPABASE_URL: "https://academy-test.supabase.co",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "publishable-fixture", APP_URL: "https://academy-preview.example",
+    })) vi.stubEnv(key, value);
+    expect(paymentConfigurationChecks().every((item) => item.ready)).toBe(true);
+    vi.stubEnv("STRIPE_TEST_SUPABASE_URL", "https://other-test.supabase.co");
+    expect(paymentConfigurationChecks().find((item) => item.key === "database")?.ready).toBe(false);
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_" + "a".repeat(24));
+    expect(paymentConfigurationChecks().find((item) => item.key === "stripe-key")?.ready).toBe(false);
   });
 
   it("distinguishes pending, failed, cancelled, paid, refunded and disputed snapshots", () => {

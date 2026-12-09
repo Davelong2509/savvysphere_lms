@@ -7,6 +7,13 @@
 - Applied the guest checkout migration to the development database. Verified catalogue prices, approval modes and anonymous denial of direct guest status RPC access. Locally, all seven migrations applied to clean PostgreSQL, all 13 checkout SQL groups and 21 unit tests passed, and lint, TypeScript and build passed.
 - Hosted acceptance still requires a real sandbox purchase and an invitation received at a controlled test mailbox. Confirm the Vercel Preview signing secret and Resend settings, and disable public signups in hosted Supabase Auth. Keep Phase 7 gated on hosted acceptance.
 
+### Checkout connection and workflow clarity — 10 December 2026
+
+- Expanded checkout to show the learner sequence: choose a learning path, pay on Stripe Checkout, wait for a signed payment event, then use an existing account or establish a password from a secure invitation. The selected path explains automatic self-paced approval versus tutor-led approval by Academy staff.
+- Replaced the generic disabled-checkout message with separate readiness signals for the Stripe sandbox API, Academy order/account service and webhook signing-secret configuration. Before enabling the continue button, the server makes a read-only Stripe Checkout Sessions list request with the server-held test key and a scoped read-only Supabase service probe. No card data, secret values or account details are returned to the page.
+- Verification: `npm run verify` passed (ESLint, TypeScript, 22 Vitest tests and production build). The Playwright live-boundary run passed 7 checks; 1 browser check could not launch because Chromium is not installed in this environment. `git diff --check` passed.
+- Limitation: the hosted checkout has not yet completed a real Stripe sandbox payment and accepted webhook delivery. A configured signing secret is not proof that Stripe delivered an event. Invitation email delivery still requires Resend settings and an approved test mailbox. Production remains untouched.
+
 ## Hosted development connection — 9 December 2026
 
 **Status** Connected and deployed on the `development` Preview only. Production remains untouched.
