@@ -1324,6 +1324,8 @@ export type Database = {
           created_at: string
           display_name: string
           id: string
+          suspended_at: string | null
+          suspended_by: string | null
           time_zone: string
           updated_at: string
         }
@@ -1332,6 +1334,8 @@ export type Database = {
           created_at?: string
           display_name?: string
           id: string
+          suspended_at?: string | null
+          suspended_by?: string | null
           time_zone?: string
           updated_at?: string
         }
@@ -1339,10 +1343,20 @@ export type Database = {
           created_at?: string
           display_name?: string
           id?: string
+          suspended_at?: string | null
+          suspended_by?: string | null
           time_zone?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_suspended_by_fkey"
+            columns: ["suspended_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       programme_courses: {
         Row: {
@@ -1850,7 +1864,59 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      lms_approve_enrolment: {
+        Args: {
+          actor: string
+          cohort?: string
+          existing?: string
+          offering: string
+          target: string
+        }
+        Returns: string
+      }
+      lms_auth_context: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          aal2: boolean
+          role_codes: string[]
+          strong_required: boolean
+          suspended: boolean
+          user_id: string
+        }[]
+      }
+      lms_claim_invitation: {
+        Args: { authenticated_user?: string; digest: string }
+        Returns: {
+          enrolment: string
+          learner: string
+          needs_password: boolean
+          registered_email: string
+        }[]
+      }
+      lms_invitation_state: { Args: { digest: string }; Returns: string }
+      lms_issue_invitation: {
+        Args: { actor: string; digest: string; enrolment: string }
+        Returns: {
+          invitation_id: string
+          registered_email: string
+        }[]
+      }
+      lms_lookup_account: {
+        Args: { actor: string; lookup_email: string }
+        Returns: {
+          registered_email: string
+          user_id: string
+        }[]
+      }
+      lms_manage_account: {
+        Args: {
+          actor: string
+          cohort?: string
+          operation: string
+          target: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       delivery_state: "queued" | "sent" | "delivered" | "failed" | "bounced"

@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
+      { source: "/account/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      { source: "/onboarding", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      { source: "/sign-in", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
     ];
   },
 };

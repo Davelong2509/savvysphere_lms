@@ -1,3 +1,6 @@
+import { previewMode } from "@/features/auth/config";
+import { requireIdentity } from "@/features/auth/identity";
+import { visibleLesson } from "@/features/learning/access";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookOpen, LockKeyhole, Play } from "lucide-react";
@@ -12,6 +15,22 @@ export function generateStaticParams() {
 
 export default async function LessonPage({ params }: { params: Promise<{ lesson: string }> }) {
   const { lesson } = await params;
+  if (!previewMode()) {
+    const user = await requireIdentity();
+    const record = await visibleLesson(user.client, lesson);
+    if (!record) notFound();
+    const { data: resources } = await user.client.from("learning_resources").select("id,title").eq("lesson_id", record.id);
+    return <>
+      <Link href="/student/courses" className="back-link">My learning</Link>
+      <PageTitle eyebrow="Course room" title={record.title} />
+      <div className="content-flow wide-content">
+        <Panel className="content-panel"><SectionTitle title="Lesson overview" /><p style={{ whiteSpace: "pre-wrap" }}>{record.body}</p></Panel>
+        {!!resources?.length && <Panel className="content-panel"><SectionTitle title="Downloadable resources" />
+          <ul>{resources.map((resource) => <li key={resource.id}><a href={`/api/resources/${resource.id}`} className="text-link">{resource.title}</a></li>)}</ul>
+        </Panel>}
+      </div>
+    </>;
+  }
   const current = lessons.find((entry) => entry.id === lesson);
   if (!current) notFound();
 

@@ -51,3 +51,12 @@ The roll-back-only security suite tests positive and negative paths under `anon`
 ## Phase 2 browser regression coverage
 
 The desktop and mobile Playwright projects exercise all application surfaces. They cover keyboard entry and mobile navigation, lesson playback metadata, resource downloads, assignment file validation and confirmation, account preferences, schedule, search, staff filtering and preview approvals, and the checkout/confirmation boundary. The responsive checks verify each required surface stays within the viewport. The browser suite uses synthetic content and does not call external service APIs.
+
+
+## Phase 3 authentication coverage
+
+The Playwright suite starts isolated preview and fail-closed app instances. The live-boundary project exercises protected page redirects, denied lesson and download APIs, fabricated cookies, and direct requests for sample assets. Vitest checks continuation allowlisting, credentials, role resolution, denied user contexts, out-of-scope resource lookups and download response headers.
+
+The SQL suites exercise the actual migrations using synthetic Auth/Storage records, including verified registrations without access, current-session and factor checks, instructor scoping, account revocation and restore, payment-backed approval, invitation expiry and replay protection, and blocked client staff operations.
+
+Use [AUTHENTICATION.md](AUTHENTICATION.md) to run the explicit provider acceptance checks against isolated Supabase and test mail accounts. The unauthenticated browser checks and SQL fixtures do not validate live Auth, actual email receipt or Storage HTTP behaviour.

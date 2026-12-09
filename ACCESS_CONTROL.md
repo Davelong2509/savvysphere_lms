@@ -1,6 +1,6 @@
 # Access control
 
-Every LMS table uses row-level security. Grants in the migration define available operations and columns. A blank-authentication session has no LMS table grants. Signed-in Academy staff retain learner access only for their own eligible enrolments. The matrix describes each role's additional privileges.
+Every LMS table uses row-level security. When a table is exposed to authenticated users, it requires a confirmed email, a current Supabase session and an unsuspended profile. Admin and opt-in MFA accounts also require AAL2. Grants in the migration define available operations and columns. A blank-authentication session has no LMS table grants. Signed-in Academy staff retain learner access only for their own eligible enrolments. The matrix describes each role's additional privileges.
 
 | Data or action | Student | Instructor | Administrator | Super Administrator |
 | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Every LMS table uses row-level security. Grants in the migration define availabl
 | Certificates | Read own | Read assigned cohort records | Read across Academy | Same as Administrator |
 | Inbox | Read and acknowledge own | Own only | Own inbox plus delivery logs | Own inbox plus delivery logs |
 | Audit and platform settings | No access | No access | No access | Read |
-| Protected mutations | Trusted server | Trusted server | Trusted server | Trusted server |
+| Protected mutations | Own profile through scoped RLS | Own profile through scoped RLS | MFA-gated staff actions for eligible non-admin accounts | Same account actions plus trusted-operator role management outside the app |
 
 Role-permission mappings are extensible through `roles`, `permissions`, `role_permissions` and `user_roles`. Initial Super Administrator assignment goes through an authorised operator using the trusted database connection after identity verification. No authenticated API role can grant roles or change permission mappings directly. Future server endpoints must authorise actor and target using current database state before any trusted write. Credentials stay in server-side configuration.
 

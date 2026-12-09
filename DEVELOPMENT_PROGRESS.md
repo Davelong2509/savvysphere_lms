@@ -1,5 +1,24 @@
 # Development progress
 
+## Phase 3 — Authentication and role-based access · 9 December 2026
+
+**Status** Implemented on `development`, with application and PostgreSQL checks passed. Provider acceptance is pending.
+
+- Added email-confirmed registration, login/logout, recovery, password reset and profile editing. Supabase sessions use HTTP-only cookies.
+- Added current-session and MFA database gates. Administrators must use TOTP. Students may opt in. Lesson and resource routes check each requested UUID through the caller's RLS-scoped session.
+- Added administrator enrolment approval, invitations and resend, account suspension and restore, instructor role and cohort assignments, and account activity. Successful payment and access approval remain distinct.
+- Kept the Sites design preview separate. The server app defaults to private mode and blocks direct requests for preview-only learning files.
+
+| Check | Result |
+| --- | --- |
+| Clean PostgreSQL 17.12 database | All three migrations applied, fixture seed remained guarded |
+| Database security suites | 16 groups and 116 assertions passed on the native development database |
+| Lint, TypeScript and production build | Passed |
+| Vitest | 9 passed |
+| Playwright | 18 passed across preview and private-mode projects |
+
+The database verification used a Supabase-shaped Auth and Storage fixture rather than running the hosted services. No dedicated Academy development project was available in the connected Supabase account. Real Supabase registration and password recovery, invitation delivery through Resend, TOTP and authenticated Storage HTTP are awaiting an isolated test stack and configured provider credentials. The fixtures and unauthenticated browser tests do not stand in for that provider acceptance run. No hosted changes, deployment or merge occurred.
+
 ## Phase 2 — Premium UI and design system · 8 December 2026
 
 **Status** Responsive design preview complete on the local `development` branch.

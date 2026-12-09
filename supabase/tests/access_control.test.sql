@@ -2,11 +2,15 @@ begin;
 
 create function pg_temp.fixture(n integer) returns uuid
 language sql immutable as $$ select ('00000000-0000-4600-8000-' || lpad(n::text, 12, '0'))::uuid $$;
+insert into auth.sessions(id,user_id)
+select pg_temp.fixture(100+n),pg_temp.fixture(n) from generate_series(1,7) n;
+
 create function pg_temp.actor(n integer) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claims', jsonb_build_object(
-    'sub', pg_temp.fixture(n), 'role', 'authenticated',
+    'sub', pg_temp.fixture(n), 'role', 'authenticated', 'session_id', pg_temp.fixture(100+n),
+    'aal', case when n in (1,2) then 'aal2' else 'aal1' end,
     'user_metadata', jsonb_build_object('role', 'super_admin')
   )::text, true);
 end;

@@ -1,3 +1,5 @@
+import { MemberLearning } from "@/components/member-learning";
+import { previewMode } from "@/features/auth/config";
 import Link from "next/link";
 import { FileText } from "lucide-react";
 import { Courses, CourseSummary, FeatureCourse, Upcoming } from "@/components/learning";
@@ -5,6 +7,7 @@ import { StudentWelcome } from "@/components/preview-interactions";
 import { Panel, SectionTitle } from "@/components/ui";
 
 export default function StudentOverview() {
+  if (!previewMode()) return <MemberLearning view="overview" />;
   return <>
     <StudentWelcome />
     <div className="dashboard-grid">

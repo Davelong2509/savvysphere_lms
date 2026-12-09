@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+
+const knownLesson = "00000000-0000-4600-8000-000000000041";
+
+test("live routes redirect anonymous requests without sending fixture content", async ({ request }) => {
+  for (const path of ["/student", "/student/courses", "/student/resources", "/student/calendar",
+    "/settings", "/instructor", "/admin", `/learn/${knownLesson}`, "/learn/data-ownership",
+    "/checkout", "/payment-confirmation"]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(307);
+    expect(response.headers().location).toBe("/sign-in");
+    expect(await response.text()).not.toContain("Data ownership and stewardship");
+  }
+});
+
+test("protected APIs reject anonymous and fabricated cookies", async ({ request }) => {
+  for (const path of [`/api/lessons/${knownLesson}`, `/api/resources/${knownLesson}`]) {
+    const response = await request.get(path, {
+      headers: { Cookie: "sb-lms-auth-token=%7B%22role%22%3A%22super_admin%22%7D" },
+    });
+    expect(response.status()).toBe(401);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    expect(await response.json()).toEqual({ error: "Access denied" });
+  }
+});
+
+test("direct asset URLs do not expose demo course materials in live mode", async ({ request }) => {
+  for (const path of ["/academy/lesson-preview.mp4", "/academy/data-ownership-worksheet.pdf", "/academy/governance-clinic.ics"]) {
+    expect((await request.get(path)).status()).toBe(404);
+  }
+  expect((await request.get("/academy/academy-mark.webp")).ok()).toBe(true);
+});
+
+test("sign-in and invitations fail closed if provider configuration is absent", async ({ page, request }) => {
+  await page.goto("/sign-in");
+  await expect(page.getByRole("status")).toContainText("Authentication is awaiting Academy configuration.");
+  await page.goto("/onboarding?token=invalid");
+  await expect(page.locator("main").getByRole("alert")).toContainText("This invitation is unavailable");
+  const response = await request.get("/onboarding?token=invalid");
+  expect(response.headers()["referrer-policy"]).toBe("no-referrer");
+});

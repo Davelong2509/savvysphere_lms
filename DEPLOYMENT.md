@@ -2,11 +2,11 @@
 
 ## Current state
 
-Phase 1 runs locally from the dedicated Git repository. The production build command creates a local build artifact. GitHub and Vercel will be connected after a dedicated GitHub repository and hosting project are available.
+Phase 3 runs locally from the dedicated Git repository. The private Phase 2 Sites preview remains available separately. The production build command creates a local build artifact. GitHub and Vercel will be connected after a dedicated GitHub repository and hosting project are available.
 
 ## Database migration gate
 
-Run the development checks in [TESTING.md](TESTING.md) against an isolated Supabase stack before any hosted rollout. Verify Auth registration or invitation, the generated Data API permissions and actual private blob delivery. Confirm backups and the target PostgreSQL version. Keep local seed SQL out of hosted commands. The app still runs without database credentials.
+Run the development checks in [TESTING.md](TESTING.md) against an isolated Supabase stack before any hosted rollout. Verify Auth registration or invitation, the generated Data API permissions and actual private blob delivery. Confirm backups and the target PostgreSQL version. Keep local seed SQL out of hosted commands. The design preview and liveness route run without database credentials. The member workspace requires a configured Supabase project.
 
 ## Separate release topology
 
@@ -17,6 +17,10 @@ Run the development checks in [TESTING.md](TESTING.md) against an isolated Supab
 | Production | Separate Vercel project settings and production-only provider keys and data. Connect the LMS domain after written release approval. |
 
 Keep the existing Sites project and Academy marketing domain separate. A dedicated LMS subdomain is a proposed future choice. Check Git-triggered deployment settings before linking the repository or pushing branches. A check-only GitHub Actions workflow is included. Configure branch protection and required checks on the GitHub repository when connected.
+
+## Authentication configuration
+
+Use a server-capable Next.js environment for Phase 3. Set `LMS_PREVIEW_MODE=false` and follow the configuration and gated verification in [AUTHENTICATION.md](AUTHENTICATION.md). Keep the static Sites preview separate. Verify the provider email templates and storage access against the intended test project before connecting a live domain.
 
 ## Provider setup by phase
 

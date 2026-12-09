@@ -318,3 +318,9 @@ h1, h2, h3, p, figure, dl, dd { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+.account-links { display: flex; flex-wrap: wrap; gap: .7rem 1.2rem; }
+.token-display { display: block; overflow-wrap: anywhere; background: var(--plum-light); padding: .75rem; border-radius: .4rem; }
+.account-admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px),1fr)); gap: 1rem; align-items: start; }
+.profile-sign-out { width: 100%; padding: .55rem .65rem; border-radius: 6px; text-align: left; font-size: .875rem; }
+.profile-sign-out:hover { background: var(--plum-light); }

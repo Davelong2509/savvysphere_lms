@@ -18,6 +18,10 @@ The App Router uses a workspace layout for student, instructor and administratio
 
 Fixture reads are isolated in the preview feature. Simulated actions change only transient browser state. The development preview requires no provider credentials. Identity, payment, lesson access and upload enforcement must use the existing server and RLS boundaries when live integration begins.
 
+## Phase 3 identity architecture
+
+The session proxy refreshes Supabase cookies and keeps protected responses private. Server-side identity verifies the token then checks the current role, account, session and MFA status through PostgreSQL. Workspace routes and individual lesson and resource endpoints require this identity. Member content is fetched with the user-scoped client. The service client is confined to trusted identity, onboarding and administration operations. See [AUTHENTICATION.md](AUTHENTICATION.md).
+
 ## Planned application boundaries
 
 Start with a modular monolith. Keep route handlers and server actions thin and put business rules beside their owning feature. Introduce a database client, authorization layer and provider adapters when they have real callers. Prefer PostgreSQL constraints and transactions over coordination across services. Keep media transfer out of web requests.

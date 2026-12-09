@@ -4,6 +4,10 @@
 
 The app shell stores no learner data, accepts no writes and requires no credentials. The database migrations implement RLS, explicit grants, server-owned permission assignments and private Storage policies. See [ACCESS_CONTROL.md](ACCESS_CONTROL.md) for the enforced scopes. It disables the framework identification header and sets response headers for MIME sniffing, framing, referrer policy and search indexing. Search indexing directives are advisory. Limit hosted preview access through the hosting platform if previews are later enabled.
 
+## Authentication enforcement
+
+Session cookies are HTTP-only and use Secure on HTTPS. Staff actions are MFA-gated. Email confirmation and current-session checks are enforced by RLS, with role and cohort scope applied to each protected resource. Passwordless invitations use random 256-bit tokens with SHA-256 digests, a bounded lifetime and one-time consumption. The invite itself never changes payment status or existing passwords. See [AUTHENTICATION.md](AUTHENTICATION.md).
+
 ## Controls to implement with protected features
 
 - Verify authentication and authorisation at each protected operation. Treat browser values, URLs and provider metadata as untrusted. Keep staff roles restricted and require MFA for privileged accounts before launch.

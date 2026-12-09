@@ -1,7 +1,10 @@
+import { MemberAdmin } from "@/components/member-admin";
+import { previewMode } from "@/features/auth/config";
 import { ActivityChart, AdminTable } from "@/components/staff";
 import { PageTitle, Panel, Status } from "@/components/ui";
 
 export default function AdminPage() {
+  if (!previewMode()) return <MemberAdmin />;
   return <><PageTitle eyebrow="Staff preview" title="Administration portal" description="Review payments and enrolment access as separate states."><Status tone="plum">Sample order data</Status></PageTitle>
     <div className="content-flow">
       <div className="admin-summary">

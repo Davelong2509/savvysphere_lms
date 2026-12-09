@@ -1,6 +1,6 @@
 # SavvySphere Academy LMS
 
-A dedicated learning platform for SavvySphere Academy. Phase 1 includes the application shell and the Supabase/PostgreSQL foundation. Phase 2 adds the responsive application shell and design system. The application preview runs without database credentials. The existing public Academy website has its own project and hosting.
+A dedicated learning platform for SavvySphere Academy. Phase 1 includes the application shell and the Supabase/PostgreSQL foundation. Phase 2 adds the responsive application shell and design system. Phase 3 adds the private account and access flows. Set `LMS_PREVIEW_MODE=true` to run the local design preview without credentials. The existing public Academy website has its own project and hosting.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [the local app](http://localhost:3000). The default route opens the student preview. The sidebar links to the instructor and administration layouts. The account menu links to sign-in and checkout previews. `GET /api/health` returns the process liveness status. It does not check provider readiness.
+Open [the local app](http://localhost:3000). By default the app requires Supabase configuration and shows sign-in. In design preview mode the sidebar links to the sample Instructor and Administration workspaces. `GET /api/health` returns the process liveness status. It does not check provider readiness.
 
 ## Verify
 
@@ -21,7 +21,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The verification script runs lint, type checks, Vitest and the production build. Playwright launches that build on port 3100. Linux hosts missing browser system dependencies can use `npx playwright install --with-deps chromium`.
+The verification script runs lint, type checks, Vitest and the production build. Playwright launches that build on ports 3100 and 3101 for the preview and private-mode projects. Linux hosts missing browser system dependencies can use `npx playwright install --with-deps chromium`.
 
 ## Project references
 
@@ -31,6 +31,7 @@ The verification script runs lint, type checks, Vitest and the production build.
 | [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md) | Scope, acceptance criteria and phased delivery |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Runtime boundaries and integration design |
 | [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | Implemented schema and entity relationship diagrams |
+| [AUTHENTICATION.md](AUTHENTICATION.md) | Auth configuration, invitations, staff controls and verification |
 | [ACCESS_CONTROL.md](ACCESS_CONTROL.md) | Role, row, column and Storage access matrix |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Design tokens, component inventory, routes and integration contracts |
 | [SECURITY.md](SECURITY.md) | Implemented baseline and planned security controls |
