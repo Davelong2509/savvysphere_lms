@@ -12,6 +12,12 @@ The database joins the enrolment, current entitlement, offering publication and 
 
 See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) for relationships, [ACCESS_CONTROL.md](ACCESS_CONTROL.md) for capabilities and [TESTING.md](TESTING.md) for database verification.
 
+## Phase 2 UI architecture
+
+The App Router uses a workspace layout for student, instructor and administration surfaces and a separate entry layout for authentication and transactional steps. Course content and layouts are server components where possible. Dialogs, calendar controls, account preferences and staff filters have narrow client boundaries. Design tokens and shared patterns are documented in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
+
+Fixture reads are isolated in the preview feature. Simulated actions change only transient browser state. The development preview requires no provider credentials. Identity, payment, lesson access and upload enforcement must use the existing server and RLS boundaries when live integration begins.
+
 ## Planned application boundaries
 
 Start with a modular monolith. Keep route handlers and server actions thin and put business rules beside their owning feature. Introduce a database client, authorization layer and provider adapters when they have real callers. Prefer PostgreSQL constraints and transactions over coordination across services. Keep media transfer out of web requests.

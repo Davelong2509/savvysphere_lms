@@ -1,5 +1,24 @@
 # Development progress
 
+## Phase 2 — Premium UI and design system · 8 December 2026
+
+**Status** Responsive design preview complete on the local `development` branch.
+
+- Built learner, course room, instructor, administration, authentication, checkout, payment confirmation and account settings layouts.
+- Applied an aubergine navigation rail, warm neutral reading surfaces, restrained plum accents, Newsreader headings, Manrope controls and the supplied Academy mark.
+- Added searchable navigation, calendar downloads, lesson playback with a local sample and captions, worksheet downloads, assignment preview validation, instructor filtering, and separate payment and approval statuses.
+- Documented tokens, component ownership, fixture assets and integration boundaries in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
+
+| Check | Result |
+| --- | --- |
+| ESLint and TypeScript | Passed |
+| Vitest | 1 passed |
+| Next.js production build | Passed |
+| Playwright desktop and mobile | 14 passed |
+| Automated accessibility and reflow scan | 44 page and viewport combinations at widths of 320, 412, 768 and 1,440 CSS pixels. No automated violations or horizontal page overflow. |
+
+The accessibility scan covered automated WCAG rules. Manual assistive-technology and full conformance verification remain pending. The app uses sample records and temporary browser state. Authentication, real payments, Zoom sessions, and secure submission storage require integration and credentials for the existing database and provider architecture. No data migration, merge, or production deployment occurred in this phase.
+
 ## Phase 1 — Database architecture · 8 December 2026
 
 **Status** Migrations and access policies verified at the PostgreSQL layer on the local `development` branch.

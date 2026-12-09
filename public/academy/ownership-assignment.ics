@@ -1,0 +1,12 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//SavvySphere Academy//Development Preview//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:preview-ownership-assignment-20261214@savvysphere.invalid
+DTSTAMP:20261208T180000Z
+DTSTART:20261214T170000Z
+SUMMARY:SavvySphere preview - Ownership worksheet due
+DESCRIPTION:Sample deadline from the SavvySphere Academy design preview.
+END:VEVENT
+END:VCALENDAR

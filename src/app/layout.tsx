@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "SavvySphere Academy | Learning Platform",
   description: "The SavvySphere Academy learning platform for professional data training.",
+  icons: { icon: "/academy/academy-mark.webp" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <html lang="en-GB">
-      <body className="min-h-dvh bg-paper font-sans text-ink antialiased">{children}</body>
-    </html>
-  );
+  return <html lang="en-GB"><body>{children}</body></html>;
 }

@@ -46,3 +46,8 @@ supabase gen types --schema public > src/lib/database.types.ts
 ```
 
 The roll-back-only security suite tests positive and negative paths under `anon`, `authenticated` and the trusted service role. It covers both learning modes, target learner and cohort, release and expiry, authorised approval, access revocation, protected quiz and provider data, private object policy composition, billing independence, profile edits, draft feedback and role escalation resistance. Storage tests write metadata rows inside the test transaction. Exercise real uploads and downloads over HTTP separately when the Storage and Auth services are available.
+
+
+## Phase 2 browser regression coverage
+
+The desktop and mobile Playwright projects exercise all application surfaces. They cover keyboard entry and mobile navigation, lesson playback metadata, resource downloads, assignment file validation and confirmation, account preferences, schedule, search, staff filtering and preview approvals, and the checkout/confirmation boundary. The responsive checks verify each required surface stays within the viewport. The browser suite uses synthetic content and does not call external service APIs.
