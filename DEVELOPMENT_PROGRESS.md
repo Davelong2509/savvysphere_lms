@@ -24,6 +24,12 @@
 - Earlier Preview observation after commit `a1b1e98`: Stripe sandbox API succeeded while the Academy order/account service did not respond. The signing secret was later added for Preview branch `development`; its presence is configuration only and does not prove webhook delivery.
 - The live development catalogue currently labels the sample options as test-only and quotes £23 self-paced / £303 tutor-led. These differ from the £1/£2 values recorded earlier; treat current values as development data, not Academy pricing. No order was submitted during this check.
 
+### Preview build repair — 10 December 2026
+
+- Vercel showed the readiness-diagnostics commit as a failed Preview build. Its `globals.css` began with a truncated-output warning accidentally included during a GitHub API file update; the warning made PostCSS fail at line 2. The tracked stylesheet has been restored from the local source that passes the production build.
+- Re-ran `npm run verify`: ESLint, TypeScript, 23 Vitest tests and the Next.js production build all pass. The corrected stylesheet is ready to commit and redeploy to the development Preview.
+- No production deployment or test payment was made. After Vercel marks the repaired Preview Ready, inspect the live checkout readiness diagnostic before attempting Stripe. The Supabase service probe and signed webhook still need hosted acceptance.
+
 ## Hosted development connection — 9 December 2026
 
 **Status** Connected and deployed on the `development` Preview only. Production remains untouched.
