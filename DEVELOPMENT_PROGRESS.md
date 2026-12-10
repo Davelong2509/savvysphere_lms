@@ -7,13 +7,21 @@
 - Applied the guest checkout migration to the development database. Verified catalogue prices, approval modes and anonymous denial of direct guest status RPC access. Locally, all seven migrations applied to clean PostgreSQL, all 13 checkout SQL groups and 21 unit tests passed, and lint, TypeScript and build passed.
 - Hosted acceptance still requires a real sandbox purchase and an invitation received at a controlled test mailbox. Confirm the Vercel Preview signing secret and Resend settings, and disable public signups in hosted Supabase Auth. Keep Phase 7 gated on hosted acceptance.
 
+### Continue button diagnostics — 10 December 2026
+
+- Reproduced the reported checkout state on the development Preview. The Stripe sandbox API connected and the webhook secret was present, but the private Supabase order/account service returned an error. The continue button was intentionally disabled, so clicking it could not open Stripe or create an order.
+- Updated readiness diagnostics to distinguish a rejected server key, missing guest-checkout migration, missing service permission and a general Supabase connection failure. The disabled button now says checkout setup is incomplete and the page gives the matching developer action. Raw provider errors and secrets remain server-side.
+- Verified the connected Supabase project contains the guest checkout migrations and that the `service_role` has execute permission on the required account lookup function. The remaining hosted issue is therefore the Preview's server-side Supabase request/key configuration or connectivity; the runtime category will be visible after this commit deploys.
+- `npm run verify` passed: ESLint, TypeScript, 23 Vitest tests and the production build. No payment or order was submitted. The actual Stripe sandbox checkout and signed webhook delivery remain unverified.
+- Vercel `STRIPE_WEBHOOK_SECRET` is configured only for Preview branch `development`; the Production environment was not changed. The development checkout prices now shown by the live catalogue are £23 self-paced and £303 tutor-led; these are test data, not Academy pricing.
+
 ### Checkout connection and workflow clarity — 10 December 2026
 
 - Expanded checkout to show the learner sequence: choose a learning path, pay on Stripe Checkout, wait for a signed payment event, then use an existing account or establish a password from a secure invitation. The selected path explains automatic self-paced approval versus tutor-led approval by Academy staff.
 - Replaced the generic disabled-checkout message with separate readiness signals for the Stripe sandbox API, Academy order/account service and webhook signing-secret configuration. Before enabling the continue button, the server makes a read-only Stripe Checkout Sessions list request with the server-held test key and a scoped read-only Supabase service probe. No card data, secret values or account details are returned to the page.
 - Verification: `npm run verify` passed (ESLint, TypeScript, 22 Vitest tests and production build). The Playwright live-boundary run passed 7 checks; 1 browser check could not launch because Chromium is not installed in this environment. `git diff --check` passed.
 - Limitation: the hosted checkout has not yet completed a real Stripe sandbox payment and accepted webhook delivery. A configured signing secret is not proof that Stripe delivered an event. Invitation email delivery still requires Resend settings and an approved test mailbox. Production remains untouched.
-- Hosted Preview observation after commit `a1b1e98` became Ready: the Stripe sandbox API check succeeds, while the Academy order/account service does not respond and the webhook signing secret is absent from the active Preview environment. Checkout correctly stays disabled. Vercel must be checked for the Preview-scoped Supabase server key and webhook secret before attempting a payment.
+- Earlier Preview observation after commit `a1b1e98`: Stripe sandbox API succeeded while the Academy order/account service did not respond. The signing secret was later added for Preview branch `development`; its presence is configuration only and does not prove webhook delivery.
 - The live development catalogue currently labels the sample options as test-only and quotes £23 self-paced / £303 tutor-led. These differ from the £1/£2 values recorded earlier; treat current values as development data, not Academy pricing. No order was submitted during this check.
 
 ## Hosted development connection — 9 December 2026

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Stripe from "stripe";
 import { allowedCurrencies, checkoutState, discountCode, isStripeTestKey, isTestSession, stripeReceiptUrl, whatsappLink } from "@/features/payments/policy";
-import { paymentConfigurationChecks } from "@/features/payments/stripe";
+import { checkoutServiceIssue, paymentConfigurationChecks } from "@/features/payments/stripe";
 
 vi.mock("server-only", () => ({}));
 
@@ -36,6 +36,14 @@ describe("Stripe sandbox policy", () => {
     expect(paymentConfigurationChecks().find((item) => item.key === "database")?.ready).toBe(false);
     vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_" + "a".repeat(24));
     expect(paymentConfigurationChecks().find((item) => item.key === "stripe-key")?.ready).toBe(false);
+  });
+
+  it("classifies checkout service failures without exposing provider error text", () => {
+    expect(checkoutServiceIssue(null)).toBe("connected");
+    expect(checkoutServiceIssue({ code: "PGRST301", status: 401 })).toBe("key_rejected");
+    expect(checkoutServiceIssue({ code: "PGRST202", status: 404 })).toBe("migration_needed");
+    expect(checkoutServiceIssue({ code: "42501", status: 403 })).toBe("permission_denied");
+    expect(checkoutServiceIssue({ code: "XX000", status: 500 })).toBe("unavailable");
   });
 
   it("distinguishes pending, failed, cancelled, paid, refunded and disputed snapshots", () => {

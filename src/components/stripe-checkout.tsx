@@ -7,7 +7,7 @@ import { identity, requireIdentity } from "@/features/auth/identity";
 import { authConfig } from "@/features/auth/config";
 import { createCheckout } from "@/features/payments/actions";
 import { checkoutTerms, discountCode } from "@/features/payments/policy";
-import { checkoutCurrencies, paymentConfigurationChecks, paymentSetup, stripeSandboxConnected } from "@/features/payments/stripe";
+import { checkoutCurrencies, checkoutServiceIssue, paymentConfigurationChecks, paymentSetup, stripeSandboxConnected, type CheckoutServiceIssue } from "@/features/payments/stripe";
 import { money, queryValue, timeFormatter, type Query } from "@/features/dashboard/format";
 import { safeSupportUrl } from "@/features/dashboard/format";
 
@@ -51,21 +51,39 @@ export async function StripeCheckout({ query }: { query: Query }) {
     user.client.auth.getUser(),
   ]) : [null, null];
   const email = auth?.data.user?.email;
-  // Exercise both the isolated database service credential and Stripe's
-  // sandbox API before presenting an actionable checkout button.
-  let serviceReady = false;
-  let stripeConnected = false;
-  if (choice && quote?.data) {
-    try {
-      serviceReady = !(await serviceClient().rpc("lms_guest_paid_account", { target: "00000000-0000-0000-0000-000000000000" })).error;
-    } catch { serviceReady = false; }
-    stripeConnected = await stripeSandboxConnected();
-  }
   const configuration = paymentConfigurationChecks();
   const configReady = (key: string) => !!configuration.find((item) => item.key === key)?.ready;
   const stripeKeyConfigured = configReady("stripe-key") && configReady("sandbox");
   const databaseBindingReady = configReady("database");
   const webhookConfigured = !!configuration.find((item) => item.key === "webhook")?.ready;
+  // Exercise both the isolated database service credential and Stripe's
+  // sandbox API before presenting an actionable checkout button.
+  let serviceIssue: CheckoutServiceIssue = databaseBindingReady ? "unavailable" : "not_configured";
+  let stripeConnected = false;
+  if (choice && quote?.data) {
+    try {
+      const { error } = await serviceClient().rpc("lms_guest_paid_account", { target: "00000000-0000-0000-0000-000000000000" });
+      serviceIssue = checkoutServiceIssue(error);
+    } catch { serviceIssue = "unavailable"; }
+    stripeConnected = await stripeSandboxConnected();
+  }
+  const serviceReady = serviceIssue === "connected";
+  const serviceStatus = {
+    not_configured: "Database setup needed",
+    key_rejected: "Server key rejected",
+    migration_needed: "Checkout migration needed",
+    permission_denied: "Service permission missing",
+    unavailable: "Not responding",
+    connected: "Connected",
+  }[serviceIssue];
+  const serviceGuidance = {
+    not_configured: "The development Preview needs its isolated Supabase URL and server secret before checkout can open.",
+    key_rejected: "The Preview server secret was rejected. Check that SUPABASE_SECRET_KEY belongs to the SavvySphere Academy Supabase project, then redeploy this Preview.",
+    migration_needed: "The guest checkout migration is missing from the connected Supabase database. Apply the development migrations, then reload this page.",
+    permission_denied: "The checkout service role is missing its required database grant. Apply the guest checkout migration to the connected database.",
+    unavailable: "The checkout service could not reach Supabase. Check the server secret and Supabase project URL in this Preview environment, then reload.",
+    connected: "",
+  }[serviceIssue];
   const checkoutReady = !!setup && serviceReady && stripeConnected;
   const terms = safeSupportUrl(process.env.ACADEMY_TERMS_URL ?? null);
   const privacy = safeSupportUrl(process.env.ACADEMY_PRIVACY_URL ?? null);
@@ -117,15 +135,16 @@ export async function StripeCheckout({ query }: { query: Query }) {
             <h3 id="payment-readiness-title">Payment connection</h3>
             <ul>
               <li>{stripeConnected ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Stripe sandbox API</span><strong>{stripeConnected ? "Connected" : stripeKeyConfigured ? "Not responding" : "Test key needed"}</strong></li>
-              <li>{serviceReady ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Academy order and account service</span><strong>{serviceReady ? "Connected" : databaseBindingReady ? "Not responding" : "Database setup needed"}</strong></li>
+              <li>{serviceReady ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Academy order and account service</span><strong>{serviceStatus}</strong></li>
               <li>{webhookConfigured ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Stripe payment verification</span><strong>{webhookConfigured ? "Signing secret configured" : "Signing secret needed"}</strong></li>
               {(!configReady("origin") || !configReady("sandbox")) && <li><CircleX aria-hidden="true" /><span>Test-only return settings</span><strong>Setup needed</strong></li>}
             </ul>
             {!checkoutReady && <p role="status">Checkout is paused until the sandbox connections are ready. No payment or account access will be created yet.</p>}
+            {!serviceReady && <p role="status" className="checkout-guidance">{serviceGuidance}</p>}
             {checkoutReady && <p role="status">Sandbox connections are ready. A successful test payment still needs a signed Stripe webhook before access is approved.</p>}
             {checkoutReady && <small>Webhook delivery remains unverified until a test event is received successfully.</small>}
           </section>
-          <ActionForm action={createCheckout} label="Confirm and continue to Stripe" disabled={!checkoutReady}>
+          <ActionForm action={createCheckout} label={checkoutReady ? "Confirm and continue to Stripe" : "Checkout setup incomplete"} disabled={!checkoutReady}>
             <input type="hidden" name="programme" value={choice.programme_id} />
             <input type="hidden" name="price" value={choice.price_id} />
             <input type="hidden" name="cohort" value={choice.cohort_id ?? ""} />

@@ -33,6 +33,16 @@ export function paymentConfigurationChecks() {
   ] as const;
 }
 
+export type CheckoutServiceIssue = "connected" | "not_configured" | "key_rejected" | "migration_needed" | "permission_denied" | "unavailable";
+
+export function checkoutServiceIssue(error: { code?: string; status?: number } | null): CheckoutServiceIssue {
+  if (!error) return "connected";
+  if (error.status === 401 || error.code === "PGRST301" || error.code === "PGRST302") return "key_rejected";
+  if (error.code === "PGRST202" || error.code === "42883") return "migration_needed";
+  if (error.status === 403 || error.code === "42501") return "permission_denied";
+  return "unavailable";
+}
+
 export function stripeTest() {
   if (!paymentSetup()) throw new Error("Stripe test setup is unavailable");
   return new Stripe(process.env.STRIPE_SECRET_KEY!, { timeout: 10_000, maxNetworkRetries: 1 });
