@@ -55,13 +55,16 @@ export async function StripeCheckout({ query }: { query: Query }) {
   // sandbox API before presenting an actionable checkout button.
   let serviceReady = false;
   let stripeConnected = false;
-  if (setup && choice && quote?.data) {
+  if (choice && quote?.data) {
     try {
       serviceReady = !(await serviceClient().rpc("lms_guest_paid_account", { target: "00000000-0000-0000-0000-000000000000" })).error;
-      if (serviceReady) stripeConnected = await stripeSandboxConnected();
     } catch { serviceReady = false; }
+    stripeConnected = await stripeSandboxConnected();
   }
   const configuration = paymentConfigurationChecks();
+  const configReady = (key: string) => !!configuration.find((item) => item.key === key)?.ready;
+  const stripeKeyConfigured = configReady("stripe-key") && configReady("sandbox");
+  const databaseBindingReady = configReady("database");
   const webhookConfigured = !!configuration.find((item) => item.key === "webhook")?.ready;
   const checkoutReady = !!setup && serviceReady && stripeConnected;
   const terms = safeSupportUrl(process.env.ACADEMY_TERMS_URL ?? null);
@@ -113,9 +116,10 @@ export async function StripeCheckout({ query }: { query: Query }) {
           <section className="payment-readiness" aria-labelledby="payment-readiness-title">
             <h3 id="payment-readiness-title">Payment connection</h3>
             <ul>
-              <li>{stripeConnected ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Stripe sandbox API</span><strong>{stripeConnected ? "Connected" : setup ? "Not responding" : "Setup needed"}</strong></li>
-              <li>{serviceReady ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Academy order and account service</span><strong>{serviceReady ? "Connected" : "Setup needed"}</strong></li>
-              <li>{webhookConfigured ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Stripe payment verification</span><strong>{webhookConfigured ? "Signing secret configured" : "Setup needed"}</strong></li>
+              <li>{stripeConnected ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Stripe sandbox API</span><strong>{stripeConnected ? "Connected" : stripeKeyConfigured ? "Not responding" : "Test key needed"}</strong></li>
+              <li>{serviceReady ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Academy order and account service</span><strong>{serviceReady ? "Connected" : databaseBindingReady ? "Not responding" : "Database setup needed"}</strong></li>
+              <li>{webhookConfigured ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}<span>Stripe payment verification</span><strong>{webhookConfigured ? "Signing secret configured" : "Signing secret needed"}</strong></li>
+              {(!configReady("origin") || !configReady("sandbox")) && <li><CircleX aria-hidden="true" /><span>Test-only return settings</span><strong>Setup needed</strong></li>}
             </ul>
             {!checkoutReady && <p role="status">Checkout is paused until the sandbox connections are ready. No payment or account access will be created yet.</p>}
             {checkoutReady && <p role="status">Sandbox connections are ready. A successful test payment still needs a signed Stripe webhook before access is approved.</p>}

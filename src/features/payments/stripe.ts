@@ -39,10 +39,13 @@ export function stripeTest() {
 }
 
 export async function stripeSandboxConnected() {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (process.env.STRIPE_MODE !== "test" || !isStripeTestKey(key)) return false;
   try {
     // A read-only request confirms that the server key authenticates against
     // Stripe's test environment before the learner is asked to submit an order.
-    const sessions = await stripeTest().checkout.sessions.list({ limit: 1 }, { timeout: 4_000 });
+    const stripe = new Stripe(key!, { timeout: 4_000, maxNetworkRetries: 0 });
+    const sessions = await stripe.checkout.sessions.list({ limit: 1 });
     return sessions.data.every((session) => session.livemode === false);
   } catch {
     return false;
