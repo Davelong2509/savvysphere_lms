@@ -3,7 +3,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { serviceClient } from "./client";
-import { previewMode } from "./config";
+import { accountOrigin, previewMode } from "./config";
 import { requireIdentity } from "./identity";
 import { sendOnboardingEmail } from "./mail";
 import { validEmail, validUuid } from "./policy";
@@ -73,12 +73,13 @@ export async function approveOrResend(_state: FormResult, form: FormData): Promi
   const admin = await requireIdentity("admin");
   const id = form.get("enrolment");
   const operation = form.get("intent");
-  if (!validUuid(id) || (operation !== "approve" && operation !== "resend")) return { error: "Select an enrolment." };
+  if (!validUuid(id) || !["approve", "resend", "approve_manual", "issue_manual"].includes(String(operation))) return { error: "Select an enrolment." };
   const service = serviceClient();
   const { data: enrolment } = await admin.client.from("enrolments").select("id,student_id,offering_id,cohort_id,order_id")
     .eq("id", id).maybeSingle();
   if (!enrolment) return { error: "The enrolment could not be found." };
-  if (operation === "approve") {
+  const approving = operation === "approve" || operation === "approve_manual";
+  if (approving) {
     const { error } = await service.rpc("lms_approve_enrolment", {
       actor: admin.id, target: enrolment.student_id, offering: enrolment.offering_id, existing: enrolment.id,
       ...(enrolment.cohort_id ? { cohort: enrolment.cohort_id } : {}),
@@ -87,6 +88,23 @@ export async function approveOrResend(_state: FormResult, form: FormData): Promi
   }
   revalidatePath("/admin");
   revalidatePath("/admin/payments");
+  if (operation === "approve_manual") {
+    return { notice: "Enrolment approved. Open the order to generate a secure link for your email." };
+  }
+  if (operation === "issue_manual") {
+    let url: URL;
+    try { url = new URL("/onboarding", accountOrigin()); }
+    catch { return { error: "The Academy link origin is not configured." }; }
+    const token = randomBytes(32).toString("base64url");
+    const digest = createHash("sha256").update(token).digest("hex");
+    const result = await service.rpc("lms_issue_invitation", { actor: admin.id, enrolment: id, digest }).maybeSingle();
+    if (result.error || !result.data) {
+      return { error: "A link could not be generated. Check enrolment eligibility and wait one minute between requests." };
+    }
+    url.searchParams.set("token", token);
+    return { notice: "Link ready. Send it only to the registered learner. It expires after 24 hours.",
+      onboardingLink: url.toString(), onboardingRecipient: result.data.registered_email };
+  }
   if (enrolment.order_id) {
     const sandbox = await service.from("checkout_orders").select("order_id").eq("order_id", enrolment.order_id).maybeSingle();
     if (sandbox.error) return { error: "The enrolment email mode could not be verified." };

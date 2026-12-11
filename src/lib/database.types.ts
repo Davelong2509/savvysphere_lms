@@ -1792,6 +1792,16 @@ export type Database = {
         }
         Relationships: []
       }
+      privacy_requests: {
+        Row: { id: string; requester_id: string; kind: string; status: string; created_at: string; updated_at: string; handled_by: string | null }
+        Insert: { id?: string; requester_id: string; kind: string; status?: string; created_at?: string; updated_at?: string; handled_by?: string | null }
+        Update: { id?: string; requester_id?: string; kind?: string; status?: string; created_at?: string; updated_at?: string; handled_by?: string | null }
+        ComputedFields: never
+        Relationships: [{ foreignKeyName: "privacy_requests_requester_id_fkey"; columns: ["requester_id"]; isOneToOne: false;
+          referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "privacy_requests_handled_by_fkey"; columns: ["handled_by"]; isOneToOne: false;
+          referencedRelation: "profiles"; referencedColumns: ["id"] }]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -2430,6 +2440,10 @@ export type Database = {
         meeting: string | null; title: string; description: string; starts_at: string; ends_at: string | null }[] }
       lms_zoom_finish: { Args: { target: string; ticket: string; operation: string; fields: Json }; Returns: boolean }
       lms_zoom_manual_registration: { Args: { actor: string; target: string; title: string; provider: string; guid: string }; Returns: string }
+      lms_consume_auth_rate: { Args: { kind: string; subject: string }; Returns: boolean }
+      lms_prune_auth_rate: { Args: never; Returns: undefined }
+      lms_stage_schema: { Args: never; Returns: string }
+      lms_manage_privacy_request: { Args: { operation: string; request_kind?: string; target?: string }; Returns: string }
       lms_verify_certificate: { Args: { reference: string }; Returns: { title: string | null; initials: string | null;
         completed_on: string | null; state: string }[] }
       lms_whatsapp_configuration: { Args: { programme?: string }; Returns: { number: string | null; enquiry: string | null;

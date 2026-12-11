@@ -83,3 +83,7 @@ Phase 8 database regression cases are in `supabase/tests/phase_eight.test.sql`. 
 Phase 9 coverage lives in `supabase/tests/phase_nine.test.sql` and `tests/unit/communications.test.ts`. The SQL suite checks ownership, programme scope, outbox leases and retries, and certificate requirements, replacement and public verification. The unit suite checks safe rendering, provider authentication, click-to-chat links and actual PDF generation.
 
 Zoom coverage is in `supabase/tests/zoom_classrooms.test.sql` and `tests/unit/zoom.test.ts`. The database suite tests join boundaries, deduplication, leases and publication. Run `node --check scripts/zoom-worker.mjs` before deployment. The isolated provider acceptance sequence is documented in [Zoom deployment and testing](ZOOM.md).
+
+## Release verification
+
+Run `npm run verify` and `npx playwright install chromium && npm run test:e2e`. Run `npm run qa:db` with `LMS_QA_DB_URL` pointing at an empty, disposable PostgreSQL 17 database called `lms_verify` on 127.0.0.1. The adapter supplies minimal Supabase Auth and Storage schemas and runs every migration and SQL suite. It cannot establish hosted Supabase Auth, Storage or provider behaviour. Run `npm run build` before `npm run qa:browser`. Set `LMS_QA_POSTGREST_BINARY` to an installed PostgREST 13 executable and use the disposable database. Reset that database between browser runs that mutate the same fixtures. [Hosted acceptance](STAGING.md) requires separate provider credentials and evidence.

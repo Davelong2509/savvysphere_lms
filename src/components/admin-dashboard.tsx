@@ -69,7 +69,7 @@ export async function AdminDashboard({ query }: { query: Query }) {
     <Link key={id} href={id === "overview" ? "/admin" : `/admin?section=${id}`} aria-current={tab.id === id ? "page" : undefined}>
       <Icon size={16} aria-hidden="true" />{name}</Link>)}</nav>;
   const header = <><PageTitle eyebrow="Operations workspace" title="Administration portal" description="Manage Academy learning, accounts and operations.">
-    <ButtonLink href="/admin/communications" tone="secondary">Communications</ButtonLink><ButtonLink href="/curriculum" tone="secondary">Curriculum editor</ButtonLink></PageTitle>{nav}</>;
+    <ButtonLink href="/admin/communications" tone="secondary">Communications</ButtonLink>{hasSettings && <ButtonLink href="/admin/privacy" tone="secondary">Privacy requests</ButtonLink>}<ButtonLink href="/curriculum" tone="secondary">Curriculum editor</ButtonLink></PageTitle>{nav}</>;
   if (tab.id === "accounts") return <div className="dashboard-live content-flow">{header}<MemberAdmin embedded account={queryValue(query, "account")} /></div>;
 
   if (tab.id === "overview") {

@@ -49,3 +49,7 @@ The student, instructor and administrator dashboards use real LMS records. Accep
 ## Phase 6 acceptance
 
 One-time payments use isolated Stripe sandbox Checkout. GBP is the default. Verified payments drive manual or automatic approval. Refund and dispute events drive access review. Test reports exclude personal data. Production processing and instalment activation require separate approvals.
+
+## Release acceptance
+
+Promotion requires an isolated staging environment and recorded provider, role, accessibility, recovery and privacy checks. See [the release checklist](STAGING.md) and [the audit](RELEASE_AUDIT.md). Live payment enablement and production deployment require separate Academy approvals.

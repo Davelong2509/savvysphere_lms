@@ -1,5 +1,6 @@
 "use server";
 
+import { allowAccountAction } from "@/features/security/rate-limit";
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -8,7 +9,7 @@ import { serviceClient, sessionClient } from "./client";
 import { identity, requireIdentity } from "./identity";
 import { dashboardFor, invitationToken, signInContinuation, passwordValid, validEmail, validUuid } from "./policy";
 
-export type FormResult = { error?: string; notice?: string; factorId?: string; secret?: string };
+export type FormResult = { error?: string; notice?: string; factorId?: string; secret?: string; onboardingLink?: string; onboardingRecipient?: string };
 const unavailable = { error: "Authentication is unavailable. Contact the Academy." };
 const invalidLink = { error: "This link is invalid, expired or already used. Request another link." };
 
@@ -30,6 +31,7 @@ export async function signIn(_state: FormResult, form: FormData): Promise<FormRe
   if (!email || typeof password !== "string" || !password || new TextEncoder().encode(password).length > 72) {
     return { error: "Enter a valid email address and password." };
   }
+  if (!await allowAccountAction("sign_in", email)) return { error: "Sign-in is temporarily limited. Try again later." };
   const { data, error } = await client.auth.signInWithPassword({ email, password });
   if (error || !data.user) return { error: "Sign-in failed. Check your details or reset your password." };
   const { data: context } = await client.rpc("lms_auth_context").maybeSingle();
@@ -52,7 +54,7 @@ export async function forgotPassword(_state: FormResult, form: FormData): Promis
   if (!email) return { error: "Enter a valid email address." };
   let origin: string;
   try { origin = accountOrigin(); } catch { return unavailable; }
-  await client.auth.resetPasswordForEmail(email, { redirectTo: new URL("/account/reset-password", origin).href });
+  if (await allowAccountAction("recover", email)) await client.auth.resetPasswordForEmail(email, { redirectTo: new URL("/account/reset-password", origin).href });
   return { notice: "If an account exists, you’ll receive a password reset link by email." };
 }
 

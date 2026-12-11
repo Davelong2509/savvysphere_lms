@@ -53,3 +53,7 @@ For guest checkout, disable public signups in the hosted Supabase Auth configura
 See [Phase 9 communications setup](COMMUNICATIONS.md) for the database migration sequence, Resend domain and webhook setup, Supabase Auth SMTP templates, scheduler and isolated preview checks.
 
 The Zoom classroom integration adds a separate job worker. Apply the matching migrations and configure an isolated environment before previewing. See [Zoom deployment and testing](ZOOM.md).
+
+## Phase 11 release environments
+
+Follow the [staging and production checklist](STAGING.md) for isolation, provider acceptance, domain setup and recovery. The release decision and unresolved tests are recorded in [the security and readiness audit](RELEASE_AUDIT.md).

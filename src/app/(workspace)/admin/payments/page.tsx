@@ -84,10 +84,10 @@ export default async function PaymentAdminPage({ searchParams }: { searchParams:
           </EditorDetails>}
         {order.checkout_state === "paid" && order.enrolment_id && process.env.SUPABASE_SECRET_KEY &&
           (order.enrolment_status === "pending" || order.entitlement_status === "active") &&
-          <EditorDetails title={order.enrolment_status === "pending" ? "Approve enrolment" : "Send onboarding"}>
-            <ActionForm action={approveOrResend} label={order.enrolment_status === "pending" ? "Approve and email learner" : "Send secure onboarding link"}>
+          <EditorDetails title={order.enrolment_status === "pending" ? "Approve enrolment" : "Onboarding for personal email"}>
+            <ActionForm action={approveOrResend} label={order.enrolment_status === "pending" ? "Approve enrolment only" : "Generate secure onboarding link"}>
               <input type="hidden" name="enrolment" value={order.enrolment_id} />
-              <input type="hidden" name="intent" value={order.enrolment_status === "pending" ? "approve" : "resend"} />
+              <input type="hidden" name="intent" value={order.enrolment_status === "pending" ? "approve_manual" : "issue_manual"} />
             </ActionForm>
           </EditorDetails>}
         {order.enrolment_status === "pending" && <EditorDetails title="Reject pending enrolment">

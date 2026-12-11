@@ -1,5 +1,6 @@
 "use server";
 
+import { allowAccountAction } from "@/features/security/rate-limit";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { previewMode } from "@/features/auth/config";
@@ -29,6 +30,7 @@ export async function createCheckout(_state: FormResult, form: FormData): Promis
     (code && !discountCode(code)) || form.get("accept") !== "on") {
     return { error: "Check your details and accept the sandbox terms to continue." };
   }
+  if (!await allowAccountAction("checkout", user?.id ?? email ?? "")) return { error: "Checkout is temporarily limited. Try again later." };
   const catalogue = await (user ? user.client.rpc("lms_checkout_catalogue") : serviceClient().rpc("lms_guest_catalogue")).eq("programme_id", programme).eq("price_id", price)
     .filter("cohort_id", cohort ? "eq" : "is", cohort || "null").maybeSingle();
   if (catalogue.error || !catalogue.data || !checkoutCurrencies().has(catalogue.data.currency)) {

@@ -1,4 +1,5 @@
 import "server-only";
+import { declaredTier } from "@/features/security/deployment";
 
 export function emailMode() {
   const value = process.env.EMAIL_DELIVERY_MODE;
@@ -7,7 +8,7 @@ export function emailMode() {
 
 export function allowedRecipient(address: string) {
   const permitted = (process.env.EMAIL_TEST_RECIPIENTS ?? "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
-  if (process.env.VERCEL_ENV === "production" && permitted.length === 0) return true;
+  if (declaredTier() !== "staging" && process.env.VERCEL_ENV === "production" && permitted.length === 0) return true;
   return permitted.includes(address.toLowerCase());
 }
 

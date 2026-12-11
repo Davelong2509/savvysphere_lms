@@ -1,4 +1,6 @@
 import "server-only";
+import { declaredTier } from "@/features/security/deployment";
+import { allowedRecipient } from "@/features/communications/provider";
 import Stripe from "stripe";
 import { createHash, createHmac } from "node:crypto";
 import { accountOrigin, authConfig, previewMode } from "@/features/auth/config";
@@ -48,18 +50,24 @@ export function stripeTest() {
   return new Stripe(process.env.STRIPE_SECRET_KEY!, { timeout: 10_000, maxNetworkRetries: 1 });
 }
 
+let stripeProbe: { fingerprint: string; expires: number; result: Promise<boolean> } | undefined;
+
 export async function stripeSandboxConnected() {
   const key = process.env.STRIPE_SECRET_KEY;
-  if (process.env.STRIPE_MODE !== "test" || !isStripeTestKey(key)) return false;
-  try {
-    // A read-only request confirms that the server key authenticates against
-    // Stripe's test environment before the learner is asked to submit an order.
-    const stripe = new Stripe(key!, { timeout: 4_000, maxNetworkRetries: 0 });
-    const sessions = await stripe.checkout.sessions.list({ limit: 1 });
-    return sessions.data.every((session) => session.livemode === false);
-  } catch {
-    return false;
-  }
+  if (!paymentSetup() || !isStripeTestKey(key)) return false;
+  const fingerprint = createHash("sha256").update(key ?? "").digest("hex");
+  const now = Date.now();
+  if (stripeProbe?.fingerprint === fingerprint && stripeProbe.expires > now) return stripeProbe.result;
+  const result = (async () => {
+    try {
+      const stripe = new Stripe(key!, { timeout: 4_000, maxNetworkRetries: 0 });
+      const sessions = await stripe.checkout.sessions.list({ limit: 1 });
+      return sessions.data.every((session) => session.livemode === false);
+    } catch { return false; }
+  })();
+  // A short, process-local availability flag. Never cache sessions or order data.
+  stripeProbe = { fingerprint, expires: now + 45_000, result };
+  return result;
 }
 
 export function checkoutCurrencies() {
@@ -234,6 +242,7 @@ export async function deliverCheckoutEmail(target: string) {
   const { data, error } = await service.rpc("lms_checkout_email_claim", { target });
   if (error) throw new Error("Checkout email queue unavailable");
   await Promise.all((data ?? []).map(async (entry) => {
+    if (declaredTier() === "staging" && !allowedRecipient(entry.recipient)) throw new Error("Recipient is outside the staging allowlist");
     const secret = process.env.PAYMENT_QUEUE_SECRET;
     const order = await paymentOrder(entry.order_id);
     if (order?.guest_digest) {

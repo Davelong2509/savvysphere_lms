@@ -1,3 +1,4 @@
+import { readBoundedText } from "@/features/security/body";
 import { serviceClient } from "@/features/auth/client";
 import { recordingFiles, verifyZoom, zoomHmac } from "@/features/zoom/policy";
 
@@ -6,8 +7,8 @@ export async function POST(request: Request) {
   const secret = process.env.ZOOM_WEBHOOK_SECRET_TOKEN;
   const account = process.env.ZOOM_ACCOUNT_ID;
   if (!secret || !account || !process.env.SUPABASE_SECRET_KEY) return new Response(null,{ status:503 });
-  const raw = await request.text();
-  if (raw.length>512_000) return new Response(null,{ status:413 });
+  const raw = await readBoundedText(request, 512_000);
+  if (raw === null) return new Response(null,{ status:413 });
   let event: { event?: string; payload?: { plainToken?: unknown; account_id?: unknown; object?: {
     id?: unknown; uuid?: unknown; recording_files?: unknown;
   } } };

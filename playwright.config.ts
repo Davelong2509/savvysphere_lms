@@ -21,6 +21,7 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", testIgnore: liveBoundaries, use: { ...devices["Desktop Chrome"] } },
+    { name: "tablet", testIgnore: liveBoundaries, use: { ...devices["iPad Mini"], defaultBrowserType: "chromium" } },
     { name: "mobile", testIgnore: liveBoundaries, use: { ...devices["Pixel 7"], defaultBrowserType: "chromium" } },
     { name: "live-boundaries", testMatch: liveBoundaries, use: { ...devices["Desktop Chrome"], baseURL: liveURL } },
   ],

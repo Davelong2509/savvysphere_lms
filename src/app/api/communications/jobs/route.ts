@@ -15,8 +15,8 @@ async function run(request: Request) {
     return new Response(null, { status: 401 });
   }
   const client = serviceClient();
-  const notice = await client.rpc("lms_collect_learning_notices");
-  if (notice.error) return new Response(null, { status: 503 });
+  const [notice, cleanup] = await Promise.all([client.rpc("lms_collect_learning_notices"),client.rpc("lms_prune_auth_rate")]);
+  if (notice.error || cleanup.error) return new Response(null, { status: 503 });
   const mode = emailMode();
   if (mode === "disabled") return Response.json({ mode });
   const origin = accountOrigin();

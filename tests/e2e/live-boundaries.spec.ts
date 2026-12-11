@@ -4,7 +4,7 @@ const knownLesson = "00000000-0000-4600-8000-000000000041";
 
 test("live routes redirect anonymous requests without sending fixture content", async ({ request }) => {
   for (const path of ["/student", "/student/courses", "/student/resources", "/student/calendar",
-    "/settings", "/instructor", "/admin", "/curriculum", `/learn/${knownLesson}`, "/learn/data-ownership"]) {
+    "/settings", "/settings/privacy", "/notifications", "/admin/privacy", "/instructor", "/admin", "/curriculum", `/learn/${knownLesson}`, "/learn/data-ownership"]) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(307);
     expect(response.headers().location).toBe("/sign-in");
@@ -84,4 +84,19 @@ test("Stripe checkout, staff reporting and webhook fail closed without sandbox c
   const admin = await request.get("/admin/payments", { maxRedirects: 0 });
   expect(admin.status()).toBe(307);
   expect(admin.headers().location).toBe("/sign-in");
+});
+
+
+test("release diagnostics, exports and live classrooms are private", async ({ request }) => {
+  const probes = [
+    ["/api/internal/readiness", 404],
+    ["/api/account/export", 401],
+    [`/api/zoom/join/${knownLesson}`, 401],
+  ] as const;
+  for (const [path, code] of probes) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(code);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    expect(response.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  }
 });

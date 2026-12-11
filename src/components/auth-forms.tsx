@@ -17,6 +17,10 @@ export function ActionForm({ action, label, children, disabled = false }: { acti
     {children}
     <Button type="submit" disabled={pending || disabled}>{pending ? "Please wait" : label}</Button>
     <FormFeedback result={result} />
+    {result.onboardingLink && <label className="field">
+      Onboarding link for {result.onboardingRecipient}
+      <input type="text" value={result.onboardingLink} readOnly onFocus={(event) => event.currentTarget.select()} />
+    </label>}
   </form>;
 }
 

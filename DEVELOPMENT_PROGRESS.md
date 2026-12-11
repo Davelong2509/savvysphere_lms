@@ -240,3 +240,9 @@ Verification passed locally with 35 Vitest cases, 52 PostgreSQL checks, lint, Ty
 Implemented cohort Zoom classroom controls, a time-limited attendee redirect, recording playback with cohort and lesson rules, and a durable import worker. Manual resumable uploads use the protected Bunny library with administrator publication. Isolated provider verification needs the Zoom OAuth app, cloud recording, verified webhook, worker and protected Bunny Stream connection. See [Zoom deployment and testing](ZOOM.md).
 
 Verified locally with 38 Vitest cases, 55 PostgreSQL checks, lint, TypeScript and the Next.js production build. The database suite covers denial of raw attendee links, join eligibility, recording deduplication, leases, processing states, cohort publication and cancellation. Worker syntax was checked on Node 24. No hosted Zoom call, transfer or Bunny playback was performed.
+
+## Phase 11 — Release audit (11 December 2026)
+
+Added staging isolation and readiness checks, account and checkout rate limits, bounded Zoom and Resend webhook bodies, personal onboarding controls in the payment workspace, audited privacy requests, and a learner-owned summary export. Added a PostgreSQL verification job, database-backed browser scenarios and tablet coverage. Preserved Stripe sandbox-only processing and did not apply changes to production.
+
+Local ESLint, TypeScript, 41 Vitest tests, the production build, 58 PostgreSQL checks and 30 Playwright tests passed. Local browser integration exercised both learning paths and staff actions with synthetic sessions. See [release evidence and known limitations](RELEASE_AUDIT.md), [staging configuration](STAGING.md) and the role guides in the README. The connected account has no separate LMS staging database. Hosted payment, Auth, delivery, streaming, storage, scan and Zoom service checks still require isolated credentials and acceptance testing.

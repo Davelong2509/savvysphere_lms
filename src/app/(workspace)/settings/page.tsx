@@ -19,6 +19,7 @@ export default async function SettingsPage() {
             hint="Use an IANA time zone, for example Europe/London." required />
         </ActionForm>
         <Link className="text-link" href="/account/mfa">Manage authenticator</Link>
+        <Link className="text-link" href="/settings/privacy">Privacy and your data</Link>
       </Panel>
     </>;
   }

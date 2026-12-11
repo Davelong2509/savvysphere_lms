@@ -2,7 +2,7 @@ name: Verify LMS
 
 on:
   push:
-    branches: [development]
+    branches: [development, phase-11-staging]
   pull_request:
 
 permissions:
@@ -11,7 +11,21 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lms_verify
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lms_verify"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v7
@@ -19,6 +33,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run qa:db
+        env:
+          LMS_QA_DB_URL: postgresql://postgres:postgres@127.0.0.1:5432/lms_verify
       - run: npm run verify
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

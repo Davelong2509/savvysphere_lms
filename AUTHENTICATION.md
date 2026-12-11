@@ -33,3 +33,5 @@ Exercise each email workflow with a real development mailbox. Confirm signup, si
 Do not connect the static Sites design preview to Supabase or email services. Authenticated routes require the Next.js server. No automatic provider or database changes are required to view the existing Phase 2 preview.
 
 [Supabase SSR and cookies](https://supabase.com/docs/guides/auth/server-side/creating-a-client) · [Email templates](https://supabase.com/docs/guides/auth/auth-email-templates) · [Supabase sessions](https://supabase.com/docs/guides/auth/sessions) · [TOTP](https://supabase.com/docs/guides/auth/auth-mfa/totp) · [Resend Send Email](https://resend.com/docs/api-reference/emails/send-email)
+
+For personally delivered onboarding, open the verified order in **Payments**, approve the enrolment, then use **Generate secure onboarding link**. Staff deliver the 24-hour link to the registered address through the Academy mailbox. This action records issuance and makes no call to the mail provider.

@@ -47,3 +47,12 @@ The verification script runs lint, type checks, Vitest and the production build.
 - [Phase 9 communications and certificate setup](COMMUNICATIONS.md)
 
 - [Zoom live classroom and worker setup](ZOOM.md)
+
+## Release and user guides
+
+- [Staging and deployment checklist](STAGING.md)
+- [Security and readiness audit](RELEASE_AUDIT.md)
+- [Administrator guide](guides/ADMINISTRATOR.md)
+- [Instructor guide](guides/INSTRUCTOR.md)
+- [Student guide](guides/STUDENT.md)
+- [Privacy operations](PRIVACY_OPERATIONS.md)
