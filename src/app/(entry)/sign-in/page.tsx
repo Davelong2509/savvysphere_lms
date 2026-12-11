@@ -11,7 +11,9 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const preview = previewMode();
   const next = signInContinuation(params.next);
   return <div className="sign-in-layout">
-    <div className="entry-art" aria-hidden="true" />
+    <div className="entry-art entry-art--editorial">
+      <div className="entry-art-copy"><span className="entry-art-index">Professional learning</span><p>Build skills.<br/>Shape your future.</p><small>Learn on your terms.</small></div>
+    </div>
     <Panel className="sign-in-panel">
       <PageTitle eyebrow="SavvySphere Academy" title="Sign in" description="Use the email address linked to your Academy enrolment." />
       {preview ? <>

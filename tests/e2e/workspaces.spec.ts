@@ -107,3 +107,36 @@ test("learning navigation, programme focus and library filters are functional", 
   await page.goto("/student?view=assignments");
   await expect(page.getByRole("link",{name:"Open assignment"})).toBeVisible();
 });
+
+test("command search supports keyboard navigation and returns focus on escape", async ({ page }) => {
+  await page.goto("/student");
+  const trigger=page.getByRole("button",{name:"Search workspace"});
+  await trigger.focus();
+  await page.keyboard.press("Control+k");
+  const input=page.getByRole("textbox",{name:"Search pages and lessons"});
+  await expect(input).toBeFocused();
+  await input.fill("calendar");
+  await input.press("ArrowDown");
+  await expect(page.getByRole("dialog").getByRole("link",{name:"Calendar"})).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading",{level:1,name:"Schedule"})).toBeVisible();
+  await trigger.click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
+test("reduced motion and mobile navigation preserve usable controls", async ({page}) => {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/student");
+  const animation = await page.locator(".workspace-main").evaluate(element=>getComputedStyle(element).animationDuration);
+  expect(parseFloat(animation)).toBeLessThan(.01);
+  const toggle = page.getByRole("button",{name:"Toggle navigation"});
+  if (await toggle.isVisible()){
+    await toggle.click();
+    await page.getByRole("link",{name:"Payment history",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"Payment history",level:1})).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-expanded","false");
+  }
+});

@@ -84,3 +84,11 @@ Reviewed the rendered public galleries at [Unsection](https://www.unsection.com/
 The new illustrative image is a compressed local WebP, permitted as a public decorative asset. User-supplied covers still take priority and private curriculum resources remain protected. The image hover treatment respects reduced motion.
 
 [Additional before-and-after visual comparison](docs/design-evidence/editorial-refinement.webp).
+
+## Product-wide motion, typography and navigation pass
+
+The Academy applies the reference quality bar to the whole interaction system rather than simply importing artwork: bespoke two-tone navigation icons, category-specific isometric course diagrams, purposeful easing and page arrivals, stronger interactive state and touch feedback, role-aware command navigation with shortcut and keyboard results, deliberate heading/body type hierarchy, and a refined editorial authentication layout. Operational screens share clearer controls, data tables, form focus, statuses, modal layers and empty states. All controls retain existing destinations, permissions and workflows.
+
+The command palette and drawer are covered by new Playwright tests on desktop, tablet and mobile. The first accessibility scan identified a search label mismatch; the visible/accessible label was repaired using native text and a visually hidden label on narrow screens. No third-party services, secrets, database schema or production deployment settings were changed.
+
+[Desktop command palette and mobile drawer visual evidence](docs/design-evidence/interaction-system.webp).

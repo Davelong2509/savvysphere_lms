@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  Bell, BookOpen, CalendarDays, ChevronDown, CircleHelp, ClipboardCheck,
-  FolderOpen, GraduationCap, LayoutGrid, Menu, Search, Settings, ShieldCheck, UsersRound, X, Award, Video, Megaphone, ListChecks, Wallet, ChartNoAxesCombined, LibraryBig, PanelLeftClose, PanelLeftOpen,
-} from "lucide-react";
+  Bell, BookOpen, CalendarDays, CircleHelp, ClipboardCheck,
+  FolderOpen, GraduationCap, LayoutGrid, Search, Settings, ShieldCheck, UsersRound, Award, Video, Megaphone, ListChecks, Wallet, ChartNoAxesCombined, LibraryBig, PanelLeftClose, PanelLeftOpen,
+} from "./academy-icons";
+import { ArrowUpRight, ChevronDown, ChevronRight, CornerDownLeft, Menu, X } from "lucide-react";
 import { signOut } from "@/features/auth/actions";
 import { hasRole } from "@/features/auth/policy";
 import { usePreviewPreferences } from "@/features/preview/preferences";
@@ -97,7 +98,7 @@ export function Workspace({ children, account }: { children: ReactNode; account?
     : account && isTeaching ? [{title:"Teaching",links:teachingLinks}]
     : !account && isAdmin ? [{title:"Operations",links:[{title:"Administration",url:"/admin",icon:LayoutGrid}]}]
     : !account && isTeaching ? [{title:"Teaching",links:[{title:"Instructor workspace",url:"/instructor",icon:LayoutGrid}]}]
-    : [{title:"Learning",links:studentLinks}];
+    : [{title:"Learning",links:studentLinks.slice(0,3)}, {title:"Coursework",links:studentLinks.slice(3)}];
   const scopedStaff = staffLinks.filter(link => link.url === "/admin" ? canAdmin : canTeach);
   const isCurrent = (url: string) => {
     const [base, query] = url.split("?");
@@ -112,6 +113,10 @@ export function Workspace({ children, account }: { children: ReactNode; account?
   };
   const scopedSearch = account ? [...roleGroups.flatMap(group=>group.links), ...scopedStaff, { title: "Account settings", url: "/settings" }, ...(!isAdmin && !isTeaching ? [{title:"Announcements",url:"/student?view=announcements"}] : [])] : searchItems;
   const matches = scopedSearch.filter((item) => item.title.toLowerCase().includes(search.trim().toLowerCase()));
+  const activePage = roleGroups.flatMap(group => group.links).find(link => isCurrent(link.url))?.title
+    ?? (personal ? path === "/notifications" ? "Notifications" : "Settings" : undefined);
+  const locationLabel = activePage && activePage !== "Home" && activePage !== surface ? activePage : null;
+  const pageKey = path + (params.get("view") ?? "") + (params.get("section") ?? "");
   useEffect(() => {
     function closeProfile(event: PointerEvent) {
       if (!profileMenu.current?.contains(event.target as Node)) profileMenu.current?.removeAttribute("open");
@@ -145,18 +150,18 @@ export function Workspace({ children, account }: { children: ReactNode; account?
       <nav aria-label="Workspace navigation">
         {roleGroups.map(group=><div className="nav-group" key={group.title}><p className="nav-label">{group.title}</p>
           {group.links.map(({title,url,icon:Icon})=><Link key={url} title={title} href={url.startsWith("/instructor?view=")&&path==="/instructor" ? url+["cohort","course"].map(key=>params.get(key)?"&"+key+"="+encodeURIComponent(params.get(key)!):"").join(""):url} aria-current={isCurrent(url)?"page":undefined} onClick={()=>setSidebar(false)}>
-            <Icon size={18} strokeWidth={1.7} aria-hidden="true"/><span>{title}</span>
+            <Icon size={22}/><span>{title}</span>
           </Link>)}</div>)}
         {!!scopedStaff.length && <div className="nav-group"><p className="nav-label">{account ? "Workspaces" : "Staff preview"}</p>
-          {scopedStaff.filter(link=>!isAdmin || link.url!="/admin").filter(link=>!isTeaching || link.url!="/instructor").map(({title,url,icon:Icon})=><Link key={url} title={title} href={url} onClick={()=>setSidebar(false)}><Icon size={18} aria-hidden="true"/><span>{title}</span></Link>)}
-          {account && (isAdmin || isTeaching) && hasRole(account.roles,"student") && <Link href="/student" title="Student workspace"><GraduationCap size={18}/><span>Student workspace</span></Link>}
-          {(!account && (isAdmin || isTeaching)) && <Link href="/student" title="Student workspace"><GraduationCap size={18}/><span>Student workspace</span></Link>}
+          {scopedStaff.filter(link=>!isAdmin || link.url!="/admin").filter(link=>!isTeaching || link.url!="/instructor").map(({title,url,icon:Icon})=><Link key={url} title={title} href={url} onClick={()=>setSidebar(false)}><Icon size={22}/><span>{title}</span></Link>)}
+          {account && (isAdmin || isTeaching) && hasRole(account.roles,"student") && <Link href="/student" title="Student workspace" onClick={()=>setSidebar(false)}><GraduationCap size={18}/><span>Student workspace</span></Link>}
+          {(!account && (isAdmin || isTeaching)) && <Link href="/student" title="Student workspace" onClick={()=>setSidebar(false)}><GraduationCap size={18}/><span>Student workspace</span></Link>}
         </div>}
       </nav>
       <div className="sidebar-bottom">
         <nav aria-label="Account and help">
-          {!isAdmin && !isTeaching && <Link title="Announcements" href="/student?view=announcements" aria-current={isCurrent("/student?view=announcements")?"page":undefined}><Megaphone size={18}/><span>Announcements</span></Link>}
-          {!isAdmin && !isTeaching && <Link title="Payment history" href="/student?view=payments"><Wallet size={18}/><span>Payment history</span></Link>}
+          {!isAdmin && !isTeaching && <Link title="Announcements" href="/student?view=announcements" onClick={()=>setSidebar(false)} aria-current={isCurrent("/student?view=announcements")?"page":undefined}><Megaphone size={18}/><span>Announcements</span></Link>}
+          {!isAdmin && !isTeaching && <Link title="Payment history" href="/student?view=payments" onClick={()=>setSidebar(false)} aria-current={isCurrent("/student?view=payments")?"page":undefined}><Wallet size={18}/><span>Payment history</span></Link>}
           <Link title="Account settings" href="/settings" aria-current={isCurrent("/settings") ? "page" : undefined} onClick={() => setSidebar(false)}><Settings size={18} aria-hidden="true" /><span>Settings</span></Link>
           <a href={academyWebsite} title="Academy website"><CircleHelp size={18} aria-hidden="true" /><span>Academy website</span></a>
         </nav>
@@ -167,15 +172,28 @@ export function Workspace({ children, account }: { children: ReactNode; account?
       <header className="topbar">
         <div className="topbar-location">
           <button ref={navigationTrigger} className="icon-button mobile-toggle" aria-label="Toggle navigation" aria-controls="workspace-navigation" aria-expanded={sidebar} onClick={() => setSidebar(!sidebar)}><Menu size={23} /></button>
-          <span className="topbar-icon"><GraduationCap size={19} strokeWidth={1.7} aria-hidden="true" /></span><span>{surface}{!account && <small className="mobile-preview-label">Design preview</small>}</span>
+          <span className="topbar-icon"><GraduationCap size={19} strokeWidth={1.7} aria-hidden="true" /></span><span className="workspace-location-label">{surface}{!account && <small className="mobile-preview-label">Design preview</small>}</span>{locationLabel && <span className="location-crumb"><ChevronRight size={14} aria-hidden="true"/><span>{locationLabel}</span></span>}
         </div>
         <div className="topbar-actions">
-          <Dialog title="Find in Academy" trigger={(open) => <button className="topbar-search" aria-label="Search workspace" onClick={() => { setSearch(""); open(); }}><Search size={18} /><span>Search workspace</span></button>}>
+          <Dialog title="Find in Academy" shortcut="k" onOpen={()=>setSearch("")} className="command-palette" trigger={(open) => <button className="topbar-search" aria-keyshortcuts="Control+K Meta+K" onClick={() => { setSearch(""); open(); }}><Search size={20} /><span className="search-label">Search workspace</span><kbd aria-hidden="true">Ctrl K</kbd></button>}>
             {(close) => <>
-              <input className="search-input" aria-label="Search pages and lessons" placeholder="Search pages and lessons" value={search} onChange={(event) => setSearch(event.target.value)} />
-              <div className="search-results">{matches.length ? matches.map((item) =>
-                <Link key={item.title+item.url} href={item.url} onClick={close}>{item.title}</Link>,
-              ) : <EmptyState title="No matching pages" />}</div>
+              <div className="command-input"><Search size={22}/><input className="search-input" data-dialog-focus aria-label="Search pages and lessons" placeholder="Where would you like to go?" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => {
+                if (event.key === "ArrowDown") { event.preventDefault(); event.currentTarget.closest("dialog")?.querySelector<HTMLAnchorElement>(".search-results a")?.focus(); }
+                if (event.key === "Enter" && matches.length === 1) { event.preventDefault(); event.currentTarget.closest("dialog")?.querySelector<HTMLAnchorElement>(".search-results a")?.click(); }
+              }}/></div>
+              <div className="command-caption">{search.trim() ? "Search results" : "Quick navigation"}</div>
+              <div className="search-results" onKeyDown={(event) => {
+                const options = [...event.currentTarget.querySelectorAll<HTMLAnchorElement>("a")];
+                const index = options.indexOf(document.activeElement as HTMLAnchorElement);
+                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                  event.preventDefault();
+                  const next = index + (event.key === "ArrowDown" ? 1 : -1);
+                  if (next < 0) event.currentTarget.closest("dialog")?.querySelector<HTMLInputElement>("input")?.focus();
+                  else options[Math.min(next, options.length - 1)]?.focus();
+                }
+              }}>{matches.length ? matches.map((item) =>
+                <Link key={item.title+item.url} href={item.url} onClick={close}><span className="command-symbol">{"icon" in item && typeof item.icon === "function" ? <item.icon size={20}/> : <ArrowUpRight size={18}/>}</span><span>{item.title}</span><CornerDownLeft className="command-enter" size={15} aria-hidden="true"/></Link>,
+              ) : <EmptyState title="No matching pages" />}</div><div className="command-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>
             </>}
           </Dialog>
           {account ? <Link href="/notifications" className="icon-button bell" aria-label={`Notifications, ${account.unread} unread`}>
@@ -195,7 +213,7 @@ export function Workspace({ children, account }: { children: ReactNode; account?
           </details>
         </div>
       </header>
-      <main id="main-content" tabIndex={-1} className="workspace-main" key={path}>{children}</main>
+      <main id="main-content" tabIndex={-1} className="workspace-main" key={pageKey}>{children}</main>
     </div>
   </div>;
 }

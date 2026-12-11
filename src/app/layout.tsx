@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/newsreader";
 import "./globals.css";
+import "./experience.css";
 
 export const metadata: Metadata = {
   title: "SavvySphere Academy | Learning Platform",

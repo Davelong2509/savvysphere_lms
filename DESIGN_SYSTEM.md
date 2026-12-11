@@ -56,3 +56,14 @@ The design study drew on navigational hierarchy and consistency, task-focused ch
 ## Premium learning update
 
 See [Design review](DESIGN_REVIEW.md) for reference research, the original audit and visual comparisons. The core workspace now uses compact sans-serif headings, neutral surfaces, grouped role navigation and one classroom-specific shell. Course artwork uses an approved cover first, then the existing governance artwork or an abstract category treatment. The reusable classroom, academic planner and course artwork components consume existing authorised data and preserve provider entry points.
+
+## Product experience refinement (11 December 2026)
+
+The experience layer lives in `src/app/experience.css` and extends the existing components, not their data or permissions. The current workspace canvas is `#f6f4f5`, surface `#fff`, rail `#fbf9fa`, ink `#251e29`, primary plum `#63375d`, pale plum `#efe6ee`. Existing semantic success/error colours remain. Newsreader is reserved for editorial moments and Plus Jakarta Sans for controls, body and operational screens, with deliberate weight and spacing hierarchy.
+
+- `academy-icons.tsx`: original two-tone navigation glyphs on a shared 24px grid, semantic labels on controls and consistent optical weight. Familiar utility icons remain when helpful.
+- `course-artwork.tsx`: original geometric diagrams for database, analytics, quality and general courses when approved art is absent. No new remote asset or dependency.
+- Motion: short workspace/lesson arrivals, contextual drawer and modal entrance, hover/press feedback and actual-value progress treatments. No forced intro, scrolling takeover, or delayed access. Reduced motion disables these effects.
+- Search: native modal with Ctrl/Cmd+K, Arrow Up/Down to move between results and Enter to open the focused link (or unique result), Esc to close. Results are role-scoped; resource access still requires server authorisation. Visible and accessible search labels agree.
+- Navigation: grouped learning/coursework, contextual route labels, active state, wider touch targets and a mobile drawer that closes when account/learning links are selected.
+- Entry: editorial sign-in split with accessible copy, stronger form hierarchy; no authentication behaviour changed.
