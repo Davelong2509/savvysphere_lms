@@ -1,3 +1,4 @@
+import { requestApprovalEmail } from "@/features/communications/actions";
 import Link from "next/link";
 import {
   Activity, BookOpen, BookOpenCheck, ChartNoAxesCombined, CircleDollarSign, ClipboardList,
@@ -68,7 +69,7 @@ export async function AdminDashboard({ query }: { query: Query }) {
     <Link key={id} href={id === "overview" ? "/admin" : `/admin?section=${id}`} aria-current={tab.id === id ? "page" : undefined}>
       <Icon size={16} aria-hidden="true" />{name}</Link>)}</nav>;
   const header = <><PageTitle eyebrow="Operations workspace" title="Administration portal" description="Manage Academy learning, accounts and operations.">
-    <ButtonLink href="/curriculum" tone="secondary">Curriculum editor</ButtonLink></PageTitle>{nav}</>;
+    <ButtonLink href="/admin/communications" tone="secondary">Communications</ButtonLink><ButtonLink href="/curriculum" tone="secondary">Curriculum editor</ButtonLink></PageTitle>{nav}</>;
   if (tab.id === "accounts") return <div className="dashboard-live content-flow">{header}<MemberAdmin embedded account={queryValue(query, "account")} /></div>;
 
   if (tab.id === "overview") {
@@ -125,16 +126,21 @@ export async function AdminDashboard({ query }: { query: Query }) {
           <input type="hidden" name="enrolment" value={row.id} /><input type="hidden" name="intent" value={row.status === "pending" ? "approve" : "resend"} />
         </ActionForm>
       </EditorDetails>}
+      {row.status === "approved" && <EditorDetails title="Send approval notice">
+        <p>Send an enrolment status email. Use the invitation action for secure account setup.</p>
+        <ActionForm action={requestApprovalEmail} label="Queue approval email"><input type="hidden" name="target" value={row.id} /></ActionForm>
+      </EditorDetails>}
       {row.status === "approved" && <EditorDetails title="Issue certificate">
         <p>Requires completion of all published lessons.</p>
         <ActionForm action={manageCertificate} label="Issue certificate"><input type="hidden" name="operation" value="issue" />
           <input type="hidden" name="target" value={row.id} /></ActionForm>
       </EditorDetails>}
     </div>;
-    if (tab.id === "certificates" && row.status === "issued") return <EditorDetails title="Revoke certificate">
-      <p>The student will lose access to this certificate.</p>
-      <ActionForm action={manageCertificate} label="Confirm revocation"><input type="hidden" name="operation" value="revoke" />
+    if (tab.id === "certificates") return <EditorDetails title="Manage certificate">
+      <ActionForm action={manageCertificate} label="Reissue with a new reference"><input type="hidden" name="operation" value="reissue" />
         <input type="hidden" name="target" value={row.id} /></ActionForm>
+      {row.status === "issued" && <ActionForm action={manageCertificate} label="Confirm revocation"><input type="hidden" name="operation" value="revoke" />
+        <input type="hidden" name="target" value={row.id} /></ActionForm>}
     </EditorDetails>;
     return "—";
   };

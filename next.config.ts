@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: { "/api/certificates/*": ["./assets/certificates/Lato-Regular.ttf"] },
   poweredByHeader: false,
   devIndicators: false,
   agentRules: false,

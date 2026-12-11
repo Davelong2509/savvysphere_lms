@@ -33,3 +33,5 @@ The reporting and grading operations use a current confirmed session and databas
 ## Stripe sandbox boundaries
 
 Payment processing requires sandbox keys and test objects. Checkout receipts, payer names, emails and references are served only through an authorised learner or billing operator context. The webhook verifies the raw body with the Stripe SDK. Event logs record IDs and error categories. Stripe hosts card entry.
+
+Phase 9 uses recipient-scoped notification policies, private lease-based email jobs and raw-payload checks for signed provider events. Invitation and recovery links never enter the scheduled mail queue. Certificate PDFs require the owner session. Public verification is restricted to an exact opaque reference and omits full names, enrolment details, grades, signature assets and revoked learner data.

@@ -49,8 +49,8 @@ values (pg_temp.fixture(61), 'stripe', 'test_synthetic_event', 'test', now());
 
 do $$
 begin
-  perform pg_temp.assert((select count(*) = 54 and bool_and(relrowsecurity) from pg_class
-    where relnamespace = 'public'::regnamespace and relkind = 'r'), 'all 54 LMS tables have RLS');
+  perform pg_temp.assert((select count(*) = 55 and bool_and(relrowsecurity) from pg_class
+    where relnamespace = 'public'::regnamespace and relkind = 'r'), 'all 55 LMS tables have RLS');
   perform pg_temp.assert((select count(*) = 2 and bool_and(not public) from storage.buckets
     where id in ('lms-learning-resources', 'lms-assignment-submissions')), 'LMS buckets are private');
   perform pg_temp.expect_error($q$ insert into public.payment_events (provider, provider_event_id, event_type, occurred_at)
@@ -95,7 +95,7 @@ begin
   perform pg_temp.assert((select count(id) = 1 from public.zoom_recordings), 'released cohort recording is visible');
   perform pg_temp.assert((select count(*) = 1 from public.quiz_questions), 'released quiz is visible');
   perform pg_temp.assert((select count(*) = 0 from public.grades), 'unpublished feedback is hidden');
-  perform pg_temp.assert((select count(*) = 1 from public.notifications), 'own notification visible');
+  perform pg_temp.assert((select count(*) = 1 from public.notifications where id=pg_temp.fixture(92)), 'own notification visible');
   perform pg_temp.assert((select count(*) = 1 from public.announcements), 'own cohort announcement visible');
   perform pg_temp.assert((select count(*) = 2 from storage.objects), 'only registered released resources and cleared submissions are visible');
   perform pg_temp.expect_error('select * from public.quiz_answer_keys', '42501', 'quiz key restricted');
@@ -151,7 +151,7 @@ begin
   perform pg_temp.assert((select count(*) = 0 from public.student_progress), 'cross-student progress denied');
   perform pg_temp.assert((select count(*) = 0 from public.assignment_submissions), 'cross-student submissions denied');
   perform pg_temp.assert((select count(*) = 0 from public.grades), 'cross-student grades denied');
-  perform pg_temp.assert((select count(*) = 0 from public.notifications), 'cross-student notifications denied');
+  perform pg_temp.assert((select count(*) = 0 from public.notifications where id=pg_temp.fixture(92)), 'cross-student notifications denied');
   perform pg_temp.assert((select count(id) = 0 from public.payments), 'cross-student payment summaries denied');
   perform pg_temp.assert((select count(*) = 0 from storage.objects where name like '%cleared.pdf'), 'cross-student files denied');
   perform pg_temp.actor(7);

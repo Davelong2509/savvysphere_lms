@@ -228,3 +228,9 @@ The separate Git bundle included with the source archive retains the development
 Extended the curriculum editor, learner lesson, instructor queue and student library. PostgreSQL now enforces attempt limits, timing, assessment grading, assignment deadlines, resubmission, resource scope and certificate eligibility. The hosted app needs a matching development migration and a private malware scanner before file clearance can be verified. The implementation currently supports one learner file up to 3 MiB per submission. See [Phase 8 workflows and configuration](ASSESSMENTS.md).
 
 Local verification covers the full migration and seed sequence, existing PostgreSQL regression suites and Phase 8 tests on PostgreSQL 17. The tests cover private answer keys, timed attempts, mixed marking, progress gating, cohort file scope, quarantine and resubmission. Lint, TypeScript, Vitest and the production build are part of the phase check. Hosted upload, scan and download verification remains pending.
+
+## Phase 9 — Communications and certificates (11 December 2026)
+
+Added programme announcements, learner inbox and preferences, Resend templates and delivery tracking, bounded retries, optional WhatsApp contact settings, and branded PDF certification with public verification. Certificate settings are Academy-wide and apply to new issues. Auth confirmation and recovery templates require installing in the Supabase project. The scheduler, DNS, SMTP, live Resend delivery and hosted certificate checks require isolated environment configuration. See [Phase 9 configuration and checks](COMMUNICATIONS.md).
+
+Verification passed locally with 35 Vitest cases, 52 PostgreSQL checks, lint, TypeScript and the production build. The PDF test generated actual bytes using the packaged static font and verification destination. The local SQL harness reapplied the earlier migrations and guarded development seed before checking Phase 9.

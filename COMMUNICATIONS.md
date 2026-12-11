@@ -1,0 +1,33 @@
+# Communications and certificates
+
+The **Communications** link in the administration portal opens programme announcements, WhatsApp messages, certificate settings and delivery activity. Cohort announcements stay in the cohort editor. Announcement access follows programme membership or cohort membership. Learners and staff can open their inbox from the workspace bell, mark messages read and choose reminder, announcement and learning email preferences. Learning email is opt-in. Payment and account security are separate from these preferences.
+
+## Resend setup
+
+1. In Resend, add a sending domain (prefer a dedicated subdomain, such as `mail.academy.example`). Copy the SPF and DKIM records from the domain page into the domain's DNS provider. Follow the host names and values supplied by Resend, including its sending MX record when instructed. Keep existing receiving mail records. Set a DMARC policy appropriate for the domain and confirm Resend shows the domain as verified.
+2. Add a sending-only API key as `RESEND_API_KEY`. Set `EMAIL_FROM` to an address on the verified domain, in the form `SavvySphere Academy <notifications@mail.academy.example>`. Store both in the server environment.
+3. Set `EMAIL_DELIVERY_MODE=capture` in development before testing a job. The route renders the email, completes the deduplicated job and records a Test capture status. Capture performs zero network sends and does not persist rendered bodies. To send real test emails, switch the isolated environment to `resend` and set `EMAIL_TEST_RECIPIENTS` to a comma-separated list of approved addresses. Outside Vercel Production a recipient must be on this list. Sandbox payment messages additionally require `PAYMENT_TEST_EMAILS=true`. Stripe remains sandbox-only.
+4. Add a Resend webhook for `email.delivered`, `email.bounced` and `email.failed` targeting `/api/communications/resend`. Set `RESEND_WEBHOOK_SECRET` from that webhook. The route verifies the signature over the raw body and rejects stale timestamps. The LMS stores provider state without storing the raw webhook or recipient address. Provider acceptance and delivery are distinct statuses.
+5. Configure a scheduler to call `GET /api/communications/jobs` (or POST) with `Authorization: Bearer <CRON_SECRET>` at roughly 5 to 15 minute intervals. Use a secret of at least 24 characters. The runner publishes due reminders and processes up to eight emails per request, so size the cadence for expected usage. Choose a scheduler supported by the hosting account. Vercel's plan-specific cron schedule applies if using Vercel Cron. There is no always-on scheduler in the repository. Avoid enabling the job in a preview connected to live learner records.
+
+The application retries transient errors with backoff, a leased queue and the same Resend idempotency key. It stops before the provider's 24-hour deduplication window expires. Accepted and failed attempts appear in the admin activity view. Use a separate Resend domain or API key in development. For production operations, schedule retention cleanup for completed communication jobs and provider state using the Academy's retention policy. Preserve idempotency within active event and retry windows.
+
+Official setup references: [Resend domain verification](https://resend.com/docs/dashboard/domains/introduction), [Resend idempotency](https://resend.com/docs/dashboard/emails/idempotency-keys), [Supabase custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp), [Vercel Cron](https://vercel.com/docs/cron-jobs).
+
+## Supabase Auth mail and manual enrolment
+
+Use Resend SMTP in Supabase Auth for registration confirmation and recovery. Configure the LMS Site URL, the exact account callback URLs and the templates in `supabase/templates`. The Confirm signup and Reset password templates use the LMS confirmation forms and Supabase's token hash. Disable link tracking for these emails. Test with Supabase CLI Mailpit or an isolated project with an allowed test mailbox. Supabase Auth owns these emails and their delivery logs. LMS API delivery logs cover LMS application mail; SMTP delivery troubleshooting is in the Auth logs and Resend.
+
+The LMS remains invitation-led. The built-in Auth invitation template is available for providers using Auth invitations, while the Academy's current onboarding uses a separate expiring private invitation template. Approval creates an in-app update. An administrator can explicitly queue an approved-enrolment notice or use the established invitation action. Invitations and recovery secrets are never written into the application queue.
+
+## Click-to-chat WhatsApp
+
+Administrators can configure the business number in international format, a default enquiry, and a payment confirmation message with `{name}`, `{programme}` and `{reference}`. Programme enrolment and checkout use the programme-specific enquiry when available. Leave the number empty to hide the buttons. Legacy deployments use the existing environment value until the setting is saved. The payment action appears after a verified payment and opens a draft that the learner decides whether to send.
+
+## Certificates
+
+Configure the certificate heading, optional authorised signatory and signature PNG, and a minimum mark for each required assignment. The settings apply to future issuance and can disable it. Admin staff issue from an approved enrolment. Issuance checks current access, published lesson completion, passing assessments and graded assignments with the configured threshold. A programme mapped to multiple published courses requires all of them. Existing certificates preserve their original facts. Reissue creates a new reference, audits the action and revokes the old reference. Issuance without a mapped programme uses the single course.
+
+The owner can download a PDF with an embedded Lato font, the Academy's certificate styling, a unique reference and a QR code pointing to the public verification route. The public result shares the current status, programme or course title, learner initials and completion date. Legacy records use the issuance date where the original completion date was unavailable. Revoked records disclose only status and reference. No accreditation is asserted.
+
+Before merging, apply the Phase 8 and Phase 9 migrations to an isolated Supabase database, test recovery through the branded Auth template, execute a captured queue run and deliver a test email to an allowlisted address. Verify a fresh PDF and QR link before and after revocation. Hosted SMTP, Resend delivery, scheduling and PDF download require environment configuration and a live preview check.

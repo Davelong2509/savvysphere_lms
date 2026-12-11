@@ -1,3 +1,14 @@
-<h1>Reset your SavvySphere Academy password</h1>
-<p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}">Open the password reset form</a></p>
-<p>If you did not request this reset, ignore this email.</p>
+<!doctype html>
+<html lang="en">
+<body style="margin:0;background:#f6f3f7;color:#25182c;font-family:Arial,sans-serif">
+  <main style="max-width:560px;margin:auto;padding:28px">
+    <div style="background:white;border:1px solid #e7ddea;border-radius:18px;padding:32px">
+      <p style="font-size:13px;letter-spacing:1px;color:#663677"><strong>SAVVYSPHERE ACADEMY</strong></p>
+      <h1 style="font-family:Georgia,serif;font-size:30px;line-height:1.2">Reset your Academy password</h1>
+      <p style="line-height:1.65">Choose a new password using this private link. If you did not request it, ignore this email.</p>
+      <p style="margin:26px 0"><a href="{{ .SiteURL }}/account/reset-password?token_hash={{ .TokenHash }}" style="display:inline-block;background:#572763;color:white;border-radius:8px;padding:12px 20px">Reset password</a></p>
+      <p style="border-top:1px solid #e7ddea;padding-top:20px;color:#62576a;font-size:13px">SavvySphere Academy · Account security</p>
+    </div>
+  </main>
+</body>
+</html>

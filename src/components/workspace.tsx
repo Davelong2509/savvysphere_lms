@@ -34,7 +34,7 @@ const searchItems = [
   { title: "Sign-in preview", url: "/sign-in" },
 ];
 
-type Account = { displayName: string; roles: string[]; notifications: { id: string; message: string }[] };
+type Account = { displayName: string; roles: string[]; unread: number; notifications: { id: string; message: string }[] };
 
 export function Workspace({ children, account }: { children: ReactNode; account?: Account }) {
   const path = usePathname();
@@ -132,12 +132,11 @@ export function Workspace({ children, account }: { children: ReactNode; account?
               ) : <EmptyState title="No matching pages" />}</div>
             </>}
           </Dialog>
-          <Dialog title="Notifications" trigger={(open) => <button className="icon-button bell" aria-label="Open notifications" onClick={open}><Bell size={20} strokeWidth={1.7} /></button>}>
-            {() => account ? (account.notifications.length ?
-              account.notifications.map((notification) => <div className="notification-row" key={notification.id}>{notification.message}</div>)
-              : <EmptyState title="No notifications" />)
-              : <div className="notification-row"><div className="tile-icon"><ClipboardCheck size={20} /></div><div><strong>Ownership worksheet</strong><p>Preview assignment due 14 December at 17:00 GMT.</p></div></div>}
-          </Dialog>
+          {account ? <Link href="/notifications" className="icon-button bell" aria-label={`Notifications, ${account.unread} unread`}>
+            <Bell size={20} aria-hidden="true" />{account.unread > 0 && <span className="notification-count" aria-hidden="true">{account.unread>99 ? "99+" : account.unread}</span>}
+          </Link> : <Dialog title="Notifications" trigger={(open) => <button className="icon-button bell" aria-label="Open notifications" onClick={open}><Bell size={20} strokeWidth={1.7} /></button>}>
+            {() => <div className="notification-row"><div className="tile-icon"><ClipboardCheck size={20} /></div><div><strong>Ownership worksheet</strong><p>Preview assignment due 14 December at 17:00 GMT.</p></div></div>}
+          </Dialog>}
           <details className="profile-menu" ref={profileMenu}>
             <summary aria-label={`${initials} account menu`}><span className="avatar">{initials}</span><ChevronDown size={14} /></summary>
             <div className="profile-options">{!account && <Status tone="plum">Preview account</Status>}

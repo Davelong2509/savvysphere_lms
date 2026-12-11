@@ -47,6 +47,7 @@ export type Database = {
       }
       announcements: {
         Row: {
+          programme_id: string | null
           author_id: string | null
           body: string
           cohort_id: string | null
@@ -59,6 +60,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          programme_id?: string | null
           author_id?: string | null
           body: string
           cohort_id?: string | null
@@ -70,6 +72,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          programme_id?: string | null
           author_id?: string | null
           body?: string
           cohort_id?: string | null
@@ -81,6 +84,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "announcements_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "programmes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "announcements_author_id_fkey"
             columns: ["author_id"]
@@ -315,6 +325,13 @@ export type Database = {
       }
       certificates: {
         Row: {
+          completed_at: string | null
+          certificate_heading: string
+          signatory: string | null
+          signature_png: string | null
+          signatory_title: string | null
+          programme_id: string | null
+          supersedes: string | null
           course_title: string
           enrolment_id: string
           id: string
@@ -325,6 +342,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          completed_at?: string | null
+          certificate_heading?: string
+          signatory?: string | null
+          signature_png?: string | null
+          signatory_title?: string | null
+          programme_id?: string | null
+          supersedes?: string | null
           course_title: string
           enrolment_id: string
           id?: string
@@ -334,6 +358,13 @@ export type Database = {
           verification_code?: string
         }
         Update: {
+          completed_at?: string | null
+          certificate_heading?: string
+          signatory?: string | null
+          signature_png?: string | null
+          signatory_title?: string | null
+          programme_id?: string | null
+          supersedes?: string | null
           course_title?: string
           enrolment_id?: string
           id?: string
@@ -343,6 +374,20 @@ export type Database = {
           verification_code?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "certificates_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "programmes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "certificates_supersedes_fkey"
+            columns: ["supersedes"]
+            isOneToOne: false
+            referencedRelation: "certificates"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "certificates_enrolment_id_fkey"
             columns: ["enrolment_id"]
@@ -1436,8 +1481,22 @@ export type Database = {
           },
         ]
       }
+      notification_preferences: {
+        Row: { user_id: string; reminders: boolean; announcements: boolean; learning_email: boolean }
+        Insert: { user_id: string; reminders?: boolean; announcements?: boolean; learning_email?: boolean }
+        Update: { user_id?: string; reminders?: boolean; announcements?: boolean; learning_email?: boolean }
+        Relationships: [{
+          foreignKeyName: "notification_preferences_user_id_fkey"
+          columns: ["user_id"]
+          isOneToOne: true
+          referencedRelation: "profiles"
+          referencedColumns: ["id"]
+        }]
+      }
       notifications: {
         Row: {
+          action_path: string | null
+          event_key: string | null
           created_at: string
           id: string
           kind: string
@@ -1447,6 +1506,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          action_path?: string | null
+          event_key?: string | null
           created_at?: string
           id?: string
           kind: string
@@ -1455,6 +1516,8 @@ export type Database = {
           recipient_id: string
         }
         Update: {
+          action_path?: string | null
+          event_key?: string | null
           created_at?: string
           id?: string
           kind?: string
@@ -2305,6 +2368,22 @@ export type Database = {
         }
         Returns: string
       }
+      lms_certificate_template: { Args: never; Returns: Json }
+      lms_claim_communication_jobs: {
+        Args: { batch?: number }
+        Returns: { id: string; lease: string; template: string; title: string; action_path: string; address: string | null;
+          idempotency_key: string; attempts: number; sandbox: boolean }[]
+      }
+      lms_queue_approved_notice: { Args: { target: string }; Returns: undefined }
+      lms_collect_learning_notices: { Args: never; Returns: undefined }
+      lms_finish_communication_job: { Args: { target: string; ticket: string; outcome: string; receipt?: string }; Returns: undefined }
+      lms_publish_programme_announcement: { Args: { programme: string; headline: string; body: string }; Returns: string }
+      lms_record_email_delivery: { Args: { message: string; state: Database["public"]["Enums"]["delivery_state"] }; Returns: undefined }
+      lms_set_communication_setting: { Args: { setting: string; value: Json; programme?: string }; Returns: undefined }
+      lms_verify_certificate: { Args: { reference: string }; Returns: { title: string | null; initials: string | null;
+        completed_on: string | null; state: string }[] }
+      lms_whatsapp_configuration: { Args: { programme?: string }; Returns: { number: string | null; enquiry: string | null;
+        payment: string | null; programme_enquiry: string | null }[] }
       lms_auth_context: {
         Args: Record<PropertyKey, never>
         Returns: {

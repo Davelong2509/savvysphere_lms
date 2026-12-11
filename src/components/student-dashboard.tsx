@@ -1,3 +1,4 @@
+import { learningWhatsApp } from "@/features/communications/support";
 import Link from "next/link";
 import {
   ArrowUpRight, Award, BookOpenCheck, CalendarDays, ClipboardList, FileDown,
@@ -87,6 +88,8 @@ export async function StudentDashboard({ selected }: { selected: string }) {
   }) : none;
   if (checkoutLinks.error) throw new Error("Order history links unavailable");
   const checkoutReferences = new Set(checkoutLinks.data?.map((order) => order.reference));
+  const programmesForCourse = (programmes.data ?? []).filter((entry) => entry.course_id === current?.course_id && entry.programmes?.status === "published");
+  const whatsapp = await learningWhatsApp(programmesForCourse.length === 1 ? programmesForCourse[0]?.programmes?.id : undefined);
   const supportHref = safeSupportUrl(support.data) ?? academyWebsite;
   return <div className="dashboard-live content-flow">
     <PageTitle eyebrow="Student workspace" title={`Welcome${profile.data?.display_name ? `, ${profile.data.display_name}` : ""}`}
@@ -176,6 +179,7 @@ export async function StudentDashboard({ selected }: { selected: string }) {
       </DashboardPanel>
       <DashboardPanel title="Academy support" icon={LifeBuoy}>
         <p>Get help with your account, enrolment or learning materials.</p>
+        {whatsapp && <a className="text-link" href={whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>}
         <a className="text-link" href={supportHref} rel="noreferrer">Contact the Academy <ArrowUpRight size={15} aria-hidden="true" /></a>
       </DashboardPanel>
     </div>

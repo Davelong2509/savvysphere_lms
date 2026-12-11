@@ -452,3 +452,8 @@ h1, h2, h3, p, figure, dl, dd { margin: 0; }
 .checkout-path-option { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .65rem; padding: .75rem; border: 1px solid var(--edge); border-radius: 8px; cursor: pointer; }
 .checkout-path-option:has(:checked) { border-color: #62385d; background: #f5edf5; }
 .checkout-path-option small { display: block; color: var(--muted); }
+
+.bell { position: relative; }
+.notification-count { position: absolute; top: -.25rem; right: -.2rem; background: var(--plum); color: white; padding: .1rem .32rem; border-radius: 10px; font-size: .67rem; line-height: 1.25; }
+.learning-notices { display: grid; gap: .75rem; padding: 0; list-style: none; }
+.learning-notices .notification-row { flex-wrap: wrap; justify-content: space-between; gap: .75rem; }

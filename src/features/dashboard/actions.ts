@@ -29,14 +29,14 @@ export async function manageCertificate(_state: FormResult, fields: FormData): P
   const actor = await requireIdentity("admin");
   const target = fields.get("target");
   const operation = fields.get("operation");
-  if (!validUuid(target) || (operation !== "issue" && operation !== "revoke")) return { error: "Choose a valid record." };
+  if (!validUuid(target) || (operation !== "issue" && operation !== "revoke" && operation !== "reissue")) return { error: "Choose a valid record." };
   const { error } = await actor.client.rpc("lms_dashboard_certificate", { target, operation });
-  if (error) return { error: operation === "issue"
-    ? "A certificate requires an approved enrolment, an active named account and all published lessons completed."
+  if (error) return { error: operation !== "revoke"
+    ? "Check that certificates are enabled and this learner meets the programme requirements."
     : "This certificate could not be revoked. It may already have been revoked." };
   revalidatePath("/admin");
   revalidatePath("/student");
-  return { notice: operation === "issue" ? "Certificate issued." : "Certificate revoked." };
+  return { notice: operation === "issue" ? "Certificate issued." : operation === "reissue" ? "Certificate replaced with a new reference." : "Certificate revoked." };
 }
 
 export async function updateSupport(_state: FormResult, fields: FormData): Promise<FormResult> {

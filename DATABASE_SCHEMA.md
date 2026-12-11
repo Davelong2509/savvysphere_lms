@@ -135,3 +135,7 @@ The migration adds checkout_orders for policy and price snapshots, checkout_disc
 ## Phase 8 learning work
 
 Assessments now store a deadline and time limit. Questions store their type, attempts store an expiry, written answers and objective points, and selected options stay in the existing relational response table. Assignments add a default deadline, rubric and per-assignment ZIP approval. Submissions retain revision requests and their deadlines. Resources carry category, description, audience and optional assignment association. The new RPCs reuse existing enrolment and instructor permission rules. See [Assessments, assignments and learning resources](ASSESSMENTS.md).
+
+## Phase 9 communications and certification
+
+Notifications have stable event keys and internal action paths. Notification preferences are private to the authenticated owner. Email logs point to private scheduled jobs with lease tokens and retry timing. Signed provider events reconcile with the accepted delivery reference. Announcements may target a programme or cohort. Certificates snapshot the completion date, template, signatory, optional signature and previous reference for replacements. Public verification accepts a single reference and returns only the verification fields.

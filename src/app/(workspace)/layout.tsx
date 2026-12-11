@@ -9,10 +9,11 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
   if (previewMode()) return <Workspace>{children}</Workspace>;
 
   const user = await requireIdentity();
-  const [{ data: profile }, { data: notifications }] = await Promise.all([
+  const [{ data: profile }, { data: notifications }, { count: unread }] = await Promise.all([
     user.client.from("profiles").select("display_name").eq("id", user.id).maybeSingle(),
-    user.client.from("notifications").select("id,message").eq("recipient_id", user.id)
+    user.client.from("notifications").select("id,message").eq("recipient_id", user.id).is("read_at", null)
       .order("created_at", { ascending: false }).limit(8),
+    user.client.from("notifications").select("id", { head: true, count: "exact" }).eq("recipient_id", user.id).is("read_at", null),
   ]);
-  return <Workspace account={{ displayName: profile?.display_name || "Academy member", roles: user.context.role_codes, notifications: notifications ?? [] }}>{children}</Workspace>;
+  return <Workspace account={{ displayName: profile?.display_name || "Academy member", roles: user.context.role_codes, notifications: notifications ?? [], unread: unread ?? 0 }}>{children}</Workspace>;
 }

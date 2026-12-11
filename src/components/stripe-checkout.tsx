@@ -1,3 +1,4 @@
+import { learningWhatsApp } from "@/features/communications/support";
 import Link from "next/link";
 import { BookOpen, Users, ShieldCheck, CircleCheck, CircleX, CreditCard } from "lucide-react";
 import { serviceClient, sessionClient } from "@/features/auth/client";
@@ -40,6 +41,7 @@ export async function StripeCheckout({ query }: { query: Query }) {
   const selection = queryValue(query, "selection");
   const encode = (row: (typeof choices)[number]) => `${row.programme_id}.${row.price_id}.${row.cohort_id ?? ""}`;
   const choice = choices.find((item) => encode(item) === selection);
+  const support = await learningWhatsApp(choice?.programme_id);
   const discount = queryValue(query, "discount").trim().slice(0, 32);
   const code = discountCode(discount);
   const date = timeFormatter("Europe/London");
@@ -89,6 +91,7 @@ export async function StripeCheckout({ query }: { query: Query }) {
   const privacy = safeSupportUrl(process.env.ACADEMY_PRIVACY_URL ?? null);
   return <>
     {title}
+    {support && <p><a className="text-link" href={support} target="_blank" rel="noopener noreferrer">Ask about this training on WhatsApp</a></p>}
     <CheckoutWorkflow />
     {!user && <p>Already enrolled? <Link className="text-link" href="/sign-in?next=%2Fcheckout">Sign in to your Academy account</Link>.</p>}
     <div className="checkout-layout">

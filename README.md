@@ -44,3 +44,4 @@ The verification script runs lint, type checks, Vitest and the production build.
 | [.env.example](.env.example) | Blank configuration inventory for later phases |
 
 - [Phase 8 assessment, assignment and resource library workflows](ASSESSMENTS.md)
+- [Phase 9 communications and certificate setup](COMMUNICATIONS.md)

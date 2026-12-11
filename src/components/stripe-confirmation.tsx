@@ -1,3 +1,5 @@
+import { whatsAppConfig } from "@/features/communications/support";
+import { formatPaymentMessage, whatsappContact } from "@/features/communications/whatsapp";
 import { ReceiptText } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { identity, requireIdentity } from "@/features/auth/identity";
@@ -33,7 +35,11 @@ export async function StripeConfirmation({ query }: { query: Query }) {
     : data.enrolment_status === "approved" && data.entitlement_status ? label(data.entitlement_status)
       : data.enrolment_status === "pending" ? "Awaiting Academy approval"
         : data.enrolment_status === "rejected" ? "Rejected" : "Awaiting enrolment";
-  const whatsapp = paid ? whatsappLink(process.env.SUPPORT_WHATSAPP_NUMBER, data.learner, data.programme, data.reference) : null;
+  const support = paid ? await whatsAppConfig() : null;
+  const number = support?.number ?? process.env.SUPPORT_WHATSAPP_NUMBER;
+  const whatsapp = paid ? support?.payment
+    ? whatsappContact(number, formatPaymentMessage(support.payment, data.learner, data.programme, data.reference))
+    : whatsappLink(number, data.learner, data.programme, data.reference) : null;
   const receipt = completed ? stripeReceiptUrl(data.receipt_url) : null;
   const returned = queryValue(query, "return") === "cancelled" && !checkoutClosed;
   return <Panel className="confirmation">
