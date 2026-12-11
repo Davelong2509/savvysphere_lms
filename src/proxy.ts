@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { authConfig, cookieOptions, previewMode } from "@/features/auth/config";
 import type { Database } from "@/lib/database.types";
 
-const brandAssets = new Set(["/academy/academy-mark.webp", "/academy/savvysphere-logo.webp", "/academy/course-feature.webp"]);
+const brandAssets = new Set(["/academy/academy-mark.webp", "/academy/savvysphere-logo.webp", "/academy/course-feature.webp", "/academy/learning-orbit.webp"]);
 
 export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/academy/")) {

@@ -16,7 +16,7 @@ export default async function StudentOverview({ searchParams }: { searchParams: 
     const title={assignments:"Assignments",assessments:"Assessments",certificates:"Certificates",announcements:"Announcements",payments:"Payment history"}[view]!;
     return <><PageTitle title={title} description="Design preview · sample learning activity"/><Panel className="content-panel">{view==="assignments" ? <div className="resource-row"><div><h3>Ownership worksheet</h3><p>Due 14 December · Sample assignment</p></div><Link href={`/learn/${lessons[0].id}`} className="button button--primary">Open assignment</Link></div> : <EmptyState title={`No sample ${title.toLowerCase()} available`}/>}</Panel></>
   }
-  return <>
+  return <div className="student-home student-preview-home content-flow">
     <StudentWelcome />
     <div className="dashboard-grid">
       <div className="dashboard-main"><FeatureCourse /><Courses dashboard /></div>
@@ -27,5 +27,5 @@ export default async function StudentOverview({ searchParams }: { searchParams: 
         </Panel>
       </aside>
     </div>
-  </>;
+  </div>;
 }

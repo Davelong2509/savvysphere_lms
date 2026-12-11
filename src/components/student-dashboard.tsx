@@ -10,7 +10,7 @@ import { requireIdentity } from "@/features/auth/identity";
 import { label, money, safeSupportUrl, timeFormatter } from "@/features/dashboard/format";
 import { academyWebsite } from "@/features/preview/data";
 import { DashboardEmpty, DashboardList, DashboardPanel, DashboardStatus } from "./dashboard";
-import { Button, ButtonLink, PageTitle, Progress, Status } from "./ui";
+import { Button, ButtonLink, LearningProgress, PageTitle, Status } from "./ui";
 
 const none = { data: [], error: null };
 
@@ -179,20 +179,14 @@ export async function StudentDashboard({ selected, view = "" }: { selected: stri
   }
   return <div className="dashboard-live student-home content-flow">
     <PageTitle title={`Welcome back${profile.data?.display_name ? `, ${profile.data.display_name.split(/\s+/)[0]}` : ""}.`} description="Your learning, deadlines and next steps."/>
-        <div className="dashboard-feature learner-resume"><div className="resume-copy">
+        <div className={`dashboard-feature learner-resume${current ? " learner-resume--art" : ""}`}><div className="resume-copy">
       <div className="dashboard-feature-header"><div><p className="eyebrow">Continue learning</p>
         <h2>{current ? titleFor(current) : "Your learning starts here"}</h2></div>
         {current && <Status tone="plum">{current.mode === "self_paced" ? "Self-paced" : "Instructor-led"}</Status>}</div>
       {current ? <>
         {current.cohorts && <p>{current.cohorts.name} · {zone}</p>}
-        {curriculum.length ? <div className="dashboard-progress">
-          <Progress label="Course progress" value={Math.round(completed * 100 / curriculum.length)} />
-          <small>{completed} of {curriculum.length} published lessons completed</small>
-        </div> : <p>{label(current.status)} · Lessons will appear when access is active and content is released.</p>}
-        {overall && overall.total > curriculum.length && <div className="dashboard-progress">
-          <Progress label="Programme completion" value={Math.floor(overall.completed * 100 / overall.total)} />
-          <small>{overall.completed} of {overall.total} published lessons completed across {overall.programme_title}</small>
-        </div>}
+        {curriculum.length ? <LearningProgress label="Course progress" value={Math.round(completed * 100 / curriculum.length)} detail={`${completed} of ${curriculum.length} published lessons completed`} /> : <p>{label(current.status)} · Lessons will appear when access is active and content is released.</p>}
+        {overall && overall.total > curriculum.length && <LearningProgress label="Programme completion" value={Math.floor(overall.completed * 100 / overall.total)} detail={`${overall.completed} of ${overall.total} published lessons completed across ${overall.programme_title}`} />}
         {resume && <div className="resume-next"><span className="muted">{resume.module_title}{resume.duration_minutes ? ` · ${resume.duration_minutes} min` : ""}</span><h3>{resume.lesson_title}</h3><ButtonLink href={currentLesson(resume.lesson_id)}>Continue learning <ArrowUpRight size={17} aria-hidden="true" /></ButtonLink><Link className="text-link" href={`/student/courses?enrolment=${current.id}`}>View programme</Link></div>}
       </> : <p>Your enrolments will appear here when the Academy assigns them to your account.</p>}
       {memberships.length > 1 && <form method="get" className="dashboard-filter" action="/student">

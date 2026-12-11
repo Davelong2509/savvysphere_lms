@@ -3,7 +3,11 @@ import { Blocks, ChartNoAxesCombined, Database, Network, ShieldCheck } from "luc
 
 export function CourseArtwork({ title, cover, className = "programme-art" }: { title: string; cover?: string; className?: string }) {
   const name=title.toLowerCase();
-  if(cover || /governance/.test(name)) return <div className={className}><Image src={cover ?? "/academy/course-feature.webp"} alt="" fill sizes="(max-width: 800px) 100vw, 320px" unoptimized={!!cover}/></div>;
+  if(cover || /governance/.test(name)) {
+    const hero = className === "resume-art";
+    const artwork = hero ? "/academy/learning-orbit.webp" : "/academy/course-feature.webp";
+    return <div className={className}><Image src={cover ?? artwork} alt="" fill sizes={hero ? "(max-width: 800px) 100vw, 1000px" : "(max-width: 800px) 100vw, 320px"} unoptimized={!!cover}/></div>;
+  }
   const theme=/sql|database/.test(name)?"sql":/power bi|analytics/.test(name)?"analytics":/quality/.test(name)?"quality":"general";
   const Icon=theme==="sql"?Database:theme==="analytics"?ChartNoAxesCombined:theme==="quality"?ShieldCheck:Network;
   return <div className={`${className} artwork-fallback artwork-${theme}`} aria-hidden="true">

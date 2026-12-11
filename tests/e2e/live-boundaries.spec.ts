@@ -40,6 +40,7 @@ test("direct asset URLs do not expose demo course materials in live mode", async
     expect((await request.get(path)).status()).toBe(404);
   }
   expect((await request.get("/academy/academy-mark.webp")).ok()).toBe(true);
+  expect((await request.get("/academy/learning-orbit.webp")).ok()).toBe(true);
 });
 
 test("sign-in and invitations fail closed if provider configuration is absent", async ({ page, request }) => {

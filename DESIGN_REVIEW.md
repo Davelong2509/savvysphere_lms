@@ -76,3 +76,11 @@ The visual QA harness exercised actual rendered pages with only disposable test 
 - [Classroom comparison](docs/design-evidence/classroom.webp)
 - [Staff and checkout comparisons](docs/design-evidence/staff-and-checkout.webp)
 - [Database-backed screens](docs/design-evidence/data-backed.webp)
+
+## Editorial visual refinement — additional references
+
+Reviewed the rendered public galleries at [Unsection](https://www.unsection.com/) and [HorizonX](https://horizonx.so/). The former uses strong section-level hierarchy, editorial typography and clean image grids. The latter gives striking artwork visual priority and leaves surrounding controls minimal. The Academy applies these general principles in an original treatment: an immersive full-bleed plum resume panel with bespoke generated orbital artwork, more distinct progress and lesson action hierarchy, an image-led course shelf, quieter workspace chrome, and refined classroom typography. The interface retains the Academy's own identity, content and authorised interactions.
+
+The new illustrative image is a compressed local WebP, permitted as a public decorative asset. User-supplied covers still take priority and private curriculum resources remain protected. The image hover treatment respects reduced motion.
+
+[Additional before-and-after visual comparison](docs/design-evidence/editorial-refinement.webp).

@@ -37,6 +37,14 @@ export function Progress({ value, label }: { value: number; label: string }) {
   return <progress className="progress" value={value} max={100} aria-label={label}>{value}%</progress>;
 }
 
+export function LearningProgress({ value, label, detail }: { value: number; label: string; detail: string }) {
+  return <div className="learning-progress">
+    <div className="learning-progress-heading"><small>{label}</small><strong>{value}%</strong></div>
+    <Progress value={value} label={label} />
+    <small>{detail}</small>
+  </div>;
+}
+
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`panel ${className}`}>{children}</div>;
 }

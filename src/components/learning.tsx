@@ -1,21 +1,21 @@
 import Link from "next/link";
-import Image from "next/image";
-import { BookOpen, CalendarDays, Download, FileText, ListChecks, ShieldCheck, ArrowRight } from "lucide-react";
+import { CourseArtwork } from "./course-artwork";
+import { CalendarDays, Download, FileText, ListChecks, ArrowRight, Play } from "lucide-react";
 import { lessons, programmes, resources, schedule } from "@/features/preview/data";
 import { ScheduleItem } from "./preview-interactions";
-import { ButtonLink, Panel, Progress, SectionTitle, Status } from "./ui";
+import { ButtonLink, LearningProgress, Panel, Progress, SectionTitle, Status } from "./ui";
 
 export function FeatureCourse() {
-  return <section className="dashboard-feature learner-resume" aria-labelledby="featured-programme">
+  return <section className="dashboard-feature learner-resume learner-resume--art" aria-labelledby="featured-programme">
     <div className="resume-copy">
       <p className="eyebrow">Continue learning</p>
       <h2 id="featured-programme">Data Governance Programme</h2>
       <div className="lesson-meta"><Status tone="plum">Instructor-led</Status><span>December cohort</span></div>
-      <div className="dashboard-progress"><Progress value={58} label="Course progress"/><small>7 of 12 sample lessons completed</small></div>
+      <LearningProgress value={58} label="Course progress" detail="7 of 12 sample lessons completed" />
       <div className="resume-next"><span className="muted">Governance foundations · {lessons[0].duration}</span><h3>{lessons[0].title}</h3>
-      <ButtonLink href={`/learn/${lessons[0].id}`}>Resume lesson <ArrowRight size={17}/></ButtonLink></div>
+      <ButtonLink href={`/learn/${lessons[0].id}`}><Play size={16} fill="currentColor" aria-hidden="true"/> Resume lesson <ArrowRight size={17} aria-hidden="true"/></ButtonLink></div>
     </div>
-    <div className="resume-art"><Image src="/academy/course-feature.webp" alt="" fill sizes="(max-width: 800px) 100vw, 320px" /></div>
+    <CourseArtwork title="Data Governance Programme" className="resume-art"/>
   </section>;
 }
 
@@ -26,14 +26,13 @@ export function CourseCard({ mode, percent, href, title, detail }: {
   title: string;
   detail: string;
 }) {
-  const InstructorIcon = mode === "Instructor-led" ? ShieldCheck : BookOpen;
   return <Link href={href} className="course-card">
-    <span className={`course-thumbnail ${mode==="Instructor-led"?"course-thumbnail--governance":""}`}><InstructorIcon size={25} strokeWidth={1.6} aria-hidden="true" /></span>
+    <CourseArtwork title={title} className="course-thumbnail"/>
     <div className="course-card-content">
-      <div className="course-card-kicker">{mode}</div><h3>{title}</h3>
+      <div className="course-card-kicker">{mode}</div><div className="course-card-title"><h3>{title}</h3><ArrowRight className="course-card-arrow" size={17} aria-hidden="true"/></div>
       <p>{detail}</p>
       <div className="course-progress"><Progress label={`${title} progress`} value={percent} /><strong>{percent}%</strong></div>
-    </div><ArrowRight className="course-card-arrow" size={17} aria-hidden="true"/>
+    </div>
   </Link>;
 }
 

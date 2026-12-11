@@ -252,3 +252,9 @@ Local ESLint, TypeScript, 41 Vitest tests, the production build, 58 PostgreSQL c
 Created an isolated redesign branch from the Phase 11 staging source. Reorganised learner resume, programme overview, classroom, calendar/live-class and academic activity navigation; improved resource filtering, staff grading, grouped administration and curriculum editor navigation. Preserved the existing security and integration contracts. See [Design review](DESIGN_REVIEW.md) for specific changes, evidence and limitations. The redesign preview falls back to explicitly labelled fixture screens only for its exact Vercel preview branch when an isolated project reference is absent. Hosted acceptance remains pending.
 
 Verification passed with 42 Vitest tests, 58 PostgreSQL checks, 33 Playwright tests, 102 responsive route/width checks and the database-backed role walkthrough. Existing accessibility scan returned no automated violations over 44 route/viewport combinations. Before-and-after captures are linked from the design review.
+
+## Editorial refinement (11 December 2026)
+
+Following additional references from the owner (Unsection and HorizonX), refined the learning home and classroom visual hierarchy with a bespoke plum orbital illustration, editorial display type, progress measures, image-led course listing, and compact navigation. Existing learner and staff workflows, authentication and provider configuration are preserved. Added a regression assertion that the new decorative brand image is public while sample course files remain unavailable in live mode.
+
+Verification: lint, TypeScript and production build passed, 42 Vitest cases and 33 Playwright cases passed, and 58 database checks passed. All 102 route/width inspections succeeded without horizontal overflow, 44 accessibility scans found zero automated violations, and the local database-backed role journeys passed. Hosted provider acceptance remains separate.
