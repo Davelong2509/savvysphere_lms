@@ -15,7 +15,7 @@ export function LessonProgress({ lesson, enrolment, position, completed, hasMedi
   }, {});
 
   return <div className="content-flow">
-    {hasMedia && <div className="video-wrap"><video ref={player} controls playsInline preload="metadata"
+    {hasMedia && <div className="video-wrap"><video ref={player} controls controlsList="nodownload" playsInline preload="metadata"
       src={`/api/curriculum-assets/media/${lesson}`}
       aria-label="Lesson video"
       onLoadedMetadata={(event) => {

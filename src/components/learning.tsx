@@ -71,10 +71,10 @@ export function CourseSummary() {
 
 export function VideoPlayer({ title }: { title: string }) {
   return <div className="video-wrap">
-    <video aria-label={`Preview video for ${title}`} controls playsInline preload="metadata" poster="/academy/lesson-poster.webp">
+    <video aria-label={`Preview video for ${title}`} controls controlsList="nodownload" playsInline preload="metadata" poster="/academy/lesson-poster.webp">
       <source src="/academy/lesson-preview.mp4" type="video/mp4" />
       <track kind="captions" src="/academy/lesson-preview.vtt" srcLang="en" label="English" default />
-      <a href="/academy/lesson-preview.mp4">Download preview video</a>
+      Your browser does not support this video.
     </video>
     <div className="video-caption"><Status>Sample video</Status><span>Course video will be supplied by the Academy.</span></div>
   </div>;
