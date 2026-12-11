@@ -1,3 +1,5 @@
+import { BunnyVideoEditor } from "./bunny-video-editor";
+import { bunnySettings, lessonVideos } from "@/features/video/bunny";
 import { CurriculumUpload } from "./curriculum-controls";
 import { EditForm, EditorDetails, EditorInput, EditorSelect, EditorText, Publication, type Option } from "./curriculum-form";
 import { ButtonLink, Panel, SectionTitle } from "./ui";
@@ -17,6 +19,8 @@ export async function CurriculumLesson({ client, lesson, courseLessons }: {
     client.from("assignments").select("*").eq("lesson_id", lesson.id).order("title"),
   ]);
   if ([resources, media, prerequisites, assessments, assignments].some((item) => item.error)) throw new Error("Lesson editor unavailable");
+  const hosting = bunnySettings();
+  const assets = hosting ? (await lessonVideos(lesson.id, hosting.provider)).map(item => item.video_assets) : [];
   const options: Option[] = courseLessons.filter((entry) => entry.id !== lesson.id).map((entry) => [entry.id, entry.title]);
   return <div className="content-flow">
     <Panel className="content-panel"><SectionTitle title={lesson.title}><ButtonLink href={`/learn/${lesson.id}?preview=1`} tone="secondary">Preview lesson</ButtonLink></SectionTitle>
@@ -36,8 +40,8 @@ export async function CurriculumLesson({ client, lesson, courseLessons }: {
         options={{ area: "lesson", remove: "true" }} label={`Remove requirement: ${options.find(([id]) => id === required_lesson_id)?.[1] ?? "Lesson"}`} />)}
     </EditorDetails>
     <EditorDetails title="Video and recorded class media">
-      {media.data && <p>A private video is attached. Upload a replacement to update it.</p>}
-      <CurriculumUpload kind="media" parent={lesson.id} label="MP4 or WebM video" />
+      {media.data && <p>A legacy private video is attached. A ready Bunny Stream video will take precedence.</p>}
+      {hosting ? <BunnyVideoEditor lesson={lesson.id} assets={assets} /> : <p>Bunny Stream has not been configured for this environment.</p>}
     </EditorDetails>
     <EditorDetails title="Downloadable resources">
       <CurriculumUpload kind="resource" parent={lesson.id} label="PDF or Word resource" />

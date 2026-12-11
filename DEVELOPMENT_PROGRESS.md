@@ -1,5 +1,11 @@
 # Development progress
 
+## Phase 7 — Protected Bunny Stream video · 11 December 2026
+
+- Added scoped TUS uploads, processing refresh, thumbnail and caption management, replacement, and detachment in the curriculum editor. Reused existing video asset and lesson link tables.
+- Added five-minute signed player URLs behind the existing session, enrolment and lesson checks. Playback reports position and completion using existing progress storage.
+- ESLint, TypeScript, 28 Vitest tests and the Next.js build passed. Hosted Bunny acceptance requires an isolated configured library and protected CDN. See [VIDEO.md](VIDEO.md) for acceptance steps and limitations.
+
 ## Phase 6 checkout status — 11 December 2026
 
 - Removed the unconditional webhook delivery warning. Checkout now explains that every payment is verified and tutor-led enrolments require Academy approval. Hosted development records previously showed both Stripe success event types processed and two manual enrolments pending without entitlements.

@@ -1,3 +1,5 @@
+import { BunnyPlayer } from "./bunny-player";
+import { bunnySettings, lessonVideos } from "@/features/video/bunny";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "./auth-forms";
@@ -32,6 +34,9 @@ export async function LiveLesson({ id, enrolment: selected, staffPreview }: { id
   })));
   const active = paths.find((entry) => entry.outline.some((item) => item.lesson_id === id && item.available));
   if (!active && (selected || !staff.data)) notFound();
+
+  const hosting = bunnySettings();
+  const stream = hosting ? (await lessonVideos(id, hosting.provider)).some(item => item.video_assets.status === "ready") : false;
 
   let outline: PathItem[] = active?.outline ?? [];
   if (!active && staff.data) {
@@ -78,9 +83,10 @@ export async function LiveLesson({ id, enrolment: selected, staffPreview }: { id
     <div className="learning-layout">
       <details className="mobile-outline"><summary>Curriculum and progress</summary>{renderOutline()}</details>
       <div className="content-flow">
+        {stream && <BunnyPlayer lesson={id} enrolment={active?.id} position={current?.position_seconds ?? 0} title={lesson.title} />}
         <LessonProgress lesson={id} enrolment={active?.id} position={current?.position_seconds ?? 0}
-          completed={current?.completed ?? false} hasMedia={!!media.data} />
-        {(lesson.kind === "video" || lesson.kind === "recording") && !media.data && <Panel className="content-panel"><p>Video has not been attached yet.</p></Panel>}
+          completed={current?.completed ?? false} hasMedia={!stream && !!media.data} />
+        {(lesson.kind === "video" || lesson.kind === "recording") && !media.data && !stream && <Panel className="content-panel"><p>Video has not been attached yet.</p></Panel>}
         <Panel className="content-panel"><SectionTitle title="Lesson content" /><p className="curriculum-reading">{lesson.body}</p></Panel>
         {!!learnerSessions.length && <Panel className="content-panel"><SectionTitle title="Live sessions" />
           {learnerSessions.map((session) => <div key={session.id} className="editor-row"><strong>{session.title}</strong><span>{format.format(new Date(session.starts_at))}</span>
