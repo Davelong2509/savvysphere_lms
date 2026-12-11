@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Bell, BookOpen, CalendarDays, ChevronDown, CircleHelp, ClipboardCheck,
-  FolderOpen, GraduationCap, LayoutGrid, Menu, Search, Settings, ShieldCheck, UsersRound, X,
+  FolderOpen, GraduationCap, LayoutGrid, Menu, Search, Settings, ShieldCheck, UsersRound, X, Award, Video, Megaphone, ListChecks, Wallet, ChartNoAxesCombined, LibraryBig, PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import { signOut } from "@/features/auth/actions";
 import { hasRole } from "@/features/auth/policy";
@@ -16,10 +16,14 @@ import { Dialog } from "./dialog";
 import { EmptyState, Status } from "./ui";
 
 const studentLinks = [
-  { title: "Overview", url: "/student", icon: LayoutGrid },
+  { title: "Home", url: "/student", icon: LayoutGrid },
   { title: "My learning", url: "/student/courses", icon: BookOpen },
-  { title: "Schedule", url: "/student/calendar", icon: CalendarDays },
+  { title: "Live classes", url: "/student/live", icon: Video },
+  { title: "Assignments", url: "/student?view=assignments", icon: ClipboardCheck },
+  { title: "Assessments", url: "/student?view=assessments", icon: ListChecks },
+  { title: "Calendar", url: "/student/calendar", icon: CalendarDays },
   { title: "Resources", url: "/student/resources", icon: FolderOpen },
+  { title: "Certificates", url: "/student?view=certificates", icon: Award },
 ];
 const staffLinks = [
   { title: "Instructor", url: "/instructor", icon: UsersRound },
@@ -27,6 +31,7 @@ const staffLinks = [
 ];
 const searchItems = [
   ...studentLinks,
+  { title: "Overview", url: "/student" },
   ...staffLinks,
   { title: "Data ownership and stewardship", url: "/learn/data-ownership" },
   { title: "Programme checkout", url: "/checkout" },
@@ -34,10 +39,28 @@ const searchItems = [
   { title: "Sign-in preview", url: "/sign-in" },
 ];
 
+
+const adminGroups = [
+  { title: "Overview", links: [{title:"Dashboard",url:"/admin",icon:LayoutGrid},{title:"Course performance",url:"/admin?section=performance",icon:ChartNoAxesCombined}] },
+  { title: "Academics", links: [{title:"Programmes",url:"/admin?section=programmes",icon:BookOpen},{title:"Curriculum",url:"/curriculum",icon:LibraryBig},{title:"Cohorts",url:"/admin?section=cohorts",icon:UsersRound},{title:"Assessments",url:"/admin?section=assessments",icon:ListChecks},{title:"Assignments",url:"/admin?section=assignments",icon:ClipboardCheck},{title:"Video library",url:"/admin?section=videos",icon:Video},{title:"Resources",url:"/admin?section=resources",icon:FolderOpen}] },
+  { title: "People", links: [{title:"Students",url:"/admin?section=students",icon:UsersRound},{title:"Instructors",url:"/admin?section=instructors",icon:GraduationCap},{title:"Enrolments",url:"/admin?section=enrolments",icon:ListChecks},{title:"Account actions",url:"/admin?section=accounts",icon:ShieldCheck}] },
+  { title: "Commerce",links:[{title:"Payments",url:"/admin/payments",icon:Wallet},{title:"Payment records",url:"/admin?section=payments",icon:Wallet}]},
+  { title: "System",links:[{title:"Communications",url:"/admin/communications",icon:Megaphone},{title:"Certificates",url:"/admin?section=certificates",icon:Award},{title:"Platform settings",url:"/admin?section=settings",icon:Settings},{title:"Audit log",url:"/admin?section=audit",icon:ShieldCheck},{title:"Privacy requests",url:"/admin/privacy",icon:ShieldCheck}]}
+];
+const teachingLinks = [
+  {title:"Teaching home",url:"/instructor",icon:LayoutGrid},
+  {title:"Learner roster",url:"/instructor?view=roster",icon:UsersRound},
+  {title:"Assignment grading",url:"/instructor?view=grading",icon:ClipboardCheck},
+  {title:"Assessment marking",url:"/instructor?view=marking",icon:ListChecks},
+  {title:"Curriculum editor",url:"/curriculum",icon:LibraryBig},
+];
+
 type Account = { displayName: string; roles: string[]; unread: number; notifications: { id: string; message: string }[] };
 
 export function Workspace({ children, account }: { children: ReactNode; account?: Account }) {
   const path = usePathname();
+  const params = useSearchParams();
+  const [collapsed, setCollapsed] = useState(false);
   const { name } = usePreviewPreferences();
   const initials = (account?.displayName ?? name).split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   const [sidebar, setSidebar] = useState(false);
@@ -64,12 +87,31 @@ export function Workspace({ children, account }: { children: ReactNode; account?
     path.startsWith("/learn") ? "Course room" :
     path === "/settings" ? "Account settings" : "Student workspace";
 
-  const isCurrent = (url: string) => path === url || (url === "/student/courses" && path.startsWith("/learn/"));
-  const scopedStaff = staffLinks.filter((link) => !account || hasRole(account.roles, link.url === "/admin" ? "admin" : "instructor"));
-  const curriculumLink = scopedStaff.length && account ? [{ title: "Curriculum editor", url: "/curriculum", icon: ClipboardCheck }] : [];
-  const scopedSearch = account ? [...studentLinks, ...scopedStaff, ...curriculumLink, { title: "Account settings", url: "/settings" }] : searchItems;
+  const canAdmin = !account || hasRole(account.roles, "admin");
+  const canTeach = !account || hasRole(account.roles, "instructor");
+  const personal = path.startsWith("/settings") || path === "/notifications";
+  const isAdmin = path.startsWith("/admin") || (path === "/curriculum" && canAdmin) || (personal && !!account && canAdmin && !hasRole(account.roles,"student"));
+  const isTeaching = path.startsWith("/instructor") || (path === "/curriculum" && !canAdmin) || (personal && !!account && !canAdmin && canTeach && !hasRole(account.roles,"student"));
+  const classroom = path.startsWith("/learn/");
+  const roleGroups = account && isAdmin ? adminGroups.map(group=>({...group,links:group.links.filter(link=>account.roles.includes("super_admin") || !["Platform settings","Audit log","Privacy requests"].includes(link.title))}))
+    : account && isTeaching ? [{title:"Teaching",links:teachingLinks}]
+    : !account && isAdmin ? [{title:"Operations",links:[{title:"Administration",url:"/admin",icon:LayoutGrid}]}]
+    : !account && isTeaching ? [{title:"Teaching",links:[{title:"Instructor workspace",url:"/instructor",icon:LayoutGrid}]}]
+    : [{title:"Learning",links:studentLinks}];
+  const scopedStaff = staffLinks.filter(link => link.url === "/admin" ? canAdmin : canTeach);
+  const isCurrent = (url: string) => {
+    const [base, query] = url.split("?");
+    if (url.includes("#")) return false;
+    if (base !== path) return base === "/student/courses" && classroom;
+    const values = new URLSearchParams(query);
+    if (base === "/admin" || base === "/student" || base === "/instructor") {
+      const key = base === "/admin" ? "section" : "view";
+      return (values.get(key) ?? "") === (params.get(key) ?? "");
+    }
+    return true;
+  };
+  const scopedSearch = account ? [...roleGroups.flatMap(group=>group.links), ...scopedStaff, { title: "Account settings", url: "/settings" }, ...(!isAdmin && !isTeaching ? [{title:"Announcements",url:"/student?view=announcements"}] : [])] : searchItems;
   const matches = scopedSearch.filter((item) => item.title.toLowerCase().includes(search.trim().toLowerCase()));
-
   useEffect(() => {
     function closeProfile(event: PointerEvent) {
       if (!profileMenu.current?.contains(event.target as Node)) profileMenu.current?.removeAttribute("open");
@@ -91,28 +133,32 @@ export function Workspace({ children, account }: { children: ReactNode; account?
     };
   }, [sidebar]);
 
-  return <div className="workspace">
+  return <div className={`workspace ${classroom ? "workspace--classroom" : ""} ${collapsed ? "workspace--collapsed" : ""}`}>
     <a className="skip-link" href="#main-content">Skip to content</a>
     {sidebar && <button className="mobile-scrim" aria-hidden="true" tabIndex={-1} onClick={closeNavigation} />}
     <aside id="workspace-navigation" className={`sidebar ${sidebar ? "sidebar--open" : ""}`}>
       <div className="sidebar-brand">
-        <Brand />
+        <Brand href={isAdmin ? "/admin" : isTeaching ? "/instructor" : "/student"} />
+        <button type="button" className="icon-button rail-collapse" aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}>{collapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button>
         <button ref={closeNavigationTrigger} type="button" className="icon-button mobile-nav-close" aria-label="Close navigation" onClick={closeNavigation}><X size={21} /></button>
       </div>
       <nav aria-label="Workspace navigation">
-        <p className="nav-label">Learning</p>
-        {studentLinks.map(({ title, url, icon: Icon }) => <Link key={url} href={url} aria-current={isCurrent(url) ? "page" : undefined} onClick={() => setSidebar(false)}>
-          <Icon size={18} strokeWidth={1.7} aria-hidden="true" />{title}
-        </Link>)}
-        {scopedStaff.length > 0 && <p className="nav-label nav-label--section">{account ? "Staff workspace" : "Staff preview"}</p>}
-        {[...scopedStaff, ...curriculumLink].map(({ title, url, icon: Icon }) => <Link key={url} href={url} aria-current={isCurrent(url) ? "page" : undefined} onClick={() => setSidebar(false)}>
-          <Icon size={18} strokeWidth={1.7} aria-hidden="true" />{title}
-        </Link>)}
+        {roleGroups.map(group=><div className="nav-group" key={group.title}><p className="nav-label">{group.title}</p>
+          {group.links.map(({title,url,icon:Icon})=><Link key={url} title={title} href={url.startsWith("/instructor?view=")&&path==="/instructor" ? url+["cohort","course"].map(key=>params.get(key)?"&"+key+"="+encodeURIComponent(params.get(key)!):"").join(""):url} aria-current={isCurrent(url)?"page":undefined} onClick={()=>setSidebar(false)}>
+            <Icon size={18} strokeWidth={1.7} aria-hidden="true"/><span>{title}</span>
+          </Link>)}</div>)}
+        {!!scopedStaff.length && <div className="nav-group"><p className="nav-label">{account ? "Workspaces" : "Staff preview"}</p>
+          {scopedStaff.filter(link=>!isAdmin || link.url!="/admin").filter(link=>!isTeaching || link.url!="/instructor").map(({title,url,icon:Icon})=><Link key={url} title={title} href={url} onClick={()=>setSidebar(false)}><Icon size={18} aria-hidden="true"/><span>{title}</span></Link>)}
+          {account && (isAdmin || isTeaching) && hasRole(account.roles,"student") && <Link href="/student" title="Student workspace"><GraduationCap size={18}/><span>Student workspace</span></Link>}
+          {(!account && (isAdmin || isTeaching)) && <Link href="/student" title="Student workspace"><GraduationCap size={18}/><span>Student workspace</span></Link>}
+        </div>}
       </nav>
       <div className="sidebar-bottom">
         <nav aria-label="Account and help">
-          <Link href="/settings" aria-current={isCurrent("/settings") ? "page" : undefined} onClick={() => setSidebar(false)}><Settings size={18} aria-hidden="true" />Settings</Link>
-          <a href={academyWebsite}><CircleHelp size={18} aria-hidden="true" />Academy website</a>
+          {!isAdmin && !isTeaching && <Link title="Announcements" href="/student?view=announcements" aria-current={isCurrent("/student?view=announcements")?"page":undefined}><Megaphone size={18}/><span>Announcements</span></Link>}
+          {!isAdmin && !isTeaching && <Link title="Payment history" href="/student?view=payments"><Wallet size={18}/><span>Payment history</span></Link>}
+          <Link title="Account settings" href="/settings" aria-current={isCurrent("/settings") ? "page" : undefined} onClick={() => setSidebar(false)}><Settings size={18} aria-hidden="true" /><span>Settings</span></Link>
+          <a href={academyWebsite} title="Academy website"><CircleHelp size={18} aria-hidden="true" /><span>Academy website</span></a>
         </nav>
         {!account && <div className="rail-foot"><span className="preview-dot" />Design preview</div>}
       </div>
@@ -128,7 +174,7 @@ export function Workspace({ children, account }: { children: ReactNode; account?
             {(close) => <>
               <input className="search-input" aria-label="Search pages and lessons" placeholder="Search pages and lessons" value={search} onChange={(event) => setSearch(event.target.value)} />
               <div className="search-results">{matches.length ? matches.map((item) =>
-                <Link key={item.url} href={item.url} onClick={close}>{item.title}</Link>,
+                <Link key={item.title+item.url} href={item.url} onClick={close}>{item.title}</Link>,
               ) : <EmptyState title="No matching pages" />}</div>
             </>}
           </Dialog>

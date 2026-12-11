@@ -15,6 +15,8 @@ const none = { data: [], error: null, count: 0 };
 
 export async function MemberInstructor({ query, reviewing = false }: { query: Query; reviewing?: boolean }) {
   const { client, id } = await requireIdentity(reviewing ? "admin" : "instructor");
+  const view = reviewing ? "" : queryValue(query,"view");
+  const workStatus=queryValue(query,"work_status");
   const requestedCohort = queryValue(query, "cohort");
   const requestedCourse = queryValue(query, "course");
   if (reviewing && !validUuid(requestedCohort) && !validUuid(requestedCourse)) notFound();
@@ -53,6 +55,7 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
     { count: "exact" },
   ).in("status", ["submitted", "graded"]).order("status", { ascending: false })
     .order("submitted_at", { ascending: false }).order("id").range((workPage - 1) * 20, workPage * 20 - 1);
+  if (["submitted","graded"].includes(workStatus)) workQuery.eq("status",workStatus as "submitted" | "graded");
   const quizQuery = client.from("quiz_attempts")
     .select("id,assessment_id,written_answers,assessments(title,quiz_questions(id,prompt,points,kind)),enrolments!inner(cohort_id,profiles!student_id(display_name))", { count: "exact" })
     .eq("status", "submitted").order("submitted_at").order("id").range((pageNumber(queryValue(query, "quiz")) - 1) * 20, pageNumber(queryValue(query, "quiz")) * 20 - 1);
@@ -77,16 +80,18 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
   const linkPage = (name: "roster" | "work" | "quiz", page: number) => {
     const params = new URLSearchParams({ roster: String(rosterPage), work: String(workPage) });
     if (cohort) params.set("cohort", cohort.id);
+    if(view)params.set("view",view);
+    if(workStatus)params.set("work_status",workStatus);
     if (selfPaced) params.set("course", selfPaced.id);
     params.set(name, String(page));
     return `${reviewing ? "/admin/review" : "/instructor"}?${params}#${name}`;
   };
   return <div className="dashboard-live content-flow">
-    <PageTitle eyebrow={reviewing ? "Operations workspace" : "Teaching workspace"} title={reviewing ? cohort?.name ?? selfPaced?.title ?? "Learning review" : "Instructor dashboard"}
-      description={reviewing ? "Review course progress and learner work." : "See your teaching assignments and review learner work."}>
+    <PageTitle eyebrow={reviewing ? "Operations workspace" : "Teaching workspace"} title={reviewing ? cohort?.name ?? selfPaced?.title ?? "Learning review" : view==="grading" ? "Assignment grading" : view==="marking" ? "Assessment marking" : view==="roster" ? "Learner roster" : "Instructor dashboard"}
+      description={reviewing ? "Review course progress and learner work." : "Your cohorts, assessment queue and class schedule."}>
       <ButtonLink href={reviewing ? "/admin?section=cohorts" : "/curriculum"} tone="secondary">{reviewing ? "Back to cohorts" : "Curriculum editor"}</ButtonLink>
     </PageTitle>
-    {!reviewing && <div className="dashboard-panels">
+    {!reviewing && !view && <div className="dashboard-panels">
       <DashboardPanel title="Assigned programmes and courses" icon={LibraryBig}>
         {programmeAssignments.data?.length ? <DashboardList items={programmeAssignments.data.map((row) => ({
           key: row.programme_id, title: row.programmes?.title ?? "Assigned programme",
@@ -97,7 +102,7 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
           : <DashboardEmpty>No courses assigned</DashboardEmpty>}
       </DashboardPanel>
       <DashboardPanel title="Assigned cohorts" icon={GraduationCap}>
-        {cohorts.length ? <form method="get" action="/instructor" className="dashboard-filter">
+        {cohorts.length ? <form method="get" action="/instructor" className="dashboard-filter">{view && <input type="hidden" name="view" value={view}/>}
           <div className="field"><label htmlFor="instructor-cohort">Cohort</label>
             <select name="cohort" id="instructor-cohort" defaultValue={cohort?.id}>
               {cohorts.map((row) => <option key={row.id} value={row.id}>{row.name} · {courses.data?.find((course) => course.id === row.course_id)?.title ?? label(row.status)}</option>)}
@@ -107,8 +112,17 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
         {cohort && <Link className="text-link" href={cohortEditor}>Manage {cohort.name}</Link>}
       </DashboardPanel>
     </div>}
+    {!reviewing && view && <section className="panel content-panel grading-selector" aria-label="Choose teaching assignment">
+      {cohorts.length>0 && <form className="dashboard-filter" method="get" action="/instructor"><input type="hidden" name="view" value={view}/>
+        <label className="field"><span>Cohort</span><select name="cohort" defaultValue={cohort?.id ?? ""}><option value="" disabled>Choose a cohort</option>{cohorts.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</select></label><Button type="submit" tone="secondary">Open</Button>
+      </form>}
+      {!!directIds.length && <form className="dashboard-filter" method="get" action="/instructor"><input type="hidden" name="view" value={view}/>
+        <label className="field"><span>Self-paced course</span><select name="course" defaultValue={selfPaced?.id ?? ""}><option value="" disabled>Select course</option>{(courses.data ?? []).filter(row=>directIds.includes(row.id)).map(row=><option key={row.id} value={row.id}>{row.title}</option>)}</select></label><Button type="submit" tone="secondary">Open</Button>
+      </form>}
+    </section>}
     {target && <>
-      <div id="roster"><DashboardPanel title="Learners and course progress" icon={UsersRound}>
+      {!reviewing && !view && <div className="teaching-action-bar"><Link className="button button--secondary" href={`/instructor?${new URLSearchParams({...cohort?{cohort:cohort.id}:{},...selfPaced?{course:selfPaced.id}:{},view:"grading"})}`}>Assignment grading</Link><Link className="button button--secondary" href={`/instructor?${new URLSearchParams({...cohort?{cohort:cohort.id}:{},...selfPaced?{course:selfPaced.id}:{},view:"marking"})}`}>Assessment marking</Link></div>}
+      {(!view || view==="roster") && <div id="roster"><DashboardPanel title="Learners and course progress" icon={UsersRound}>
         {!reviewing && reviewTitle && <p><strong>{reviewTitle}</strong>{selfPaced ? " · Self-paced learning" : ""}</p>}
         <p className="muted">Progress covers all currently published lessons, including upcoming releases.</p>
         <DataTable caption={`Progress for ${cohort?.name ?? selfPaced?.title}`} columns={["Learner", "Enrolment", "Published lessons completed"]}
@@ -118,8 +132,8 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
               value={row.published ? Math.round(row.completed * 100 / row.published) : 0} />{row.completed} of {row.published}</span>,
           ] }))} />
         <Pagination page={rosterPage} total={roster.data?.[0]?.total ?? 0} href={(page) => linkPage("roster", page)} />
-      </DashboardPanel></div>
-      {cohort && <div className="dashboard-panels">
+      </DashboardPanel></div>}
+      {!view && cohort && <div className="dashboard-panels">
         <DashboardPanel title="Upcoming classes" icon={CalendarClock} action={<Link className="text-link" href={cohortEditor}>Schedule</Link>}>
           {schedule.data?.length ? <DashboardList items={schedule.data.map((row) => ({ key: row.id, title: row.title,
             detail: `${date.format(new Date(row.starts_at))} (${zone}) · ${label(row.status)}`,
@@ -131,7 +145,14 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
             detail: row.body, action: <DashboardStatus value={row.status} /> }))} /> : <DashboardEmpty>No cohort announcements</DashboardEmpty>}
         </DashboardPanel>
       </div>}
-      <div id="work"><DashboardPanel title="Assignment submissions" icon={ClipboardCheck}>
+      {(!view || view==="grading") && <div id="work" className="grading-workspace"><DashboardPanel title="Assignment submissions" icon={ClipboardCheck}>
+        <form method="get" className="dashboard-filter" action={reviewing?"/admin/review":"/instructor"}>
+          {cohort && <input type="hidden" name="cohort" value={cohort.id}/>}
+          {selfPaced && <input type="hidden" name="course" value={selfPaced.id}/>}
+          {view && <input type="hidden" name="view" value={view}/>}
+          <label className="field"><span>Submission status</span><select name="work_status" defaultValue={workStatus}><option value="">All submitted work</option><option value="submitted">Awaiting grading</option><option value="graded">Graded</option></select></label>
+          <Button type="submit" tone="secondary">Filter</Button>
+        </form>
         {work.data?.length ? work.data.map((row) => <EditorDetails key={row.id}
           title={`${row.assignments?.title ?? "Assignment"} · ${row.enrolments?.profiles?.display_name || "Unnamed learner"} · ${label(row.status)}`}>
           {row.submitted_at && <p>{date.format(new Date(row.submitted_at))} ({zone})</p>}
@@ -159,8 +180,8 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
           </ActionForm>
         </EditorDetails>) : <DashboardEmpty>No submissions on this page</DashboardEmpty>}
         <Pagination page={workPage} total={work.count ?? 0} href={(page) => linkPage("work", page)} />
-      </DashboardPanel></div>
-      <div id="quiz"><DashboardPanel title="Assessments awaiting marking" icon={ClipboardCheck}>
+      </DashboardPanel></div>}
+      {(!view || view==="marking") && <div id="quiz"><DashboardPanel title="Assessments awaiting marking" icon={ClipboardCheck}>
         {quizzes.error ? <p role="alert">Assessment review is unavailable.</p> : quizzes.data?.length ? quizzes.data.map((row) => {
           const answers = row.written_answers && typeof row.written_answers === "object" && !Array.isArray(row.written_answers)
             ? row.written_answers : {};
@@ -178,8 +199,8 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
           </EditorDetails>;
         }) : <DashboardEmpty>No assessments awaiting marking</DashboardEmpty>}
         <Pagination page={pageNumber(queryValue(query, "quiz"))} total={quizzes.count ?? 0} href={(page) => linkPage("quiz", page)} />
-      </DashboardPanel></div>
-      {cohort && <DashboardPanel title="Class recordings" icon={Video} action={<Link className="text-link" href={courseEditor}>Manage recorded lessons</Link>}>
+      </DashboardPanel></div>}
+      {!view && cohort && <DashboardPanel title="Class recordings" icon={Video} action={<Link className="text-link" href={courseEditor}>Manage recorded lessons</Link>}>
         <p>Upload a recording in the curriculum editor and publish it as a recorded class lesson. Automated Zoom imports await provider integration.</p>
         {recordings.data?.length ? <DashboardList items={recordings.data.map((row) => ({ key: row.id,
           title: classSessions.data?.find((item) => item.id === row.live_classes?.schedule_item_id)?.title ?? "Zoom recording",

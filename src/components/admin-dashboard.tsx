@@ -68,13 +68,13 @@ export async function AdminDashboard({ query }: { query: Query }) {
   const nav = <nav className="dashboard-tabs" aria-label="Administration sections">{tabs.map(({ id, name, icon: Icon }) =>
     <Link key={id} href={id === "overview" ? "/admin" : `/admin?section=${id}`} aria-current={tab.id === id ? "page" : undefined}>
       <Icon size={16} aria-hidden="true" />{name}</Link>)}</nav>;
-  const header = <><PageTitle eyebrow="Operations workspace" title="Administration portal" description="Manage Academy learning, accounts and operations.">
-    <ButtonLink href="/admin/communications" tone="secondary">Communications</ButtonLink>{hasSettings && <ButtonLink href="/admin/privacy" tone="secondary">Privacy requests</ButtonLink>}<ButtonLink href="/curriculum" tone="secondary">Curriculum editor</ButtonLink></PageTitle>{nav}</>;
+  const header = <><PageTitle eyebrow="Operations workspace" title={tab.id === "overview" ? "Administration portal" : tab.name} description={tab.id === "overview" ? "Enrolments, academic activity and Academy operations." : undefined}>
+    <div className="page-actions"><ButtonLink href="/admin/communications" tone="secondary">Communications</ButtonLink>{hasSettings && <ButtonLink href="/admin/privacy" tone="secondary">Privacy requests</ButtonLink>}<ButtonLink href="/curriculum" tone="secondary">Curriculum editor</ButtonLink></div></PageTitle>{nav}</>;
   if (tab.id === "accounts") return <div className="dashboard-live content-flow">{header}<MemberAdmin embedded account={queryValue(query, "account")} /></div>;
 
   if (tab.id === "overview") {
-    const [summary, revenue] = await Promise.all([client.rpc("lms_dashboard_summary").single(), client.rpc("lms_dashboard_revenue")]);
-    if (summary.error || revenue.error) throw new Error("Administration reporting unavailable");
+    const [summary, revenue, pending] = await Promise.all([client.rpc("lms_dashboard_summary").single(), client.rpc("lms_dashboard_revenue"),client.rpc("lms_dashboard_list",{area:"enrolments",needle:"",state:"pending",alphabetical:false,page_number:1})]);
+    if (summary.error || revenue.error || pending.error) throw new Error("Administration reporting unavailable");
     const metrics = [
       { icon: UsersRound, name: "Registered students", value: summary.data.students, href: "/admin?section=students" },
       { icon: BookOpenCheck, name: "Active enrolments", value: summary.data.active_enrolments, href: "/admin?section=enrolments&status=active" },
@@ -84,6 +84,9 @@ export async function AdminDashboard({ query }: { query: Query }) {
       <div className="dashboard-metrics">{metrics.map(({ icon: Icon, name, value, href }) => <Link key={name} href={href} className="panel dashboard-metric">
         <Icon size={20} aria-hidden="true" /><span>{name}</span><strong>{value.toLocaleString("en-GB")}</strong>
       </Link>)}</div>
+      <DashboardPanel title="Pending enrolment approvals" icon={ListChecks} action={<Link className="text-link" href="/admin?section=enrolments&status=pending">Review queue</Link>}>
+        <DataTable caption="Pending enrolments" columns={["Learner / programme","Status","Action"]} rows={(pending.data ?? []).filter(item=>item.id).slice(0,5).map(item=>({key:item.id,cells:[item.label,<DashboardStatus value={item.status} key="status"/>,<Link className="text-link" key="action" href="/admin?section=enrolments&status=pending">Review</Link>]}))}/>
+      </DashboardPanel>
       <RevenueChart rows={revenue.data ?? []} />
     </div>;
   }

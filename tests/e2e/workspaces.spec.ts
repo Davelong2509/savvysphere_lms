@@ -85,3 +85,25 @@ test("all workspace and entry layouts fit without page overflow", async ({ page 
     expect(await page.locator("body").evaluate((body) => body.scrollWidth), route).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
   }
 });
+
+test("learning navigation, programme focus and library filters are functional", async ({ page }) => {
+  await page.goto("/student/courses?enrolment=preview");
+  await expect(page.getByRole("heading", { name: "Programme overview", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Resume lesson" }).click();
+  const focus=page.getByRole("button",{name:"Focus mode"});
+  await focus.click();
+  await expect(page.getByRole("button",{name:"Show curriculum"})).toHaveAttribute("aria-pressed","true");
+  await expect(page.locator(".desktop-outline")).not.toBeVisible();
+  await expect(page.locator(".mobile-outline")).not.toBeVisible();
+  await page.getByRole("button",{name:"Show curriculum"}).click();
+  await page.getByRole("link",{name:"My learning",exact:true}).click();
+  await page.goto("/student/resources");
+  await page.getByLabel("File type").selectOption("csv");
+  await page.getByRole("button",{name:"Search library"}).click();
+  await expect(page.getByRole("heading",{name:"Business glossary starter"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Data ownership worksheet"})).toHaveCount(0);
+  await page.goto("/student/live");
+  await expect(page.getByRole("heading",{level:1,name:"Live classes"})).toBeVisible();
+  await page.goto("/student?view=assignments");
+  await expect(page.getByRole("link",{name:"Open assignment"})).toBeVisible();
+});

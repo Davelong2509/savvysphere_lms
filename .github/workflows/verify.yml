@@ -2,7 +2,7 @@ name: Verify LMS
 
 on:
   push:
-    branches: [development, phase-11-staging]
+    branches: [development, phase-11-staging, premium-learning-experience]
   pull_request:
 
 permissions:

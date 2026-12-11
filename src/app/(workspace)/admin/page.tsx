@@ -1,7 +1,7 @@
 import { AdminDashboard } from "@/components/admin-dashboard";
 import type { Query } from "@/features/dashboard/format";
 import { previewMode } from "@/features/auth/config";
-import { ActivityChart, AdminTable } from "@/components/staff";
+import { AdminTable } from "@/components/staff";
 import { PageTitle, Panel, Status } from "@/components/ui";
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<Query> }) {
@@ -14,7 +14,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <Panel><span>Orders awaiting payment</span><strong>1</strong></Panel>
       </div>
       <AdminTable />
-      <Panel className="content-panel wide-content"><ActivityChart label="Sample payments received" points={[{ label: "Sep", value: 5 }, { label: "Oct", value: 8 }, { label: "Nov", value: 6 }, { label: "Dec", value: 9 }]} /></Panel>
+
     </div>
   </>;
 }

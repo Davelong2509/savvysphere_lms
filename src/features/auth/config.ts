@@ -1,7 +1,7 @@
 import "server-only";
-import { declaredTier, stagingSupabaseMatches } from "@/features/security/deployment";
+import { declaredTier, designPreviewForBranch, stagingSupabaseMatches } from "@/features/security/deployment";
 
-export const previewMode = () => process.env.LMS_PREVIEW_MODE === "true";
+export const previewMode = () => process.env.LMS_PREVIEW_MODE === "true" || designPreviewForBranch();
 
 export function authConfig() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

@@ -1,10 +1,11 @@
 import Image from "next/image";
+import { BookOpen, LibraryBig } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CurriculumOrder, CurriculumUpload } from "@/components/curriculum-controls";
 import { EditForm, EditorDetails, EditorInput, EditorSelect, EditorText, Publication, type Option } from "@/components/curriculum-form";
 import { CurriculumCourse } from "@/components/curriculum-course";
-import { ButtonLink, EmptyState, PageTitle, Panel, SectionTitle } from "@/components/ui";
+import { EmptyState, PageTitle, Panel, SectionTitle, Status } from "@/components/ui";
 import { serviceClient } from "@/features/auth/client";
 import { previewMode } from "@/features/auth/config";
 import { requireIdentity } from "@/features/auth/identity";
@@ -63,10 +64,12 @@ export default async function CurriculumPage({ searchParams }: { searchParams: P
 
   return <>
     <PageTitle eyebrow="Staff workspace" title="Curriculum editor" description="Build programmes, publish lessons and schedule cohort access." />
-    <nav className="editor-tabs" aria-label="Curriculum views">
-      <ButtonLink href="/curriculum" tone="secondary">Editor overview</ButtonLink>
-      {manager && programmes.map((item) => <Link key={item.id} className="text-link" href={`/curriculum?programme=${item.id}`}>{item.title}</Link>)}
-    </nav>
+    <div className="builder-layout">
+      <aside className="builder-navigation panel" aria-label="Curriculum views">
+        <Link className="builder-home" href="/curriculum" aria-current={!programme&&!chosenCourse?"page":undefined}><LibraryBig size={18}/> Editor overview</Link>
+        {manager && !!programmes.length && <details open><summary>Programmes</summary>{programmes.map(item=><Link key={item.id} href={`/curriculum?programme=${item.id}`} aria-current={programme?.id===item.id&&!chosenCourse?"page":undefined}><BookOpen size={16}/><span>{item.title}</span></Link>)}</details>}
+        <details open><summary>{programme?"Programme courses":"Courses"}</summary>{(programme?programmeCourses:courses).map(item=><Link key={item.id} href={courseHref(item.id)} aria-current={chosenCourse?.id===item.id?"page":undefined}><BookOpen size={16}/><span>{item.title}</span></Link>)}</details>
+      </aside>
     <div className="content-flow">
       {!programme && !chosenCourse && manager && <EditorDetails title="Create programme">
         <EditForm operation="programme" label="Create programme">
@@ -75,7 +78,7 @@ export default async function CurriculumPage({ searchParams }: { searchParams: P
         </EditForm>
       </EditorDetails>}
       {programme && <Panel className="content-panel">
-        <SectionTitle title={programme.title} />
+        <SectionTitle title={programme.title}><Status>{programme.status}</Status></SectionTitle>
         {!!programme.cover_key && <Image className="course-cover" src={`/api/curriculum-assets/cover/${programme.id}`} width={220} height={120} unoptimized alt="" />}
         <EditorDetails title="Programme details">
           <EditForm operation="programme" id={programme.id}>
@@ -104,12 +107,12 @@ export default async function CurriculumPage({ searchParams }: { searchParams: P
       </Panel>}
       {!chosenCourse && <Panel className="content-panel">
         <SectionTitle title={programme ? "Programme courses" : "Your courses"} />
-        {(programme ? programmeCourses : courses).length ? <ul className="editor-tabs">
-          {(programme ? programmeCourses : courses).map((course) => <li key={course.id}><Link className="text-link" href={courseHref(course.id)}>{course.title}</Link></li>)}
+        {(programme ? programmeCourses : courses).length ? <ul className="builder-course-list">
+          {(programme ? programmeCourses : courses).map((course) => <li key={course.id}><Link href={courseHref(course.id)}><BookOpen size={18}/><strong>{course.title}</strong><Status>{course.status}</Status></Link></li>)}
         </ul> : <EmptyState title="No courses available" />}
       </Panel>}
       {chosenCourse && <CurriculumCourse client={client} manager={manager} course={chosenCourse} catalogue={courses}
         instructors={instructors} courseHref={courseHref(chosenCourse.id)} selectedLesson={query.lesson} selectedCohort={query.cohort} />}
-    </div>
+    </div></div>
   </>;
 }

@@ -52,3 +52,7 @@ The fixture module uses the generated database types for the lesson record field
 ## References
 
 The design study drew on navigational hierarchy and consistency, task-focused checkout, educational pacing and accessible visual fundamentals. [Linear redesign](https://linear.app/now/how-we-redesigned-the-linear-ui) · [Stripe documentation](https://docs.stripe.com/) · [Notion sidebar](https://www.notion.com/help/navigate-with-the-sidebar) · [Coursera](https://www.coursera.org/) · [MasterClass](https://www.masterclass.com/) · [LearnWorlds course player](https://support.learnworlds.com/support/solutions/articles/12000053451-how-to-customize-your-course-player-and-course-navigation) · [Vercel Geist](https://vercel.com/geist/introduction) · [HorizonX](https://horizonx.so/)
+
+## Premium learning update
+
+See [Design review](DESIGN_REVIEW.md) for reference research, the original audit and visual comparisons. The core workspace now uses compact sans-serif headings, neutral surfaces, grouped role navigation and one classroom-specific shell. Course artwork uses an approved cover first, then the existing governance artwork or an abstract category treatment. The reusable classroom, academic planner and course artwork components consume existing authorised data and preserve provider entry points.

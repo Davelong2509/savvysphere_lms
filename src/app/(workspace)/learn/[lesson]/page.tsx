@@ -1,4 +1,5 @@
 import { previewMode } from "@/features/auth/config";
+import { Classroom } from "@/components/classroom";
 import { LiveLesson } from "@/components/live-lesson";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,22 +24,23 @@ export default async function LessonPage({ params, searchParams }: {
   const current = lessons.find((entry) => entry.id === lesson);
   if (!current) notFound();
 
-  return <>
-    <Link href="/student/courses" className="back-link">My learning / Data Governance Programme</Link>
-    <PageTitle eyebrow="Course room" title={current.title} />
-    <div className="learning-layout">
-      <details className="mobile-outline"><summary>Course outline</summary><CourseOutline current={current.id} compact /></details>
-      <div className="content-flow">
+  const currentIndex=lessons.findIndex(entry=>entry.id===current.id);
+  const previous=lessons[currentIndex-1];
+  const next=lessons[currentIndex+1];
+  return <Classroom back="/student/courses" backLabel="My learning" course="Data Governance Programme" outline={<CourseOutline current={current.id}/>}>
+        <PageTitle eyebrow="Governance foundations" title={current.title} />
+        <div className="lesson-meta"><Status>{current.released?"Video lesson":"Locked"}</Status><span>{current.duration}</span></div>
         {current.released ? <>
           <VideoPlayer title={current.title} />
           <Panel className="content-panel"><SectionTitle title="Lesson overview" /><p>{current.body}</p></Panel>
           <Panel className="content-panel"><SectionTitle title="Downloadable resources" /><ResourceList /></Panel>
           <Panel className="content-panel"><SectionTitle title="Assignment preview" /><p>Use the worksheet to identify the owner, steward and escalation contact for one dataset.</p><AssignmentUpload /></Panel>
         </> : <Panel><EmptyState title="This lesson is locked"><p>The cohort lesson becomes available when the Academy releases it.</p><ButtonLink href="/student/calendar" tone="secondary">View cohort schedule</ButtonLink></EmptyState></Panel>}
-      </div>
-      <aside aria-label="Course outline" className="desktop-outline"><CourseOutline current={current.id} /></aside>
-    </div>
-  </>;
+      <nav className="lesson-pagination" aria-label="Lesson navigation">
+        {previous && <ButtonLink href={`/learn/${previous.id}`} tone="secondary">Previous lesson</ButtonLink>}
+        {next && next.released && <ButtonLink href={`/learn/${next.id}`}>Next lesson</ButtonLink>}
+      </nav>
+  </Classroom>;
 }
 
 

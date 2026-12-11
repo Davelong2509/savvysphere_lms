@@ -1,3 +1,4 @@
+import { mkdir } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { generateKeyPairSync, sign } from "node:crypto";
@@ -79,6 +80,12 @@ async function visit(page,path) {
   await page.getByRole("main").getByRole("heading",{level:1}).first().waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,path+" overflows viewport");
 }
+async function capture(page,name) {
+  const directory=process.env.LMS_QA_SCREENSHOTS;
+  if(!directory)return;
+  await mkdir(directory,{recursive:true});
+  await page.screenshot({path:directory+"/"+name+".png",animations:"disabled"});
+}
 async function main() {
   await arrange();
   await new Promise(resolve=>server.listen(36439,"127.0.0.1",resolve));
@@ -100,8 +107,17 @@ async function main() {
       ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,args:["--no-sandbox","--disable-dev-shm-usage"]} : {});
     const learner=await open(browser,4,"aal1",390);
     const learnerPage=await learner.newPage();
-    for (const route of ["/student","/student/courses","/student/calendar","/student/resources","/settings","/settings/privacy","/notifications"]) await visit(learnerPage,route);
+    for (const route of ["/student","/student/courses","/student/calendar","/student/resources","/student/live","/student?view=assignments","/student?view=assessments","/student?view=certificates","/student?view=announcements","/settings","/settings/privacy","/notifications"]) await visit(learnerPage,route);
     assert.equal((await learner.request.get(app+`/api/zoom/join/${id(912)}`,{maxRedirects:0})).status(),303);
+    await visit(learnerPage,"/student/courses?enrolment="+id(71));
+    await learnerPage.getByRole("heading",{name:"Curriculum",exact:true}).waitFor();
+    await capture(learnerPage,"live-mobile-programme");
+    await visit(learnerPage,"/student/calendar");
+    await learnerPage.getByRole("button",{name:"Week",exact:true}).click();
+    await learnerPage.getByRole("heading",{name:"Seven-day schedule"}).waitFor();
+    await capture(learnerPage,"live-mobile-calendar");
+    await learnerPage.getByRole("button",{name:"Upcoming",exact:true}).click();
+    await learnerPage.getByRole("heading",{name:"Upcoming activities"}).waitFor();
     const other=await open(browser,5,"aal1");
     assert.equal((await other.request.get(app+`/api/zoom/join/${id(912)}`,{maxRedirects:0})).status(),404);
     const pending=await open(browser,6,"aal1");
@@ -126,8 +142,9 @@ async function main() {
 
     const instructor=await open(browser,3,"aal1",768);
     const instructorPage=await instructor.newPage();
-    await visit(instructorPage,"/instructor?cohort="+id(51));
+    await visit(instructorPage,"/instructor?cohort="+id(51)+"&view=grading");
     await instructorPage.getByText(/Ownership exercise · Local cohort learner A · Submitted/).click();
+    await capture(instructorPage,"live-tablet-grading");
     await instructorPage.getByLabel("Score (%)").fill("87.5");
     await instructorPage.getByLabel("Feedback for learner").fill("Clear ownership and escalation path.");
     await instructorPage.getByRole("button",{name:"Publish grade and feedback"}).click();
@@ -144,6 +161,7 @@ async function main() {
     const selfPage=await selfPaced.newPage();
     await visit(selfPage,"/student?enrolment="+id(74));
     await selfPage.getByText("Self-paced",{exact:true}).first().waitFor();
+    await capture(selfPage,"live-tablet-self-paced");
     await visit(selfPage,`/learn/${id(41)}?enrolment=${id(74)}`);
     await selfPage.getByRole("button",{name:"Start assessment"}).click();
     await selfPage.getByLabel("The business owner").check();
@@ -158,6 +176,10 @@ async function main() {
       "/admin?section=assessments","/admin?section=assignments","/admin?section=videos","/admin?section=resources",
       "/admin?section=certificates","/admin?section=accounts","/admin/communications","/admin/payments","/curriculum"]) await visit(adminPage,route);
     assert.equal((await admin.request.get(app+"/api/reports/revenue")).status(),200);
+    await visit(adminPage,"/admin");
+    await capture(adminPage,"live-desktop-admin");
+    await visit(adminPage,"/curriculum");
+    await capture(adminPage,"live-desktop-curriculum");
     const reference = (await (await admin.request.get(rest+`/orders?id=eq.${id(60)}&select=reference`,{
       headers:{Authorization:`Bearer ${issue(2,"aal2").jwt}`},
     })).json())[0].reference;

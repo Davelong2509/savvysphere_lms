@@ -1,6 +1,7 @@
 import { joinWindow } from "@/features/zoom/policy";
 import { learningWhatsApp } from "@/features/communications/support";
 import Link from "next/link";
+import { CourseArtwork } from "./course-artwork";
 import {
   ArrowUpRight, Award, BookOpenCheck, CalendarDays, ClipboardList, FileDown,
   History, LifeBuoy, Megaphone, ReceiptText, Route,
@@ -13,7 +14,7 @@ import { Button, ButtonLink, PageTitle, Progress, Status } from "./ui";
 
 const none = { data: [], error: null };
 
-export async function StudentDashboard({ selected }: { selected: string }) {
+export async function StudentDashboard({ selected, view = "" }: { selected: string; view?: string }) {
   const user = await requireIdentity("student");
   const { client, id } = user;
   const now = new Date().toISOString();
@@ -38,7 +39,7 @@ export async function StudentDashboard({ selected }: { selected: string }) {
   const courseIds = [...new Set(memberships.map((item) => item.course_id))];
   const [paths, programmes, courses, events, deadlines, attempts, assignments, certificates, announcements] = await Promise.all([
     current ? client.rpc("lms_learning_path", { current_enrolment: current.id }) : none,
-    courseIds.length ? client.from("programme_courses").select("course_id,programmes(id,title,status)").in("course_id", courseIds) : none,
+    courseIds.length ? client.from("programme_courses").select("course_id,programmes(id,title,status,cover_key)").in("course_id", courseIds) : none,
     courseIds.length ? client.from("courses").select("id,title").in("id", courseIds) : none,
     cohort ? client.from("cohort_schedule_items").select("id,title,starts_at,ends_at,join_enabled,has_attendee_link,cancelled_at")
       .eq("cohort_id", cohort).eq("status", "published").is("cancelled_at",null).in("kind", ["session", "workshop"])
@@ -90,15 +91,96 @@ export async function StudentDashboard({ selected }: { selected: string }) {
   if (checkoutLinks.error) throw new Error("Order history links unavailable");
   const checkoutReferences = new Set(checkoutLinks.data?.map((order) => order.reference));
   const programmesForCourse = (programmes.data ?? []).filter((entry) => entry.course_id === current?.course_id && entry.programmes?.status === "published");
+  const coverProgramme=programmesForCourse.find(entry=>entry.programmes?.cover_key)?.programmes;
   const whatsapp = await learningWhatsApp(programmesForCourse.length === 1 ? programmesForCourse[0]?.programmes?.id : undefined);
   const supportHref = safeSupportUrl(support.data) ?? academyWebsite;
-  return <div className="dashboard-live content-flow">
-    <PageTitle eyebrow="Student workspace" title={`Welcome${profile.data?.display_name ? `, ${profile.data.display_name}` : ""}`}
-      description="Pick up where you left off and keep track of what’s next.">
-      <ButtonLink href="/settings" tone="secondary">Account settings</ButtonLink>
-    </PageTitle>
-    <div className="dashboard-feature">
-      <div className="dashboard-feature-header"><div><p className="eyebrow">Current learning environment</p>
+  const programmesPanel = (
+      <DashboardPanel title="Enrolled programmes" icon={Route} action={<Link href="/student/courses" className="text-link">My learning</Link>}>
+        {memberships.length ? <DashboardList items={memberships.map((row) => ({ key: row.id,
+          title: <Link href={`/student?enrolment=${row.id}`} className="text-link">{titleFor(row)}</Link>,
+          detail: `${row.cohorts?.name ?? label(row.mode)} · Enrolled ${date(row.created_at)}`,
+          action: <DashboardStatus value={row.status} /> }))} /> : <DashboardEmpty>No enrolments yet</DashboardEmpty>}
+      </DashboardPanel>
+  );
+  const recentPanel = (
+      <DashboardPanel title="Recently accessed" icon={History}>
+        {recent.length ? <DashboardList items={recent.slice(0, 5).map((item) => ({ key: item.lesson_id,
+          title: <Link href={currentLesson(item.lesson_id)} className="text-link">{item.lesson_title}</Link>, detail: date(item.last_opened) }))} />
+          : <DashboardEmpty>No lessons opened yet</DashboardEmpty>}
+      </DashboardPanel>
+  );
+  const feedbackPanel = (
+      <DashboardPanel title="Results and feedback" icon={BookOpenCheck}>
+        {learningHistory.length ? <DashboardList items={learningHistory.map((row) => {
+          const grade = row.grades?.published_at && row.grades.published_at <= now ? row.grades : null;
+          return { key: row.id, title: row.title, detail: <>{row.kind} · {grade ? `${grade.score_percent}%` : "Awaiting results"}
+            {grade?.feedback && <p className="curriculum-reading">{grade.feedback}</p>}</> };
+        })} /> : <DashboardEmpty>No submitted work yet</DashboardEmpty>}
+      </DashboardPanel>
+  );
+  const resourcePanel = (
+      <DashboardPanel title="Learning resources" icon={FileDown} action={<Link className="text-link" href="/student/resources">Library</Link>}>
+        {material.length ? <DashboardList items={material.slice(0, 8).map((item) => ({ key: item.id, title: item.title,
+          detail: item.lessons?.title,
+          action: <a className="text-link" href={`/api/resources/${item.id}`}>Download<span className="sr-only"> {item.title}</span></a> }))} />
+          : <DashboardEmpty>No resources available</DashboardEmpty>}
+      </DashboardPanel>
+  );
+  const announcementsPanel = (
+      <DashboardPanel title="Announcements" icon={Megaphone}>
+        {announcements.data?.length ? <DashboardList items={announcements.data.map((item) => ({
+          key: item.id, title: item.title, detail: <><small>{item.publishes_at && date(item.publishes_at)}</small><p className="curriculum-reading">{item.body}</p></>,
+        }))} /> : <DashboardEmpty>No announcements</DashboardEmpty>}
+      </DashboardPanel>
+  );
+  const certificatesPanel = (
+      <DashboardPanel title="Certificates" icon={Award}>
+        {certificates.data?.length ? <DashboardList items={certificates.data.map((item) => ({ key: item.id, title: item.course_title,
+          detail: item.revoked_at ? "Revoked" : date(item.issued_at),
+          action: !item.revoked_at && <Link className="text-link" href={`/student/certificates/${item.id}`}>View <span className="sr-only">{item.course_title} certificate</span></Link> }))} />
+          : <DashboardEmpty>No certificates issued yet</DashboardEmpty>}
+      </DashboardPanel>
+  );
+  const paymentsPanel = (
+      <DashboardPanel title="Payment history" icon={ReceiptText} action={<Link className="text-link" href="/checkout">Browse programmes</Link>}>
+        {orders.data?.length ? <DashboardList items={orders.data.map((item) => ({ key: item.id,
+          title: money(item.total_minor, item.currency),
+          detail: <><p>{date(item.created_at)} · Order {item.reference}</p>
+            {item.payments.map((payment) => <p key={payment.id}>{money(payment.amount_minor, payment.currency)} · {label(payment.status)}</p>)}</>,
+          action: <div className="dashboard-action-list"><DashboardStatus value={item.status} />
+            {checkoutReferences.has(item.reference) && <Link href={`/payment-confirmation?reference=${item.reference}`} className="text-link">View order</Link>}</div> }))} /> : <DashboardEmpty>No orders on record</DashboardEmpty>}
+      </DashboardPanel>
+  );
+  const supportPanel = (
+      <DashboardPanel title="Academy support" icon={LifeBuoy}>
+        <p>Get help with your account, enrolment or learning materials.</p>
+        {whatsapp && <a className="text-link" href={whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>}
+        <a className="text-link" href={supportHref} rel="noreferrer">Contact the Academy <ArrowUpRight size={15} aria-hidden="true" /></a>
+      </DashboardPanel>
+  );
+  const activityKind = view === "assignments" ? "assignment" : view === "assessments" ? "assessment" : null;
+  const [assignmentWork, assessmentWork] = activityKind && current && visible.size ? await Promise.all([
+    activityKind === "assignment" ? client.from("assignments").select("id,title,lesson_id,due_at").in("lesson_id",[...visible]).eq("status","published") : none,
+    activityKind === "assessment" ? client.from("assessments").select("id,title,lesson_id,due_at").in("lesson_id",[...visible]).eq("status","published") : none
+  ]) : [none,none];
+  if (assignmentWork.error || assessmentWork.error) throw new Error("Learning activities unavailable");
+  const activityRows = [...(assignmentWork.data ?? []), ...(assessmentWork.data ?? [])];
+  const switcher = memberships.length > 1 && <form method="get" className="dashboard-filter" action="/student">
+    <input type="hidden" name="view" value={view}/><div className="field"><label htmlFor="activity-enrolment">Learning environment</label><select id="activity-enrolment" name="enrolment" defaultValue={current?.id}>{memberships.map(item=><option key={item.id} value={item.id}>{titleFor(item)} · {item.cohorts?.name ?? label(item.mode)}</option>)}</select></div><Button type="submit" tone="secondary">Switch</Button>
+  </form>;
+  if (activityKind || ["announcements","certificates","payments"].includes(view)) {
+    const title = view === "assignments" ? "Assignments" : view === "assessments" ? "Assessments" : view === "certificates" ? "Certificates" : view === "payments" ? "Payment history" : "Announcements";
+    return <div className="dashboard-live content-flow"><PageTitle title={title}/>{activityKind && switcher}
+      {activityKind && <DashboardPanel title="Available activities" icon={ClipboardList}>
+        {activityRows.length ? <DashboardList items={activityRows.map(item=>({key:item.id,title:<Link href={currentLesson(item.lesson_id)}>{item.title}</Link>,detail:(deadlines.data ?? []).find(d=>d.assignment_id===item.id)?.due_at ? date((deadlines.data ?? []).find(d=>d.assignment_id===item.id)!.due_at) : item.due_at ? date(item.due_at) : "Available now", action:<Link href={currentLesson(item.lesson_id)} className="text-link">Open</Link>}))}/> : <DashboardEmpty>No released activities</DashboardEmpty>}
+      </DashboardPanel>}
+      {activityKind && feedbackPanel}{view==="announcements" && announcementsPanel}{view==="certificates" && certificatesPanel}{view==="payments" && paymentsPanel}
+    </div>
+  }
+  return <div className="dashboard-live student-home content-flow">
+    <PageTitle title={`Welcome back${profile.data?.display_name ? `, ${profile.data.display_name.split(/\s+/)[0]}` : ""}.`} description="Your learning, deadlines and next steps."/>
+        <div className="dashboard-feature learner-resume"><div className="resume-copy">
+      <div className="dashboard-feature-header"><div><p className="eyebrow">Continue learning</p>
         <h2>{current ? titleFor(current) : "Your learning starts here"}</h2></div>
         {current && <Status tone="plum">{current.mode === "self_paced" ? "Self-paced" : "Instructor-led"}</Status>}</div>
       {current ? <>
@@ -107,12 +189,11 @@ export async function StudentDashboard({ selected }: { selected: string }) {
           <Progress label="Course progress" value={Math.round(completed * 100 / curriculum.length)} />
           <small>{completed} of {curriculum.length} published lessons completed</small>
         </div> : <p>{label(current.status)} · Lessons will appear when access is active and content is released.</p>}
-        {overall && overall.total > 0 && <div className="dashboard-progress">
+        {overall && overall.total > curriculum.length && <div className="dashboard-progress">
           <Progress label="Programme completion" value={Math.floor(overall.completed * 100 / overall.total)} />
           <small>{overall.completed} of {overall.total} published lessons completed across {overall.programme_title}</small>
         </div>}
-        {resume && <div><ButtonLink href={currentLesson(resume.lesson_id)}>Continue learning <ArrowUpRight size={17} aria-hidden="true" /></ButtonLink>
-          <p className="dashboard-next-lesson">{resume.lesson_title}</p></div>}
+        {resume && <div className="resume-next"><span className="muted">{resume.module_title}{resume.duration_minutes ? ` · ${resume.duration_minutes} min` : ""}</span><h3>{resume.lesson_title}</h3><ButtonLink href={currentLesson(resume.lesson_id)}>Continue learning <ArrowUpRight size={17} aria-hidden="true" /></ButtonLink><Link className="text-link" href={`/student/courses?enrolment=${current.id}`}>View programme</Link></div>}
       </> : <p>Your enrolments will appear here when the Academy assigns them to your account.</p>}
       {memberships.length > 1 && <form method="get" className="dashboard-filter" action="/student">
         <div className="field"><label htmlFor="dashboard-enrolment">Switch learning environment</label>
@@ -120,19 +201,13 @@ export async function StudentDashboard({ selected }: { selected: string }) {
             {memberships.map((item) => <option key={item.id} value={item.id}>{titleFor(item)} · {item.cohorts?.name ?? label(item.mode)}</option>)}
           </select></div><Button type="submit" tone="secondary">Switch</Button>
       </form>}
-    </div>
-    <div className="dashboard-panels">
-      <DashboardPanel title="Enrolled programmes" icon={Route} action={<Link href="/student/courses" className="text-link">My learning</Link>}>
-        {memberships.length ? <DashboardList items={memberships.map((row) => ({ key: row.id,
-          title: <Link href={`/student?enrolment=${row.id}`} className="text-link">{titleFor(row)}</Link>,
-          detail: `${row.cohorts?.name ?? label(row.mode)} · Enrolled ${date(row.created_at)}`,
-          action: <DashboardStatus value={row.status} /> }))} /> : <DashboardEmpty>No enrolments yet</DashboardEmpty>}
-      </DashboardPanel>
-      <DashboardPanel title="Recently accessed" icon={History}>
-        {recent.length ? <DashboardList items={recent.slice(0, 5).map((item) => ({ key: item.lesson_id,
-          title: <Link href={currentLesson(item.lesson_id)} className="text-link">{item.lesson_title}</Link>, detail: date(item.last_opened) }))} />
-          : <DashboardEmpty>No lessons opened yet</DashboardEmpty>}
-      </DashboardPanel>
+    </div>{current && <CourseArtwork title={titleFor(current)} cover={coverProgramme ? `/api/curriculum-assets/cover/${coverProgramme.id}`:undefined} className="resume-art"/>}</div>
+
+    <div className="learner-home-grid">
+      <div className="content-flow primary-learning">
+        {programmesPanel}{recentPanel}{feedbackPanel}
+      </div>
+      <aside className="content-flow secondary-learning" aria-label="Learning agenda">
       {current?.mode === "instructor_led" && <>
         <DashboardPanel title="Upcoming live classes" icon={CalendarDays} action={<Link href="/student/calendar" className="text-link">Schedule</Link>}>
           {events.data?.length ? <DashboardList items={events.data.map((event) => ({ key: event.id, title: event.title,
@@ -146,43 +221,10 @@ export async function StudentDashboard({ selected }: { selected: string }) {
             detail: `${date(item.due_at)} (${zone})` }))} /> : <DashboardEmpty>No upcoming deadlines</DashboardEmpty>}
         </DashboardPanel>
       </>}
-      <DashboardPanel title="Results and feedback" icon={BookOpenCheck}>
-        {learningHistory.length ? <DashboardList items={learningHistory.map((row) => {
-          const grade = row.grades?.published_at && row.grades.published_at <= now ? row.grades : null;
-          return { key: row.id, title: row.title, detail: <>{row.kind} · {grade ? `${grade.score_percent}%` : "Awaiting results"}
-            {grade?.feedback && <p className="curriculum-reading">{grade.feedback}</p>}</> };
-        })} /> : <DashboardEmpty>No submitted work yet</DashboardEmpty>}
-      </DashboardPanel>
-      <DashboardPanel title="Learning resources" icon={FileDown} action={<Link className="text-link" href="/student/resources">Library</Link>}>
-        {material.length ? <DashboardList items={material.slice(0, 8).map((item) => ({ key: item.id, title: item.title,
-          detail: item.lessons?.title,
-          action: <a className="text-link" href={`/api/resources/${item.id}`}>Download<span className="sr-only"> {item.title}</span></a> }))} />
-          : <DashboardEmpty>No resources available</DashboardEmpty>}
-      </DashboardPanel>
-      <DashboardPanel title="Announcements" icon={Megaphone}>
-        {announcements.data?.length ? <DashboardList items={announcements.data.map((item) => ({
-          key: item.id, title: item.title, detail: <><small>{item.publishes_at && date(item.publishes_at)}</small><p className="curriculum-reading">{item.body}</p></>,
-        }))} /> : <DashboardEmpty>No announcements</DashboardEmpty>}
-      </DashboardPanel>
-      <DashboardPanel title="Certificates" icon={Award}>
-        {certificates.data?.length ? <DashboardList items={certificates.data.map((item) => ({ key: item.id, title: item.course_title,
-          detail: item.revoked_at ? "Revoked" : date(item.issued_at),
-          action: !item.revoked_at && <Link className="text-link" href={`/student/certificates/${item.id}`}>View <span className="sr-only">{item.course_title} certificate</span></Link> }))} />
-          : <DashboardEmpty>No certificates issued yet</DashboardEmpty>}
-      </DashboardPanel>
-      <DashboardPanel title="Payment history" icon={ReceiptText} action={<Link className="text-link" href="/checkout">Browse programmes</Link>}>
-        {orders.data?.length ? <DashboardList items={orders.data.map((item) => ({ key: item.id,
-          title: money(item.total_minor, item.currency),
-          detail: <><p>{date(item.created_at)} · Order {item.reference}</p>
-            {item.payments.map((payment) => <p key={payment.id}>{money(payment.amount_minor, payment.currency)} · {label(payment.status)}</p>)}</>,
-          action: <div className="dashboard-action-list"><DashboardStatus value={item.status} />
-            {checkoutReferences.has(item.reference) && <Link href={`/payment-confirmation?reference=${item.reference}`} className="text-link">View order</Link>}</div> }))} /> : <DashboardEmpty>No orders on record</DashboardEmpty>}
-      </DashboardPanel>
-      <DashboardPanel title="Academy support" icon={LifeBuoy}>
-        <p>Get help with your account, enrolment or learning materials.</p>
-        {whatsapp && <a className="text-link" href={whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>}
-        <a className="text-link" href={supportHref} rel="noreferrer">Contact the Academy <ArrowUpRight size={15} aria-hidden="true" /></a>
-      </DashboardPanel>
+
+        {announcementsPanel}{resourcePanel}
+      </aside>
     </div>
+    <details className="learner-account-details"><summary>Account and achievements</summary><div className="dashboard-panels">{certificatesPanel}{paymentsPanel}{supportPanel}</div></details>
   </div>;
 }

@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { BookOpen, PlayCircle, ClipboardCheck, Video } from "lucide-react";
 import { notFound } from "next/navigation";
 import { CurriculumOrder } from "./curriculum-controls";
 import { EditForm, EditorDetails, EditorInput, EditorSelect, EditorText, Publication, type Option } from "./curriculum-form";
 import { CurriculumLesson } from "./curriculum-lesson";
 import { CohortFields, CurriculumCohort } from "./curriculum-cohort";
-import { Panel, SectionTitle } from "./ui";
+import { Panel, SectionTitle, Status } from "./ui";
 import type { sessionClient } from "@/features/auth/client";
 import { displayPrice } from "@/features/curriculum/pricing";
 import type { Tables } from "@/lib/database.types";
@@ -49,7 +50,7 @@ export async function CurriculumCourse({ client, manager, course, catalogue, ins
   </>;
 
   return <div className="content-flow">
-    <Panel className="content-panel"><SectionTitle title={course.title} />
+    <Panel className="content-panel"><SectionTitle title={course.title}><Status>{course.status}</Status></SectionTitle>
       {(lesson || cohort) && <Link className="text-link" href={courseHref}>Back to course editor</Link>}
       {!lesson && !cohort && <>
         {manager && <>
@@ -100,8 +101,8 @@ export async function CurriculumCourse({ client, manager, course, catalogue, ins
             <EditForm operation="module" id={module.id}><EditorInput name="title" label="Module title" value={module.title} required /><Publication value={module.status} /></EditForm>
             <EditorDetails title="Create lesson"><EditForm operation="lesson" parent={module.id} label="Create lesson">{draftLessonFields}</EditForm></EditorDetails>
             <EditorDetails title="Order lessons"><CurriculumOrder key={items.map((item) => item.id).join()} area="lessons" parent={module.id} initial={items} /></EditorDetails>
-            <nav aria-label={`${module.title} lesson editor`} className="editor-tabs">{items.map((item) => <Link className="text-link" key={item.id}
-              href={`${courseHref}&lesson=${item.id}`}>{item.title} · {item.status}</Link>)}</nav>
+            <nav aria-label={`${module.title} lesson editor`} className="builder-lesson-list">{items.map((item) => {const Icon=item.kind==="video"||item.kind==="recording"?PlayCircle:item.kind==="live"?Video:item.kind==="assessment"||item.kind==="assignment"?ClipboardCheck:BookOpen;return <Link key={item.id}
+              href={`${courseHref}&lesson=${item.id}`}><Icon size={18}/><span>{item.title}</span><Status>{item.status}</Status></Link>})}</nav>
           </EditorDetails>;
         })}
   </div>;
