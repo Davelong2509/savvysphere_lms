@@ -1,8 +1,7 @@
-import { after } from "next/server";
 import type Stripe from "stripe";
 import { serviceClient } from "@/features/auth/client";
 import { validUuid } from "@/features/auth/policy";
-import { deliverCheckoutEmail, eventOrder, paymentEvents, paymentOrder, paymentSetup, reconcileStripe, stripeTest } from "@/features/payments/stripe";
+import { eventOrder, paymentEvents, paymentOrder, paymentSetup, reconcileStripe, stripeTest } from "@/features/payments/stripe";
 
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "no-store" };
@@ -40,7 +39,6 @@ export async function POST(request: Request) {
     if (!order) return new Response(null, { status: 204, headers });
     linked = true;
     await reconcileStripe(order, event);
-    after(async () => { try { await deliverCheckoutEmail(target); } catch { /* Queue retains the attempt for retry. */ } });
     return new Response(null, { status: 204, headers });
   } catch {
     if (linked) {

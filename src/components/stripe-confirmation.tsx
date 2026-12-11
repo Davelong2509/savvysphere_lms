@@ -49,7 +49,7 @@ export async function StripeConfirmation({ query }: { query: Query }) {
       <div><dt>Enrolment status</dt><dd><Status tone={data.entitlement_status === "active" ? "positive" : "plum"}>{enrolment}</Status></dd></div>
     </dl>
     {data.review_required ? <p>The Academy will review this order and advise on next steps.</p>
-      : paid ? <p>{data.entitlement_status === "active" ? guest ? "Your enrolment is approved. Check the registered email for your next step." : "Your learning workspace is ready." : "The Academy will email you after reviewing your enrolment."}</p>
+      : paid ? <p>{data.entitlement_status === "active" ? guest ? "Your enrolment is approved. An Academy administrator will contact you at the registered email address with your next step." : "Your learning workspace is ready." : "The Academy will email you after reviewing your enrolment."}</p>
         : <p>{checkoutClosed ? "You can choose a new learning path to start again." : "Refresh this page for the latest verified Stripe status."}</p>}
     <div className="actions-row">
       {whatsapp && <a className="button button--primary" href={whatsapp} target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a>}

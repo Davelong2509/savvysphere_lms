@@ -79,13 +79,13 @@ export default async function PaymentAdminPage({ searchParams }: { searchParams:
           <ActionForm action={manageCheckout} label="Refresh from Stripe test mode">{paymentFields("reconcile")}</ActionForm>
         </EditorDetails>}
         {order.checkout_state === "paid" && order.enrolment_status === "approved" && process.env.PAYMENT_TEST_EMAILS === "true" &&
-          <EditorDetails title="Automatic approval email">
-            <ActionForm action={manageCheckout} label="Retry queued confirmation">{paymentFields("email")}</ActionForm>
+          <EditorDetails title="Manual confirmation email">
+            <ActionForm action={manageCheckout} label="Send queued confirmation">{paymentFields("email")}</ActionForm>
           </EditorDetails>}
         {order.checkout_state === "paid" && order.enrolment_id && process.env.SUPABASE_SECRET_KEY &&
           (order.enrolment_status === "pending" || order.entitlement_status === "active") &&
-          <EditorDetails title={order.enrolment_status === "pending" ? "Approve enrolment" : "Resend onboarding"}>
-            <ActionForm action={approveOrResend} label={order.enrolment_status === "pending" ? "Approve and email learner" : "Resend secure onboarding link"}>
+          <EditorDetails title={order.enrolment_status === "pending" ? "Approve enrolment" : "Send onboarding"}>
+            <ActionForm action={approveOrResend} label={order.enrolment_status === "pending" ? "Approve and email learner" : "Send secure onboarding link"}>
               <input type="hidden" name="enrolment" value={order.enrolment_id} />
               <input type="hidden" name="intent" value={order.enrolment_status === "pending" ? "approve" : "resend"} />
             </ActionForm>

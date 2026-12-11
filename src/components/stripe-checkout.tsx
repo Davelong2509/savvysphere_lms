@@ -120,7 +120,7 @@ export async function StripeCheckout({ query }: { query: Query }) {
           <p>{choice.course_title} · {choice.cohort_name ?? "Self-paced"}</p>
           {choice.starts_at && <p>Starts {date.format(new Date(choice.starts_at))} (Europe/London)</p>}
           <p>{choice.manual_approval ? "After Stripe verifies payment, this tutor-led enrolment waits for Academy approval. The secure invitation follows approval."
-            : "After Stripe verifies payment, this self-paced enrolment is automatically approved and its secure invitation can be issued."}</p></div>}
+            : "After Stripe verifies payment, this self-paced enrolment is automatically approved. An Academy administrator will send your secure invitation."}</p></div>}
       </Panel>
       <Panel className="content-panel checkout-summary">
         <SectionTitle title="Order summary"><ShieldCheck aria-hidden="true" size={20} /></SectionTitle>

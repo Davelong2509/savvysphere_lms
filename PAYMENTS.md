@@ -32,7 +32,7 @@ The public checkout displays the order of events and the approval rule for the s
 - Returning from Checkout leaves the session available to resume. Explicit cancellation expires the Stripe session and reconciles the result. Staff can refresh the provider status in the sandbox orders portal.
 - Initiate refunds and handle disputes in the Stripe sandbox. By default the LMS suspends affected access for review. A Super Administrator can configure revocation on full refunds and disputes. Partial refunds use suspension and review. After a dispute is won, staff can review and restore a suspended entitlement if payment remains intact. Rejected enrolments keep their payment records.
 - The restricted CSV contains aggregate test amounts by currency. Net means captured amounts less confirmed refunds before fees. Currencies with open or lost disputes withhold the net figure.
-- Automatic approval emails use a durable queue with bounded retries. When controlled delivery is enabled, a scheduler can POST to **/api/payments/email-queue** with the configured Bearer secret. Staff can also check a particular order’s queue. The queue retries for up to 23 hours. After that, staff can send a fresh secure invitation.
+- Payment can approve enrolment and prepare an email without sending it. Administrators initiate delivery for an individual order from the payments dashboard. The former scheduler endpoint returns HTTP 410. Staff can send a fresh secure invitation if needed.
 
 ## Stripe sandbox acceptance
 

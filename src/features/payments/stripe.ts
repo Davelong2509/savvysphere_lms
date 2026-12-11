@@ -1,6 +1,6 @@
 import "server-only";
 import Stripe from "stripe";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { accountOrigin, authConfig, previewMode } from "@/features/auth/config";
 import { bindPaidGuest } from "./guest";
 import { sendOnboardingEmail } from "@/features/auth/mail";
@@ -227,18 +227,11 @@ export async function reconcileStripe(order: PaymentOrder, event?: Stripe.Event)
   if (state === "paid" && order.guest_digest && !order.orders.student_id) await bindPaidGuest(order.order_id);
 }
 
-export function isQueueAuthorised(header: string | null) {
-  const secret = process.env.PAYMENT_QUEUE_SECRET;
-  if (!secret || secret.length < 32 || !header?.startsWith("Bearer ")) return false;
-  const hash = (value: string) => createHash("sha256").update(value).digest();
-  return timingSafeEqual(hash(header.slice(7)), hash(secret));
-}
-
-export async function deliverCheckoutEmail(target?: string) {
+export async function deliverCheckoutEmail(target: string) {
   if (!paymentSetup() || process.env.PAYMENT_TEST_EMAILS !== "true" || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return;
-  if (target && !validUuid(target)) return;
+  if (!validUuid(target)) return;
   const service = serviceClient();
-  const { data, error } = await service.rpc("lms_checkout_email_claim", target ? { target } : {});
+  const { data, error } = await service.rpc("lms_checkout_email_claim", { target });
   if (error) throw new Error("Checkout email queue unavailable");
   await Promise.all((data ?? []).map(async (entry) => {
     const secret = process.env.PAYMENT_QUEUE_SECRET;
