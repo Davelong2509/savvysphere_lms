@@ -6,6 +6,12 @@
 - Added five-minute signed player URLs behind the existing session, enrolment and lesson checks. Playback reports position and completion using existing progress storage.
 - ESLint, TypeScript, 28 Vitest tests and the Next.js build passed. Hosted Bunny acceptance requires an isolated configured library and protected CDN. See [VIDEO.md](VIDEO.md) for acceptance steps and limitations.
 
+### Password reset redirect repair — 11 December 2026
+
+- Supabase Auth had `http://localhost:3000` as its Site URL and no redirect allowlist. Updated the development Site URL to the Vercel Preview and allowed only `/account/reset-password` and `/account/confirm` on that origin. Vercel's Preview `APP_URL` was already correct.
+- Updated reset handling to accept both the hosted Supabase default PKCE `code` and the optional custom-template `token_hash` flow. Documented the hosted setup.
+- ESLint, TypeScript, all 28 Vitest tests and the production build passed. The external mail send and password change for an individual learner were not attempted; request a fresh reset link to confirm delivery after the configuration change.
+
 ## Phase 6 checkout status — 11 December 2026
 
 - Removed the unconditional webhook delivery warning. Checkout now explains that every payment is verified and tutor-led enrolments require Academy approval. Hosted development records previously showed both Stripe success event types processed and two manual enrolments pending without entitlements.

@@ -55,11 +55,15 @@ export default async function AccountPage({ params, searchParams }: Props) {
   if (!Object.hasOwn(forms, step)) notFound();
   const entry = forms[step as keyof typeof forms];
   const token = query.token_hash;
+  const code = query.code;
   const needsToken = step === "confirm" || step === "reset-password";
+  const hasRecoveryToken = typeof token === "string" && /^[A-Za-z0-9_-]{20,160}$/.test(token);
+  const hasRecoveryCode = step === "reset-password" && typeof code === "string" && /^[A-Za-z0-9_-]{20,512}$/.test(code);
   return <Panel className="confirmation"><PageTitle title={entry.title} description={entry.message} />
-    {needsToken && (typeof token !== "string" || !/^[A-Za-z0-9_-]{20,160}$/.test(token)) ? <p role="alert">Open the link from your email to continue.</p> :
+    {needsToken && !(step === "reset-password" ? hasRecoveryToken || hasRecoveryCode : hasRecoveryToken) ? <p role="alert">Open the link from your email to continue.</p> :
       <ActionForm action={entry.action} label={entry.label}>
-        {needsToken && <input type="hidden" name="token" value={token} />}
+        {needsToken && hasRecoveryToken && <input type="hidden" name="token" value={token} />}
+        {needsToken && hasRecoveryCode && <input type="hidden" name="code" value={code} />}
         {entry.email && <EmailField />}
         {entry.password && <PasswordField />}
       </ActionForm>}

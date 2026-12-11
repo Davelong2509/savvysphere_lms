@@ -71,11 +71,19 @@ export async function resetPassword(_state: FormResult, form: FormData): Promise
   const client = await publicAuth();
   if (!client) return unavailable;
   const token = form.get("token");
+  const code = form.get("code");
   const password = form.get("password");
-  if (typeof token !== "string" || !/^[A-Za-z0-9_-]{20,160}$/.test(token)) return invalidLink;
+  const hasPkceCode = typeof code === "string" && /^[A-Za-z0-9_-]{20,512}$/.test(code);
+  const hasTokenHash = typeof token === "string" && /^[A-Za-z0-9_-]{20,160}$/.test(token);
+  if (!hasTokenHash && !hasPkceCode) return invalidLink;
   if (!passwordValid(password)) return { error: "Use at least 12 characters, up to 72 bytes." };
-  const { error } = await client.auth.verifyOtp({ type: "recovery", token_hash: token });
-  if (error) return invalidLink;
+  if (typeof code === "string" && hasPkceCode) {
+    const { error } = await client.auth.exchangeCodeForSession(code);
+    if (error) return invalidLink;
+  } else if (typeof token === "string" && hasTokenHash) {
+    const { error } = await client.auth.verifyOtp({ type: "recovery", token_hash: token });
+    if (error) return invalidLink;
+  } else return invalidLink;
   const { error: updateError } = await client.auth.updateUser({ password });
   await client.auth.signOut({ scope: updateError ? "local" : "global" });
   if (updateError) return { error: "The password was not changed. Request another link or contact the Academy." };
