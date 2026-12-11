@@ -1,3 +1,4 @@
+import { joinWindow } from "@/features/zoom/policy";
 import { learningWhatsApp } from "@/features/communications/support";
 import Link from "next/link";
 import {
@@ -39,8 +40,8 @@ export async function StudentDashboard({ selected }: { selected: string }) {
     current ? client.rpc("lms_learning_path", { current_enrolment: current.id }) : none,
     courseIds.length ? client.from("programme_courses").select("course_id,programmes(id,title,status)").in("course_id", courseIds) : none,
     courseIds.length ? client.from("courses").select("id,title").in("id", courseIds) : none,
-    cohort ? client.from("cohort_schedule_items").select("id,title,starts_at,ends_at,join_url")
-      .eq("cohort_id", cohort).eq("status", "published").in("kind", ["session", "workshop"])
+    cohort ? client.from("cohort_schedule_items").select("id,title,starts_at,ends_at,join_enabled,has_attendee_link,cancelled_at")
+      .eq("cohort_id", cohort).eq("status", "published").is("cancelled_at",null).in("kind", ["session", "workshop"])
       .or(`starts_at.gte.${now},ends_at.gte.${now}`).order("starts_at").limit(8) : none,
     cohort ? client.from("cohort_assignment_deadlines").select("assignment_id,due_at,assignments(title,lesson_id)")
       .eq("cohort_id", cohort).gte("due_at", now).order("due_at").limit(16) : none,
@@ -136,7 +137,7 @@ export async function StudentDashboard({ selected }: { selected: string }) {
         <DashboardPanel title="Upcoming live classes" icon={CalendarDays} action={<Link href="/student/calendar" className="text-link">Schedule</Link>}>
           {events.data?.length ? <DashboardList items={events.data.map((event) => ({ key: event.id, title: event.title,
             detail: `${date(event.starts_at)} (${zone})`,
-            action: event.join_url && <a href={event.join_url} className="text-link" rel="noreferrer">Join <span className="sr-only">{event.title}</span></a> }))} />
+            action: event.join_enabled && event.has_attendee_link && joinWindow(event.starts_at,event.ends_at,Date.parse(now)) && <a href={`/api/zoom/join/${event.id}`} className="text-link" rel="noreferrer">Join <span className="sr-only">{event.title}</span></a> }))} />
             : <DashboardEmpty>No upcoming classes</DashboardEmpty>}
         </DashboardPanel>
         <DashboardPanel title="Assignment deadlines" icon={ClipboardList}>

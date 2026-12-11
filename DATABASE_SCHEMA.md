@@ -139,3 +139,5 @@ Assessments now store a deadline and time limit. Questions store their type, att
 ## Phase 9 communications and certification
 
 Notifications have stable event keys and internal action paths. Notification preferences are private to the authenticated owner. Email logs point to private scheduled jobs with lease tokens and retry timing. Signed provider events reconcile with the accepted delivery reference. Announcements may target a programme or cohort. Certificates snapshot the completion date, template, signatory, optional signature and previous reference for replacements. Public verification accepts a single reference and returns only the verification fields.
+
+Zoom classrooms now store instructor, description and join state on the schedule. Restricted attendee links and provider connections are separate from ordinary schedule reads. The private Zoom job queue tracks leases, polling, known Bunny asset IDs and retry state. Recording metadata stores a cohort through its classroom and may reference a compatible lesson.

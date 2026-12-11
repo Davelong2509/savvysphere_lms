@@ -234,3 +234,9 @@ Local verification covers the full migration and seed sequence, existing Postgre
 Added programme announcements, learner inbox and preferences, Resend templates and delivery tracking, bounded retries, optional WhatsApp contact settings, and branded PDF certification with public verification. Certificate settings are Academy-wide and apply to new issues. Auth confirmation and recovery templates require installing in the Supabase project. The scheduler, DNS, SMTP, live Resend delivery and hosted certificate checks require isolated environment configuration. See [Phase 9 configuration and checks](COMMUNICATIONS.md).
 
 Verification passed locally with 35 Vitest cases, 52 PostgreSQL checks, lint, TypeScript and the production build. The PDF test generated actual bytes using the packaged static font and verification destination. The local SQL harness reapplied the earlier migrations and guarded development seed before checking Phase 9.
+
+## Phase 9 extension — Zoom live classrooms (11 December 2026)
+
+Implemented cohort Zoom classroom controls, a time-limited attendee redirect, recording playback with cohort and lesson rules, and a durable import worker. Manual resumable uploads use the protected Bunny library with administrator publication. Isolated provider verification needs the Zoom OAuth app, cloud recording, verified webhook, worker and protected Bunny Stream connection. See [Zoom deployment and testing](ZOOM.md).
+
+Verified locally with 38 Vitest cases, 55 PostgreSQL checks, lint, TypeScript and the Next.js production build. The database suite covers denial of raw attendee links, join eligibility, recording deduplication, leases, processing states, cohort publication and cancellation. Worker syntax was checked on Node 24. No hosted Zoom call, transfer or Bunny playback was performed.

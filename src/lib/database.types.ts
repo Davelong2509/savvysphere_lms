@@ -686,6 +686,11 @@ export type Database = {
       }
       cohort_schedule_items: {
         Row: {
+          has_attendee_link: boolean | null
+          description: string
+          instructor_id: string | null
+          join_enabled: boolean
+          cancelled_at: string | null
           cohort_id: string
           created_at: string
           ends_at: string | null
@@ -700,6 +705,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          has_attendee_link?: never
+          description?: string
+          instructor_id?: string | null
+          join_enabled?: boolean
+          cancelled_at?: string | null
           cohort_id: string
           created_at?: string
           ends_at?: string | null
@@ -713,6 +723,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          has_attendee_link?: never
+          description?: string
+          instructor_id?: string | null
+          join_enabled?: boolean
+          cancelled_at?: string | null
           cohort_id?: string
           created_at?: string
           ends_at?: string | null
@@ -726,6 +741,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "cohort_schedule_items_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "cohort_schedule_items_cohort_id_fkey"
             columns: ["cohort_id"]
@@ -1414,6 +1436,7 @@ export type Database = {
       }
       live_classes: {
         Row: {
+          auto_publish: boolean
           cohort_id: string
           created_at: string
           id: string
@@ -1421,12 +1444,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          auto_publish?: boolean
           cohort_id: string
           created_at?: string
           id?: string
           schedule_item_id: string
         }
         Update: {
+          auto_publish?: boolean
           cohort_id?: string
           created_at?: string
           id?: string
@@ -2306,6 +2331,8 @@ export type Database = {
       }
       zoom_recordings: {
         Row: {
+          title: string
+          lesson_id: string | null
           created_at: string
           id: string
           live_class_id: string
@@ -2317,6 +2344,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          title?: string
+          lesson_id?: string | null
           created_at?: string
           id?: string
           live_class_id: string
@@ -2327,6 +2356,8 @@ export type Database = {
           zoom_recording_id: string
         }
         Update: {
+          title?: string
+          lesson_id?: string | null
           created_at?: string
           id?: string
           live_class_id?: string
@@ -2337,6 +2368,13 @@ export type Database = {
           zoom_recording_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "zoom_recordings_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "zoom_recordings_live_class_id_fkey"
             columns: ["live_class_id"]
@@ -2380,6 +2418,18 @@ export type Database = {
       lms_publish_programme_announcement: { Args: { programme: string; headline: string; body: string }; Returns: string }
       lms_record_email_delivery: { Args: { message: string; state: Database["public"]["Enums"]["delivery_state"] }; Returns: undefined }
       lms_set_communication_setting: { Args: { setting: string; value: Json; programme?: string }; Returns: undefined }
+      lms_zoom_join: { Args: { target: string; staff_view?: boolean }; Returns: string | null }
+      lms_schedule_instructors: { Args: { target: string }; Returns: { schedule_id: string; instructor: string }[] }
+      lms_zoom_manage: { Args: { target: string; operation: string; fields: Json }; Returns: string }
+      lms_zoom_workspace: { Args: { target: string }; Returns: { class_id: string | null; meeting_id: string | null;
+        auto_publish: boolean | null; job_state: string | null; problem: string | null }[] }
+      lms_zoom_recording_jobs: { Args: { target: string }; Returns: { recording_id: string; stage: string; problem: string | null }[] }
+      lms_zoom_enqueue_recordings: { Args: { meeting: string; instance: string; files: Json }; Returns: number }
+      lms_zoom_claim: { Args: never; Returns: { id: string; lease: string; kind: string; stage: string; attempts: number;
+        bunny_guid: string | null; allocation_started: boolean; zoom_instance: string | null; zoom_file: string | null;
+        meeting: string | null; title: string; description: string; starts_at: string; ends_at: string | null }[] }
+      lms_zoom_finish: { Args: { target: string; ticket: string; operation: string; fields: Json }; Returns: boolean }
+      lms_zoom_manual_registration: { Args: { actor: string; target: string; title: string; provider: string; guid: string }; Returns: string }
       lms_verify_certificate: { Args: { reference: string }; Returns: { title: string | null; initials: string | null;
         completed_on: string | null; state: string }[] }
       lms_whatsapp_configuration: { Args: { programme?: string }; Returns: { number: string | null; enquiry: string | null;

@@ -35,3 +35,5 @@ The reporting and grading operations use a current confirmed session and databas
 Payment processing requires sandbox keys and test objects. Checkout receipts, payer names, emails and references are served only through an authorised learner or billing operator context. The webhook verifies the raw body with the Stripe SDK. Event logs record IDs and error categories. Stripe hosts card entry.
 
 Phase 9 uses recipient-scoped notification policies, private lease-based email jobs and raw-payload checks for signed provider events. Invitation and recovery links never enter the scheduled mail queue. Certificate PDFs require the owner session. Public verification is restricted to an exact opaque reference and omits full names, enrolment details, grades, signature assets and revoked learner data.
+
+Zoom attendee links are excluded from ordinary schedule reads and released through an authenticated time and cohort check. Host links are never stored. Recording import signs and validates events before queueing identifiers. Zoom file authorisation and Bunny upload credentials remain on the worker. Learner playback uses the protected library and current cohort access.

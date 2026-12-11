@@ -58,8 +58,8 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
     .eq("status", "submitted").order("submitted_at").order("id").range((pageNumber(queryValue(query, "quiz")) - 1) * 20, pageNumber(queryValue(query, "quiz")) * 20 - 1);
   const [roster, schedule, work, announcements, recordings, classSessions, quizzes] = await Promise.all([
     target ? client.rpc("lms_dashboard_roster", { target, page_number: rosterPage, self_paced: !!selfPaced }) : none,
-    cohort ? client.from("cohort_schedule_items").select("id,title,status,starts_at,join_url").eq("cohort_id", cohort.id)
-      .in("kind", ["session", "workshop"]).or(`starts_at.gte.${now},ends_at.gte.${now}`).order("starts_at").limit(8) : none,
+    cohort ? client.from("cohort_schedule_items").select("id,title,status,starts_at,ends_at,cancelled_at").eq("cohort_id", cohort.id)
+      .in("kind", ["session", "workshop"]).is("cancelled_at",null).or(`starts_at.gte.${now},ends_at.gte.${now}`).order("starts_at").limit(8) : none,
     selfPaced ? workQuery.eq("course_id", selfPaced.id).is("enrolments.cohort_id", null)
       : cohort ? workQuery.eq("enrolments.cohort_id", cohort.id) : none,
     cohort ? client.from("announcements").select("id,title,body,status,publishes_at").eq("cohort_id", cohort.id)
@@ -123,7 +123,7 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
         <DashboardPanel title="Upcoming classes" icon={CalendarClock} action={<Link className="text-link" href={cohortEditor}>Schedule</Link>}>
           {schedule.data?.length ? <DashboardList items={schedule.data.map((row) => ({ key: row.id, title: row.title,
             detail: `${date.format(new Date(row.starts_at))} (${zone}) · ${label(row.status)}`,
-            action: row.join_url && row.status === "published" && <a className="text-link" href={row.join_url} rel="noreferrer">Join class</a> }))} />
+            action:<Link className="text-link" href={cohortEditor}>Manage class</Link> }))} />
             : <DashboardEmpty>No upcoming classes</DashboardEmpty>}
         </DashboardPanel>
         <DashboardPanel title="Cohort announcements" icon={Megaphone} action={<Link className="text-link" href={cohortEditor}>Manage</Link>}>

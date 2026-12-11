@@ -1,3 +1,4 @@
+import { ZoomClassroomEditor } from "./zoom-classroom-editor";
 import { approveOrResend, inviteOrAssign } from "@/features/auth/admin";
 import type { Tables } from "@/lib/database.types";
 import { ActionForm, EmailField } from "./auth-forms";
@@ -18,7 +19,7 @@ export async function CurriculumCohort({ client, cohort, manager, lessons, instr
   client: EditorClient; cohort: Tables<"cohorts">; manager: boolean; lessons: Tables<"lessons">[]; instructors: Option[];
 }) {
   const [schedule, releases, announcements, assignments, deadlines, staff, learners] = await Promise.all([
-    client.from("cohort_schedule_items").select("*").eq("cohort_id", cohort.id).order("starts_at"),
+    client.from("cohort_schedule_items").select("id,title,kind,lesson_id,starts_at,ends_at,status,description,instructor_id,join_enabled,cancelled_at").eq("cohort_id", cohort.id).order("starts_at"),
     client.from("cohort_lesson_releases").select("*").eq("cohort_id", cohort.id),
     client.from("announcements").select("*").eq("cohort_id", cohort.id).order("publishes_at", { ascending: false }),
     client.from("assignments").select("id,title").eq("course_id", cohort.course_id),
@@ -30,9 +31,13 @@ export async function CurriculumCohort({ client, cohort, manager, lessons, instr
   const lessonOptions: Option[] = lessons.map((lesson) => [lesson.id, lesson.title]);
   const liveOptions: Option[] = lessons.filter((lesson) => lesson.kind === "live").map((lesson) => [lesson.id,lesson.title]);
   const assignmentOptions: Option[] = (assignments.data ?? []).map((assignment) => [assignment.id,assignment.title]);
+  const teacherOptions = (staff.data ?? []).map(({ instructor_id }): Option =>
+    instructors.find(([id])=>id===instructor_id) ?? [instructor_id,"Assigned instructor"]);
+  const recordingOptions: Option[] = lessons.filter(lesson=>lesson.kind==="live"||lesson.kind==="recording").map(lesson=>[lesson.id,lesson.title]);
   const ids = (learners.data ?? []).map((row) => row.student_id);
   const { data: profiles } = ids.length ? await client.from("profiles").select("id,display_name").in("id", ids) : { data: [] };
 
+  const now=new Date().getTime();
   return <div className="content-flow">
     <Panel className="content-panel"><SectionTitle title={cohort.name} />
       <EditForm operation="cohort" id={cohort.id}><CohortFields cohort={cohort} /></EditForm>
@@ -66,9 +71,13 @@ export async function CurriculumCohort({ client, cohort, manager, lessons, instr
     </EditorDetails>
     <EditorDetails title="Class schedule">
       <EditForm operation="schedule" parent={cohort.id} label="Add session"><ScheduleFields choices={liveOptions} /></EditForm>
-      {schedule.data?.map((item) => <EditorDetails key={item.id} title={item.title}>
-        <EditForm operation="schedule" id={item.id}><ScheduleFields choices={liveOptions} item={item} /></EditForm>
-      </EditorDetails>)}
+      {schedule.data?.map(async (item) => {
+        const url=item.kind==="milestone" ? null : (await client.rpc("lms_zoom_join",{target:item.id,staff_view:true})).data;
+        return <EditorDetails key={item.id} title={`${item.title}${item.cancelled_at ? " · Cancelled" : Date.parse(item.ends_at ?? item.starts_at)<now ? " · Past" : ""}`}>
+          {!item.cancelled_at && <EditForm operation="schedule" id={item.id}><ScheduleFields choices={liveOptions} item={item} attendee={url} /></EditForm>}
+          {item.kind!=="milestone" && <ZoomClassroomEditor client={client} session={item} teachers={teacherOptions} lessons={recordingOptions} manager={manager} />}
+        </EditorDetails>;
+      })}
     </EditorDetails>
     <EditorDetails title="Scheduled and manual lesson release">
       {lessonOptions.length ? <EditForm operation="release" parent={cohort.id} label="Save release rule">
@@ -102,14 +111,15 @@ export async function CurriculumCohort({ client, cohort, manager, lessons, instr
   </div>;
 }
 
-function ScheduleFields({ choices, item }: { choices: Option[]; item?: Tables<"cohort_schedule_items"> }) {
+function ScheduleFields({ choices, item, attendee }: { choices: Option[]; attendee?:string|null;
+  item?: Pick<Tables<"cohort_schedule_items">,"title"|"kind"|"lesson_id"|"starts_at"|"ends_at"|"status"> }) {
   return <>
     <EditorInput name="title" label="Session title" value={item?.title} required />
     <EditorSelect name="kind" label="Schedule item type" choices={[["session","Class"],["workshop","Workshop"],["milestone","Milestone"]]} value={item?.kind ?? "session"} />
     <EditorSelect name="related" label="Linked live lesson" choices={choices} value={item?.lesson_id} placeholder="No linked lesson" />
     <EditorInput name="starts_at" label="Start (UTC)" type="datetime-local" value={item?.starts_at} required />
     <EditorInput name="ends_at" label="End (UTC)" type="datetime-local" value={item?.ends_at} />
-    <EditorInput name="join_url" label="Zoom attendee URL" type="url" value={item?.join_url} /><Publication value={item?.status} />
+    <EditorInput name="join_url" label="Zoom attendee URL" type="url" value={attendee} /><Publication value={item?.status} />
   </>;
 }
 

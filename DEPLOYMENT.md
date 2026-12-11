@@ -51,3 +51,5 @@ Use an isolated Supabase environment and the sandbox key and signing secret docu
 For guest checkout, disable public signups in the hosted Supabase Auth configuration. The server provisions paid learners through the Auth Admin API. Configure the Stripe signing secret and sandbox invitation settings described in [PAYMENTS.md](PAYMENTS.md) on the development Preview.
 
 See [Phase 9 communications setup](COMMUNICATIONS.md) for the database migration sequence, Resend domain and webhook setup, Supabase Auth SMTP templates, scheduler and isolated preview checks.
+
+The Zoom classroom integration adds a separate job worker. Apply the matching migrations and configure an isolated environment before previewing. See [Zoom deployment and testing](ZOOM.md).

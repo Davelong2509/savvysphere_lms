@@ -45,3 +45,5 @@ The verification script runs lint, type checks, Vitest and the production build.
 
 - [Phase 8 assessment, assignment and resource library workflows](ASSESSMENTS.md)
 - [Phase 9 communications and certificate setup](COMMUNICATIONS.md)
+
+- [Zoom live classroom and worker setup](ZOOM.md)

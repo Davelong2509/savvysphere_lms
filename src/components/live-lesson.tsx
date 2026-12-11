@@ -1,3 +1,4 @@
+import { joinWindow } from "@/features/zoom/policy";
 import { BunnyPlayer } from "./bunny-player";
 import { bunnySettings, lessonVideos } from "@/features/video/bunny";
 import Link from "next/link";
@@ -18,14 +19,15 @@ export async function LiveLesson({ id, enrolment: selected, staffPreview }: { id
   const lesson = await visibleLesson(user.client, id);
   if (!lesson || (selected !== undefined && !validUuid(selected))) notFound();
   const client = user.client;
-  const [enrolments, media, resources, assessments, assignments, sessions, staff] = await Promise.all([
+  const [enrolments, media, resources, assessments, assignments, sessions, staff, recordings] = await Promise.all([
     client.from("enrolments").select("id,cohort_id").eq("student_id", user.id).eq("course_id", lesson.course_id).eq("status", "approved"),
     client.from("lesson_media").select("lesson_id").eq("lesson_id", id).maybeSingle(),
     client.from("learning_resources").select("id,title,assignment_id").eq("lesson_id", id).order("title"),
     client.from("assessments").select("id,title,instructions,pass_percent,max_attempts,status,due_at,time_limit_minutes").eq("lesson_id", id).order("title"),
     client.from("assignments").select("id,title,instructions,status,due_at,rubric,allow_zip").eq("lesson_id", id).order("title"),
-    client.from("cohort_schedule_items").select("id,title,starts_at,ends_at,join_url,cohort_id,status").eq("lesson_id", id).order("starts_at"),
+    client.from("cohort_schedule_items").select("id,title,starts_at,ends_at,join_enabled,has_attendee_link,cancelled_at,description,cohort_id,status").eq("lesson_id", id).order("starts_at"),
     client.rpc("lms_curriculum_scope", { area: "course", target: lesson.course_id }),
+    client.from("zoom_recordings").select("id,title,live_classes!inner(cohort_id)").eq("lesson_id",id).not("released_at","is",null),
   ]);
   if (staffPreview && !staff.data) notFound();
   const scoped = !staffPreview ? (enrolments.data ?? []).filter((entry) => !selected || entry.id === selected) : [];
@@ -55,6 +57,8 @@ export async function LiveLesson({ id, enrolment: selected, staffPreview }: { id
   const lessonHref = (lessonId: string) => `/learn/${lessonId}${active ? `?enrolment=${active.id}` : "?preview=1"}`;
   const complete = outline.filter((entry) => entry.completed).length;
   const learnerSessions = (sessions.data ?? []).filter((session) => active ? session.cohort_id === active.cohort_id && session.status === "published" : true);
+  const availableRecordings=(recordings.data ?? []).filter(row=>!active || row.live_classes?.cohort_id===active.cohort_id);
+  const now=new Date().getTime();
   const quiz = (assessments.data ?? []).filter((item) => !active || item.status === "published");
   const tasks = (assignments.data ?? []).filter((item) => !active || item.status === "published");
   const { data: deadlines } = active?.cohort_id && tasks.length ? await client.from("cohort_assignment_deadlines")
@@ -86,12 +90,17 @@ export async function LiveLesson({ id, enrolment: selected, staffPreview }: { id
         {stream && <BunnyPlayer lesson={id} enrolment={active?.id} position={current?.position_seconds ?? 0} title={lesson.title} />}
         <LessonProgress lesson={id} enrolment={active?.id} position={current?.position_seconds ?? 0}
           completed={current?.completed ?? false} hasMedia={!stream && !!media.data} />
-        {(lesson.kind === "video" || lesson.kind === "recording") && !media.data && !stream && <Panel className="content-panel"><p>Video has not been attached yet.</p></Panel>}
+        {(lesson.kind === "video" || lesson.kind === "recording") && !media.data && !stream && !availableRecordings.length && <Panel className="content-panel"><p>Video has not been attached yet.</p></Panel>}
         <Panel className="content-panel"><SectionTitle title="Lesson content" /><p className="curriculum-reading">{lesson.body}</p></Panel>
         {!!learnerSessions.length && <Panel className="content-panel"><SectionTitle title="Live sessions" />
           {learnerSessions.map((session) => <div key={session.id} className="editor-row"><strong>{session.title}</strong><span>{format.format(new Date(session.starts_at))}</span>
-            {session.join_url && <a className="text-link" rel="noreferrer" href={session.join_url}>Join class</a>}
+            {session.description && <p>{session.description}</p>}
+            {session.cancelled_at ? <Status>Cancelled</Status> : session.join_enabled && session.has_attendee_link && joinWindow(session.starts_at,session.ends_at,now) &&
+              <a className="text-link" rel="noreferrer" href={`/api/zoom/join/${session.id}`}>Join live class</a>}
           </div>)}
+        </Panel>}
+        {!!availableRecordings.length && <Panel className="content-panel"><SectionTitle title="Class recordings" />
+          <ul>{availableRecordings.map(row=><li key={row.id}><Link className="text-link" href={`/student/recordings/${row.id}`}>{row.title}</Link></li>)}</ul>
         </Panel>}
         {resources.data?.some((resource) => !resource.assignment_id) && <Panel className="content-panel"><SectionTitle title="Supporting materials" />
           <ul>{resources.data.filter((resource) => !resource.assignment_id).map((resource) => <li key={resource.id}><a href={`/api/resources/${resource.id}`} className="text-link">{resource.title}</a></li>)}</ul>

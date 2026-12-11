@@ -62,3 +62,5 @@ The checkout entry page presents the learner-facing order of operations and sele
 ## Phase 9 communication flow
 
 Events from assessment results, enrolment, payment and completion create deduplicated notices or email jobs in the same database transaction. A scheduled service-role endpoint materialises upcoming reminders, leases queued emails and sends them through Resend. Signed delivery callbacks reconcile the final provider status. Auth confirmation and recovery remain inside Supabase Auth through its SMTP integration. Staff approval of a certificate snapshots its presentation and requirements outcome. An owner can download the resulting PDF, while public verification returns the minimum information for the opaque reference.
+
+The Zoom classroom extension separates attendee access, provider operations and media transfer. The app verifies OAuth-scoped Zoom events and enqueues identifiers. A long-lived worker claims PostgreSQL leases, calls Zoom and uploads eligible cloud files to the protected Bunny library. Playback authorisation is tied to the current cohort and optional lesson release. The existing communications worker handles publication notices.

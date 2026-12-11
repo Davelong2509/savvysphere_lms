@@ -173,7 +173,7 @@ begin
   announcement:=public.lms_curriculum_write('announcement',jsonb_build_object('parent',pg_temp.fixture(51),'title','Academy notice',
     'body','A cohort announcement.','status','published'));
   perform pg_temp.actor(4);
-  perform pg_temp.assert((select join_url='https://zoom.us/j/123456' from public.cohort_schedule_items where id=session),'assigned learner sees session');
+  perform pg_temp.assert((select public.lms_zoom_join(session) is null),'attendee URL stays locked until the join window');
   perform pg_temp.assert((select count(*)=1 from public.announcements where id=announcement),'assigned learner sees announcement');
   perform pg_temp.actor(5);
   perform pg_temp.assert((select count(*)=0 from public.cohort_schedule_items where id=session),'different cohort cannot see class link');

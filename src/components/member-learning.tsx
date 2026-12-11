@@ -1,3 +1,4 @@
+import { joinWindow } from "@/features/zoom/policy";
 import { categories } from "@/features/curriculum/resource-categories";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,20 +8,42 @@ import { ButtonLink, DataTable, EmptyState, PageTitle, Panel, Progress, SectionT
 export async function MemberLearning({ view, selected, search = "", category = "", page = 1 }: { view: "overview" | "courses" | "calendar" | "resources"; selected?: string; search?: string; category?: string; page?: number }) {
   const user = await requireIdentity("student");
   if (view === "calendar") {
-    const [events, announcements] = await Promise.all([
-      user.client.from("cohort_schedule_items").select("id,title,starts_at,ends_at,join_url").eq("status", "published").order("starts_at").limit(100),
+    const [events, announcements, recordings] = await Promise.all([
+      user.client.from("cohort_schedule_items").select("id,cohort_id,title,description,starts_at,ends_at,join_enabled,has_attendee_link,cancelled_at").eq("status", "published").order("starts_at",{ascending:false}).limit(100),
       user.client.from("announcements").select("id,title,body,publishes_at").eq("status", "published")
         .lte("publishes_at", new Date().toISOString()).order("publishes_at", { ascending: false }).limit(30),
+      user.client.from("zoom_recordings").select("id,title,released_at").eq("status","ready").not("released_at","is",null)
+        .order("released_at",{ascending:false}).limit(50),
     ]);
-    if (events.error || announcements.error) throw new Error("Schedule unavailable");
+    if (events.error || announcements.error || recordings.error) throw new Error("Schedule unavailable");
     const { data: profile } = await user.client.from("profiles").select("time_zone").eq("id", user.id).maybeSingle();
     const format = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: profile?.time_zone ?? "UTC" });
+    const groups=[...new Set((events.data ?? []).map(event=>event.cohort_id))];
+    const teachers=await Promise.all(groups.map(target=>user.client.rpc("lms_schedule_instructors",{target})));
+    const now=new Date().getTime();
+    const schedule = (events.data ?? []).map((event) => ({
+      key:event.id,
+      cells:[<div key="class"><strong>{event.title}</strong>{event.description && <p>{event.description}</p>}</div>,
+        format.format(new Date(event.starts_at)),event.ends_at ? format.format(new Date(event.ends_at)) : "—",
+        teachers.flatMap(group=>group.data ?? []).filter(item=>item.schedule_id===event.id).map(item=>item.instructor).join(", ") || "—",
+        event.cancelled_at ? "Cancelled" : event.join_enabled && event.has_attendee_link && joinWindow(event.starts_at,event.ends_at,now) ?
+          <a className="text-link" key={event.id} href={`/api/zoom/join/${event.id}`}>Join live class</a> :
+          Date.parse(event.ends_at ?? event.starts_at)>now ? "Join opens 20 minutes before class" : "Completed"],
+    }));
+    const upcoming = schedule.filter((_,index)=>{
+      const event=events.data[index];
+      return !event.cancelled_at && (event.ends_at ? Date.parse(event.ends_at) : Date.parse(event.starts_at)+7200000)>=now;
+    }).reverse();
     return <><PageTitle title="Schedule" description={`Times shown in ${profile?.time_zone ?? "UTC"}.`} />
       <div className="content-flow">
-        <Panel><DataTable caption="Cohort schedule" columns={["Session", "Starts", "Ends", "Join"]} rows={(events.data ?? []).map((event) => ({
-          key: event.id, cells: [event.title, format.format(new Date(event.starts_at)), event.ends_at ? format.format(new Date(event.ends_at)) : "—",
-            event.join_url ? <a className="text-link" key={event.id} href={event.join_url} rel="noreferrer">Join class</a> : "—"],
-        }))} /></Panel>
+        <Panel><DataTable caption="Upcoming classes" columns={["Session","Starts","Ends","Instructor","Access"]} rows={upcoming} /></Panel>
+        <Panel><DataTable caption="Past and cancelled classes" columns={["Session","Starts","Ends","Instructor","Access"]}
+          rows={schedule.filter(entry=>!upcoming.includes(entry))} /></Panel>
+        <Panel className="content-panel"><SectionTitle title="Previous session recordings" />
+          {recordings.data?.length ? <ul>{recordings.data.map(recording=><li key={recording.id}>
+            <Link href={`/student/recordings/${recording.id}`} className="text-link">{recording.title}</Link>
+          </li>)}</ul> : <p>No recordings have been published for your cohorts.</p>}
+        </Panel>
         {!!announcements.data?.length && <Panel className="content-panel"><SectionTitle title="Announcements" />
           {announcements.data.map((item) => <article key={item.id}><h3><strong>{item.title}</strong></h3><p className="curriculum-reading">{item.body}</p></article>)}
         </Panel>}
