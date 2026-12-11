@@ -1,5 +1,10 @@
 # Development progress
 
+## Phase 6 checkout status — 11 December 2026
+
+- Removed the unconditional webhook delivery warning. Checkout now explains that every payment is verified and tutor-led enrolments require Academy approval. Hosted development records previously showed both Stripe success event types processed and two manual enrolments pending without entitlements.
+- Lint, TypeScript, all 23 unit tests and the Next.js build passed. Hosted automatic approval, invitation and login, and WhatsApp on a paid confirmation remain acceptance checks before Phase 7.
+
 ## Phase 6 guest checkout — 10 December 2026
 
 - Added public, database-backed path selection and order review. The development catalogue shows self-paced at £1 and tutor-led at £2. Returning learners can use their existing accounts.

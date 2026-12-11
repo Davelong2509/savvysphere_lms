@@ -141,8 +141,7 @@ export async function StripeCheckout({ query }: { query: Query }) {
             </ul>
             {!checkoutReady && <p role="status">Checkout is paused until the sandbox connections are ready. No payment or account access will be created yet.</p>}
             {!serviceReady && <p role="status" className="checkout-guidance">{serviceGuidance}</p>}
-            {checkoutReady && <p role="status">Sandbox connections are ready. A successful test payment still needs a signed Stripe webhook before access is approved.</p>}
-            {checkoutReady && <small>Webhook delivery remains unverified until a test event is received successfully.</small>}
+            {checkoutReady && <p role="status">Sandbox connections are ready. Stripe verifies each test payment before the Academy can grant course access. Tutor-led enrolments also require Academy approval.</p>}
           </section>
           <ActionForm action={createCheckout} label={checkoutReady ? "Confirm and continue to Stripe" : "Checkout setup incomplete"} disabled={!checkoutReady}>
             <input type="hidden" name="programme" value={choice.programme_id} />
