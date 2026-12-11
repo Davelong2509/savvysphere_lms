@@ -15,7 +15,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!data) return new Response(null, { status: 404, headers });
   const object = await user.client.storage.from("lms-assignment-submissions").download(data.object_key);
   if (object.error || !object.data) return new Response(null, { status: 404, headers });
+  const extension = data.object_key.match(/\.[a-z0-9]{2,5}$/i)?.[0] ?? "";
   return new Response(object.data, { headers: {
-    ...headers, "Content-Type": "application/octet-stream", "Content-Disposition": 'attachment; filename="academy-submission"',
+    ...headers, "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename="academy-submission${extension}"`,
   } });
 }

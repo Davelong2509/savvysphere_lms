@@ -1,0 +1,5 @@
+Step,Scenario activity,Your analysis,Supporting evidence
+1,"A fictional training team counts a paid learner as active even when approval is still pending. State which business rules this definition confuses.",,
+2,Assign an accountable owner and data steward for the corrected definition.,,
+3,Define a completeness check and a rule that catches status discrepancies.,,
+4,Describe the escalation path and how the team would demonstrate that a fix worked.,,

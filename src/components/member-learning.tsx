@@ -1,9 +1,10 @@
+import { categories } from "@/features/curriculum/resource-categories";
 import Image from "next/image";
 import Link from "next/link";
 import { requireIdentity } from "@/features/auth/identity";
 import { ButtonLink, DataTable, EmptyState, PageTitle, Panel, Progress, SectionTitle, Status } from "./ui";
 
-export async function MemberLearning({ view, selected }: { view: "overview" | "courses" | "calendar" | "resources"; selected?: string }) {
+export async function MemberLearning({ view, selected, search = "", category = "", page = 1 }: { view: "overview" | "courses" | "calendar" | "resources"; selected?: string; search?: string; category?: string; page?: number }) {
   const user = await requireIdentity("student");
   if (view === "calendar") {
     const [events, announcements] = await Promise.all([
@@ -27,13 +28,40 @@ export async function MemberLearning({ view, selected }: { view: "overview" | "c
     </>;
   }
   if (view === "resources") {
-    const { data, error } = await user.client.from("learning_resources").select("id,title").order("title");
+    const term = search.trim().slice(0, 100);
+    const filter = categories.find((name) => name === category);
+    const request = user.client.from("learning_resources").select("id,title,description,category,scope", { count: "exact" })
+      .eq("status", "published").order("title").order("id").range((page-1)*24, page*24-1);
+    if (term) request.ilike("title", `%${term.replace(/[\\%_]/g, "\\$&")}%`);
+    if (filter) request.eq("category", filter);
+    const { data, error, count } = await request;
     if (error) throw new Error("Resources unavailable");
-    return <><PageTitle title="Resources" description="Download materials available to your enrolments." /><Panel>
-      <DataTable caption="Learning resources" columns={["Resource", "Download"]} rows={(data ?? []).map((resource) => ({
-        key: resource.id, cells: [resource.title, <a className="text-link" key={resource.id} href={`/api/resources/${resource.id}`}>Download {resource.title}</a>],
-      }))} />
-    </Panel></>;
+    const pageLink = (next: number) => `/student/resources?${new URLSearchParams({ q: term, category: filter ?? "", page: String(next) })}`;
+    return <>
+      <PageTitle eyebrow="Student workspace" title="Resource library" description="Find templates, guides and practical materials available to your enrolments." />
+      <Panel className="content-panel"><form method="get" className="settings-form">
+        <label className="field"><span>Search resource titles</span><input type="search" name="q" maxLength={100} defaultValue={term} /></label>
+        <label className="field"><span>Category</span><select name="category" defaultValue={filter ?? ""}>
+          <option value="">All categories</option>{categories.map((name) => <option key={name}>{name}</option>)}
+        </select></label>
+        <button className="button" type="submit">Search library</button>
+      </form></Panel>
+      <div className="content-flow">
+        {data.length ? <Panel className="content-panel"><div className="resource-list">
+          {data.map((resource) => <article className="resource-row" key={resource.id}>
+            <div><small>{resource.category} · {resource.scope === "global" ? "Academy" : resource.scope}</small>
+              <h3>{resource.title}</h3>{resource.description && <p>{resource.description}</p>}</div>
+            <a className="button button--secondary" href={`/api/resources/${resource.id}`}>Download<span className="sr-only"> {resource.title}</span></a>
+          </article>)}
+        </div></Panel> : <Panel><EmptyState title="No matching resources"><p>Try another search or category.</p></EmptyState></Panel>}
+        <nav aria-label="Resource pages" className="toolbar">
+          {page > 1 && <Link className="text-link" href={pageLink(page-1)}>Previous</Link>}
+          <span>Page {page}</span>
+          {page * 24 < (count ?? 0) && <Link className="text-link" href={pageLink(page+1)}>Next</Link>}
+        </nav>
+      </div>
+    </>;
+
   }
   const [
     { data: enrolments, error: enrolmentError }, { data: profile },

@@ -131,3 +131,7 @@ The Phase 5 migration adds no tables. It adds bounded reporting procedures and i
 ## Phase 6 checkout
 
 The migration adds checkout_orders for policy and price snapshots, checkout_discounts for offering-level codes, and checkout_email_queue for leased delivery. All three tables have RLS. Provider events reuse payment_events, with failure codes and idempotent processing. Orders, payments, enrolments and entitlements remain separate.
+
+## Phase 8 learning work
+
+Assessments now store a deadline and time limit. Questions store their type, attempts store an expiry, written answers and objective points, and selected options stay in the existing relational response table. Assignments add a default deadline, rubric and per-assignment ZIP approval. Submissions retain revision requests and their deadlines. Resources carry category, description, audience and optional assignment association. The new RPCs reuse existing enrolment and instructor permission rules. See [Assessments, assignments and learning resources](ASSESSMENTS.md).

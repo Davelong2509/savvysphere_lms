@@ -42,3 +42,5 @@ The verification script runs lint, type checks, Vitest and the production build.
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Separate environment and release workflow |
 | [TESTING.md](TESTING.md) | Local checks and future integration tests |
 | [.env.example](.env.example) | Blank configuration inventory for later phases |
+
+- [Phase 8 assessment, assignment and resource library workflows](ASSESSMENTS.md)

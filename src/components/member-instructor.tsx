@@ -1,3 +1,4 @@
+import { rescanAssignmentFile, reviewLearningWork } from "@/features/curriculum/actions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { validUuid } from "@/features/auth/policy";
@@ -48,11 +49,14 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
   const target = selfPaced?.id ?? cohort?.id;
   const reviewTitle = cohort?.name ?? selfPaced?.title;
   const workQuery = client.from("assignment_submissions").select(
-    "id,status,notes,submitted_at,assignments(title),grades(score_percent,feedback),enrolments!inner(cohort_id,profiles!student_id(display_name)),submission_files(id,original_name,cleared_for_download)",
+    "id,status,notes,submitted_at,assignments(title,rubric),resubmit_until,resubmit_feedback,grades(score_percent,feedback),enrolments!inner(cohort_id,profiles!student_id(display_name)),submission_files(id,original_name,cleared_for_download)",
     { count: "exact" },
   ).in("status", ["submitted", "graded"]).order("status", { ascending: false })
     .order("submitted_at", { ascending: false }).order("id").range((workPage - 1) * 20, workPage * 20 - 1);
-  const [roster, schedule, work, announcements, recordings, classSessions] = await Promise.all([
+  const quizQuery = client.from("quiz_attempts")
+    .select("id,assessment_id,written_answers,assessments(title,quiz_questions(id,prompt,points,kind)),enrolments!inner(cohort_id,profiles!student_id(display_name))", { count: "exact" })
+    .eq("status", "submitted").order("submitted_at").order("id").range((pageNumber(queryValue(query, "quiz")) - 1) * 20, pageNumber(queryValue(query, "quiz")) * 20 - 1);
+  const [roster, schedule, work, announcements, recordings, classSessions, quizzes] = await Promise.all([
     target ? client.rpc("lms_dashboard_roster", { target, page_number: rosterPage, self_paced: !!selfPaced }) : none,
     cohort ? client.from("cohort_schedule_items").select("id,title,status,starts_at,join_url").eq("cohort_id", cohort.id)
       .in("kind", ["session", "workshop"]).or(`starts_at.gte.${now},ends_at.gte.${now}`).order("starts_at").limit(8) : none,
@@ -63,13 +67,14 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
     cohort ? client.from("zoom_recordings").select("id,status,released_at,live_classes!inner(cohort_id,schedule_item_id)")
       .eq("live_classes.cohort_id", cohort.id).order("created_at", { ascending: false }).limit(8) : none,
     cohort ? client.from("cohort_schedule_items").select("id,title").eq("cohort_id", cohort.id).order("starts_at", { ascending: false }).limit(100) : none,
+    selfPaced ? quizQuery.eq("course_id", selfPaced.id).is("enrolments.cohort_id", null) : cohort ? quizQuery.eq("enrolments.cohort_id", cohort.id) : none,
   ]);
   if ([roster, schedule, work, announcements, recordings, classSessions].some((result) => result.error)) {
     throw new Error("Cohort records unavailable");
   }
   const courseEditor = cohort ? `/curriculum?course=${cohort.course_id}` : "/curriculum";
   const cohortEditor = cohort ? `${courseEditor}&cohort=${cohort.id}` : courseEditor;
-  const linkPage = (name: "roster" | "work", page: number) => {
+  const linkPage = (name: "roster" | "work" | "quiz", page: number) => {
     const params = new URLSearchParams({ roster: String(rosterPage), work: String(workPage) });
     if (cohort) params.set("cohort", cohort.id);
     if (selfPaced) params.set("course", selfPaced.id);
@@ -130,10 +135,16 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
         {work.data?.length ? work.data.map((row) => <EditorDetails key={row.id}
           title={`${row.assignments?.title ?? "Assignment"} · ${row.enrolments?.profiles?.display_name || "Unnamed learner"} · ${label(row.status)}`}>
           {row.submitted_at && <p>{date.format(new Date(row.submitted_at))} ({zone})</p>}
+          {row.assignments?.rubric && <p className="curriculum-reading">Rubric: {row.assignments.rubric}</p>}
+          {row.resubmit_until && <p>Revisions due {date.format(new Date(row.resubmit_until))} ({zone})</p>}
           {row.notes && <p className="curriculum-reading">{row.notes}</p>}
           {row.submission_files.map((file) => file.cleared_for_download
             ? <p key={file.id}><a href={`/api/submission-files/${file.id}`} className="text-link">Download {file.original_name}</a></p>
-            : <p key={file.id}>Attachment pending safety review</p>)}
+            : <div key={file.id}><p>{file.original_name} is quarantined.</p>
+              <ActionForm action={rescanAssignmentFile} label="Run safety screening">
+                <input type="hidden" name="target" value={file.id} />
+              </ActionForm>
+            </div>)}
           <ActionForm action={publishGrade} label="Publish grade and feedback">
             <input type="hidden" name="submission" value={row.id} />
             <Field id={`score-${row.id}`} name="score" label="Score (%)" type="number" min={0} max={100} step={0.01}
@@ -141,8 +152,32 @@ export async function MemberInstructor({ query, reviewing = false }: { query: Qu
             <div className="field"><label htmlFor={`feedback-${row.id}`}>Feedback for learner</label>
               <textarea name="feedback" id={`feedback-${row.id}`} maxLength={6000} rows={4} defaultValue={row.grades?.feedback} /></div>
           </ActionForm>
+          <ActionForm action={reviewLearningWork} label="Request resubmission">
+            <input type="hidden" name="operation" value="resubmit" /><input type="hidden" name="target" value={row.id} />
+            <label className="field"><span>New deadline (UTC)</span><input name="deadline" type="datetime-local" required /></label>
+            <label className="field"><span>Revisions requested</span><textarea name="feedback" required maxLength={6000} /></label>
+          </ActionForm>
         </EditorDetails>) : <DashboardEmpty>No submissions on this page</DashboardEmpty>}
         <Pagination page={workPage} total={work.count ?? 0} href={(page) => linkPage("work", page)} />
+      </DashboardPanel></div>
+      <div id="quiz"><DashboardPanel title="Assessments awaiting marking" icon={ClipboardCheck}>
+        {quizzes.error ? <p role="alert">Assessment review is unavailable.</p> : quizzes.data?.length ? quizzes.data.map((row) => {
+          const answers = row.written_answers && typeof row.written_answers === "object" && !Array.isArray(row.written_answers)
+            ? row.written_answers : {};
+          return <EditorDetails key={row.id} title={`${row.assessments?.title ?? "Assessment"} · ${row.enrolments?.profiles?.display_name || "Unnamed learner"}`}>
+            <ActionForm action={reviewLearningWork} label="Publish assessment grade">
+              <input type="hidden" name="operation" value="grade_quiz" /><input type="hidden" name="target" value={row.id} />
+              {row.assessments?.quiz_questions.filter(({ id }) => typeof answers[id] === "string").map((question) =>
+                <fieldset className="editor-fieldset" key={question.id}><legend>{question.prompt}</legend>
+                  <p className="curriculum-reading">{String(answers[question.id])}</p>
+                  <label className="field"><span>Points (out of {question.points})</span>
+                    <input name={question.id} type="number" min={0} max={question.points} required /></label>
+                </fieldset>)}
+              <label className="field"><span>Feedback</span><textarea name="feedback" maxLength={6000} /></label>
+            </ActionForm>
+          </EditorDetails>;
+        }) : <DashboardEmpty>No assessments awaiting marking</DashboardEmpty>}
+        <Pagination page={pageNumber(queryValue(query, "quiz"))} total={quizzes.count ?? 0} href={(page) => linkPage("quiz", page)} />
       </DashboardPanel></div>
       {cohort && <DashboardPanel title="Class recordings" icon={Video} action={<Link className="text-link" href={courseEditor}>Manage recorded lessons</Link>}>
         <p>Upload a recording in the curriculum editor and publish it as a recorded class lesson. Automated Zoom imports await provider integration.</p>

@@ -111,8 +111,9 @@ begin
   update storage.objects set name = 'tampered.pdf' where name = 'fixtures/ownership.pdf';
   get diagnostics affected = row_count;
   perform pg_temp.assert(affected = 0, 'rename blocked despite broad policy');
-  perform pg_temp.expect_error($q$ delete from storage.objects where name = 'fixtures/cleared.pdf' $q$,
-    '42501', 'direct storage metadata deletion blocked despite broad policy');
+  delete from storage.objects where name = 'fixtures/cleared.pdf';
+  get diagnostics affected = row_count;
+  perform pg_temp.assert(affected = 0, 'direct storage metadata deletion blocked despite broad policy');
   update storage.buckets set public = true where id = 'lms-learning-resources';
   get diagnostics affected = row_count;
   perform pg_temp.assert(affected = 0, 'authenticated users cannot change bucket visibility');

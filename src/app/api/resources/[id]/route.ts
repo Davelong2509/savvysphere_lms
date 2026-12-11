@@ -18,7 +18,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const { data, error } = await user.client.storage.from("lms-learning-resources").download(resource.object_key);
     if (error || !data) return Response.json({ error: "Resource not found" }, { status: 404, headers });
     // Fixed ASCII filename and attachment disposition prevent untrusted metadata becoming a header or a page.
-    const extension = resource.object_key.match(/\.(pdf|docx|doc)$/i)?.[1]?.toLowerCase() ?? "bin";
+    const extension = resource.object_key.match(/\.(pdf|docx|doc|xls|xlsx|csv|sql|pbix|png|jpg|jpeg|webp|zip)$/i)?.[1]?.toLowerCase() ?? "bin";
     return new Response(data, {
       headers: { ...headers, "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename="academy-resource.${extension}"` },
     });

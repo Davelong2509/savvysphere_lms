@@ -70,10 +70,10 @@ export function CurriculumUpload({ kind, parent, label }: { kind: UploadKind; pa
     setBusy(true);
     setResult({});
     try {
-      const ticket = await prepareCurriculumUpload(kind, parent, file.type, file.size);
+      const ticket = await prepareCurriculumUpload(kind, parent, file.type, file.size, file.name);
       if ("error" in ticket) { setResult({ error: ticket.error }); return; }
       const supabase = createClient(ticket.url, ticket.key, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { error } = await supabase.storage.from(ticket.bucket).uploadToSignedUrl(ticket.path, ticket.token, file, { contentType: file.type });
+      const { error } = await supabase.storage.from(ticket.bucket).uploadToSignedUrl(ticket.path, ticket.token, file, { contentType: ticket.mime });
       if (error) { setResult({ error: "Storage did not accept the upload. Check file and project limits." }); return; }
       data.delete("file");
       data.set("object_key", ticket.path);
@@ -89,7 +89,7 @@ export function CurriculumUpload({ kind, parent, label }: { kind: UploadKind; pa
 
   const policy = filePolicies[kind];
   return <form className="settings-form" onSubmit={upload}>
-    <label className="field"><span>{label}</span><input name="file" type="file" accept={Object.keys(policy.formats).join(",")} required /></label>
+    <label className="field"><span>{label}</span><input name="file" type="file" accept={kind === "resource" ? Object.values(policy.formats).map((suffix) => `.${suffix}`).join(",") : Object.keys(policy.formats).join(",")} required /></label>
     {kind === "resource" && <>
       <label className="field"><span>Resource title</span><input name="title" required maxLength={200} /></label>
       <label className="field"><span>Status</span><select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label>

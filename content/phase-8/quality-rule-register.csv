@@ -1,0 +1,4 @@
+Rule ID,Dimension,Field or asset,Rule,Threshold,Owner,Monitoring cadence,Fix and verification
+DQ-001,Completeness,Learner reference,Each training row contains a learner reference,100%,Learning operations lead,Weekly,Correct the source record and rerun the completeness check
+DQ-002,Uniqueness,Order reference,Each order reference identifies one order,100%,Finance owner,Daily,Resolve duplicate rows and rerun the duplicate check
+DQ-003,Timeliness,Issue review date,Open high severity issues have a named reviewer and review date,100%,Data steward,Weekly,Assign a reviewer and check the issue queue again

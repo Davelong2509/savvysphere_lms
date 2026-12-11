@@ -222,3 +222,9 @@ Phase 2 requires a local Supabase CLI environment or dedicated Supabase test pro
 ### Continue from the packaged source
 
 The separate Git bundle included with the source archive retains the development commit. From the extracted archive directory, use `git clone -b development ./savvysphere-academy-lms.bundle ./savvysphere-academy-lms-repo` to restore the branch and its history.
+
+## Phase 8 — Assessments, assignments and resource library (11 December 2026)
+
+Extended the curriculum editor, learner lesson, instructor queue and student library. PostgreSQL now enforces attempt limits, timing, assessment grading, assignment deadlines, resubmission, resource scope and certificate eligibility. The hosted app needs a matching development migration and a private malware scanner before file clearance can be verified. The implementation currently supports one learner file up to 3 MiB per submission. See [Phase 8 workflows and configuration](ASSESSMENTS.md).
+
+Local verification covers the full migration and seed sequence, existing PostgreSQL regression suites and Phase 8 tests on PostgreSQL 17. The tests cover private answer keys, timed attempts, mixed marking, progress gating, cohort file scope, quarantine and resubmission. Lint, TypeScript, Vitest and the production build are part of the phase check. Hosted upload, scan and download verification remains pending.

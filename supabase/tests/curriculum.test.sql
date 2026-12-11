@@ -24,6 +24,8 @@ end;
 $$;
 insert into auth.sessions(id,user_id) select pg_temp.fixture(100+n),pg_temp.fixture(n) from generate_series(1,7) n;
 
+update public.assessments set status='draft' where id=pg_temp.fixture(81);
+update public.assignments set status='draft' where id=pg_temp.fixture(87);
 select '1..8';
 set local role authenticated;
 do $$

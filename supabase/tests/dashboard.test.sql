@@ -139,6 +139,8 @@ begin
 end;
 $$;
 reset role;
+update public.quiz_attempts set status='graded' where id=pg_temp.fixture(85);
+update public.grades set published_at=now() where quiz_attempt_id=pg_temp.fixture(85);
 insert into public.student_progress(enrolment_id,lesson_id,course_id,completed_at)
   select pg_temp.fixture(71),l.id,l.course_id,now() from public.lessons l join public.modules m on m.id=l.module_id
   where l.course_id=pg_temp.fixture(11) and l.status='published' and m.status='published';

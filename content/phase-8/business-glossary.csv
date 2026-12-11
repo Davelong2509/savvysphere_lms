@@ -1,0 +1,3 @@
+Term,Definition,Example,Owner role,Source of truth,Review trigger,Approval status
+Active learner,"A learner with an approved enrolment and an entitlement valid at the reporting time.","Do not count an expired entitlement as active.",Learning operations lead,Enrolment and entitlement records,Change to access policy,Draft
+Verified payment,"A payment confirmed by the payment provider and reconciled against the order reference and amount.","An awaiting-approval enrolment can have a verified payment.",Finance owner,Payment events and orders,Change to payment policy,Draft

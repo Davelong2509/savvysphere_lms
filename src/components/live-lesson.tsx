@@ -7,7 +7,7 @@ import { ButtonLink, PageTitle, Panel, Progress, SectionTitle, Status } from "./
 import { LessonProgress } from "./lesson-progress";
 import { requireIdentity } from "@/features/auth/identity";
 import { validUuid } from "@/features/auth/policy";
-import { submitWork } from "@/features/curriculum/actions";
+import { startAssessment, submitWork } from "@/features/curriculum/actions";
 import { visibleLesson } from "@/features/learning/access";
 import type { Database } from "@/lib/database.types";
 
@@ -21,9 +21,9 @@ export async function LiveLesson({ id, enrolment: selected, staffPreview }: { id
   const [enrolments, media, resources, assessments, assignments, sessions, staff] = await Promise.all([
     client.from("enrolments").select("id,cohort_id").eq("student_id", user.id).eq("course_id", lesson.course_id).eq("status", "approved"),
     client.from("lesson_media").select("lesson_id").eq("lesson_id", id).maybeSingle(),
-    client.from("learning_resources").select("id,title").eq("lesson_id", id).order("title"),
-    client.from("assessments").select("id,title,instructions,pass_percent,max_attempts,status").eq("lesson_id", id).order("title"),
-    client.from("assignments").select("id,title,instructions,status").eq("lesson_id", id).order("title"),
+    client.from("learning_resources").select("id,title,assignment_id").eq("lesson_id", id).order("title"),
+    client.from("assessments").select("id,title,instructions,pass_percent,max_attempts,status,due_at,time_limit_minutes").eq("lesson_id", id).order("title"),
+    client.from("assignments").select("id,title,instructions,status,due_at,rubric,allow_zip").eq("lesson_id", id).order("title"),
     client.from("cohort_schedule_items").select("id,title,starts_at,ends_at,join_url,cohort_id,status").eq("lesson_id", id).order("starts_at"),
     client.rpc("lms_curriculum_scope", { area: "course", target: lesson.course_id }),
   ]);
@@ -93,12 +93,12 @@ export async function LiveLesson({ id, enrolment: selected, staffPreview }: { id
             {session.join_url && <a className="text-link" rel="noreferrer" href={session.join_url}>Join class</a>}
           </div>)}
         </Panel>}
-        {!!resources.data?.length && <Panel className="content-panel"><SectionTitle title="Supporting materials" />
-          <ul>{resources.data.map((resource) => <li key={resource.id}><a href={`/api/resources/${resource.id}`} className="text-link">{resource.title}</a></li>)}</ul>
+        {resources.data?.some((resource) => !resource.assignment_id) && <Panel className="content-panel"><SectionTitle title="Supporting materials" />
+          <ul>{resources.data.filter((resource) => !resource.assignment_id).map((resource) => <li key={resource.id}><a href={`/api/resources/${resource.id}`} className="text-link">{resource.title}</a></li>)}</ul>
         </Panel>}
         {quiz.map((item) => <LearnerQuiz key={item.id} client={client} assessment={item} lesson={id} enrolment={active?.id} />)}
         {tasks.map((item) => <LearnerAssignment key={item.id} client={client} assignment={item} lesson={id} enrolment={active?.id}
-          deadline={deadlines?.find((deadline) => deadline.assignment_id === item.id)?.due_at} formatter={format} />)}
+          materials={resources.data?.filter((file) => file.assignment_id === item.id) ?? []} deadline={deadlines?.find((deadline) => deadline.assignment_id === item.id)?.due_at ?? item.due_at ?? undefined} formatter={format} />)}
         {(prev || next) && <nav className="editor-row" aria-label="Lesson navigation">
           {prev && <ButtonLink href={lessonHref(prev.lesson_id)} tone="secondary">Previous lesson</ButtonLink>}
           {next && <ButtonLink href={lessonHref(next.lesson_id)}>Next lesson</ButtonLink>}
@@ -112,48 +112,77 @@ export async function LiveLesson({ id, enrolment: selected, staffPreview }: { id
 type Client = Awaited<ReturnType<typeof requireIdentity>>["client"];
 
 async function LearnerQuiz({ client, assessment, lesson, enrolment }: {
-  client: Client; assessment: { id: string; title: string; instructions: string; max_attempts: number | null; pass_percent: number };
+  client: Client; assessment: { id: string; title: string; instructions: string; max_attempts: number | null; pass_percent: number; due_at: string | null; time_limit_minutes: number | null };
   lesson: string; enrolment?: string;
 }) {
   const [questions, attempts] = await Promise.all([
-    client.from("quiz_questions").select("id,prompt,quiz_options(id,label,position)").eq("assessment_id", assessment.id).order("position"),
-    enrolment ? client.from("quiz_attempts").select("id,attempt_number").eq("assessment_id", assessment.id).eq("enrolment_id", enrolment).order("attempt_number", { ascending: false })
+    client.from("quiz_questions").select("id,prompt,kind,quiz_options(id,label,position)").eq("assessment_id", assessment.id).order("position"),
+    enrolment ? client.from("quiz_attempts").select("id,attempt_number,status,expires_at").eq("assessment_id", assessment.id).eq("enrolment_id", enrolment).order("attempt_number", { ascending: false }).limit(1)
       : { data: [] },
   ]);
   const latest = attempts.data?.[0];
   const { data: grade } = latest ? await client.from("grades").select("score_percent,feedback").eq("quiz_attempt_id", latest.id).maybeSingle() : { data: null };
-  const allowed = enrolment && !!questions.data?.length && (!assessment.max_attempts || (latest?.attempt_number ?? 0) < assessment.max_attempts);
+  const now = new Date().getTime();
+  const withinDeadline = !assessment.due_at || Date.parse(assessment.due_at) > now;
+  const active = latest?.status === "draft" && (!latest.expires_at || Date.parse(latest.expires_at) > now);
+  const canStart = enrolment && withinDeadline && !!questions.data?.length
+    && (!assessment.max_attempts || (latest?.attempt_number ?? 0) < assessment.max_attempts);
+  const identifiers = <>
+    <input type="hidden" name="kind" value="quiz" /><input type="hidden" name="work" value={assessment.id} />
+    <input type="hidden" name="enrolment" value={enrolment} /><input type="hidden" name="lesson" value={lesson} />
+  </>;
   const questionFields = (questions.data ?? []).map((question) => <fieldset key={question.id} className="editor-fieldset">
     <legend>{question.prompt}</legend>
-    {[...question.quiz_options].sort((a,b) => a.position-b.position).map((option) => <label key={option.id}>
-      <input type="radio" name={`answer-${question.id}`} value={option.id} required />{option.label}
+    {["short", "written", "case_study"].includes(question.kind) ? <label className="field"><span>Your answer</span>
+      <textarea name={`written-${question.id}`} maxLength={question.kind === "short" ? 1000 : 10000} required rows={question.kind === "short" ? 2 : 6} /></label> :
+      [...question.quiz_options].sort((a,b) => a.position-b.position).map((option) => <label key={option.id}>
+      <input type={question.kind === "multiple" ? "checkbox" : "radio"} name={`answer-${question.id}`} value={option.id} required={question.kind !== "multiple"} />{option.label}
     </label>)}
   </fieldset>);
   return <Panel className="content-panel"><SectionTitle title={assessment.title} /><p className="curriculum-reading">{assessment.instructions}</p>
     <p>Pass mark {assessment.pass_percent}%</p>
     {grade && <p role="status">Latest score {grade.score_percent}%. {grade.feedback}</p>}
-    {allowed ? <ActionForm action={submitWork} label="Submit assessment">
-      <input type="hidden" name="kind" value="quiz" /><input type="hidden" name="work" value={assessment.id} />
-      <input type="hidden" name="enrolment" value={enrolment} /><input type="hidden" name="lesson" value={lesson} />{questionFields}
-    </ActionForm> : !enrolment ? <div className="content-flow">{questionFields}</div> : null}
+    {assessment.time_limit_minutes && <p>Time limit {assessment.time_limit_minutes} minutes</p>}
+    {assessment.due_at && <p>Due {new Date(assessment.due_at).toISOString().slice(0,16).replace("T", " ")} UTC</p>}
+    {latest?.status === "submitted" && <Status>Awaiting instructor marking</Status>}
+    {enrolment && active && withinDeadline ? <ActionForm action={submitWork} label="Submit assessment">
+      {identifiers}<input type="hidden" name="attempt" value={latest.id} />
+      {latest.expires_at && <p>Submit by {new Date(latest.expires_at).toISOString().slice(0,19).replace("T", " ")} UTC</p>}
+      {questionFields}
+    </ActionForm> : canStart ? <ActionForm action={startAssessment} label="Start assessment">{identifiers}</ActionForm>
+      : !enrolment ? <div className="content-flow">{questionFields}</div> : <p>{withinDeadline ? "No further attempts available." : "Assessment closed."}</p>}
+
   </Panel>;
 }
 
-async function LearnerAssignment({ client, assignment, lesson, enrolment, deadline, formatter }: {
-  client: Client; assignment: { id: string; title: string; instructions: string }; lesson: string; enrolment?: string;
-  deadline?: string; formatter: Intl.DateTimeFormat;
+async function LearnerAssignment({ client, assignment, lesson, enrolment, deadline, formatter, materials }: {
+  client: Client; assignment: { id: string; title: string; instructions: string; rubric: string; allow_zip: boolean }; lesson: string; enrolment?: string;
+  materials: { id: string; title: string }[]; deadline?: string; formatter: Intl.DateTimeFormat;
 }) {
-  const { data: submitted } = enrolment ? await client.from("assignment_submissions").select("id,status")
-    .eq("assignment_id", assignment.id).eq("enrolment_id", enrolment).eq("attempt_number", 1).maybeSingle() : { data: null };
-  const due = deadline ? new Date(deadline) : null;
+  const { data: submitted } = enrolment ? await client.from("assignment_submissions").select("id,status,resubmit_until,resubmit_feedback,grades(score_percent,feedback),submission_files(id,original_name,cleared_for_download)")
+    .eq("assignment_id", assignment.id).eq("enrolment_id", enrolment).order("attempt_number", { ascending: false }).limit(1).maybeSingle() : { data: null };
+  const effectiveDeadline = submitted?.resubmit_until ?? deadline;
+  const due = effectiveDeadline ? new Date(effectiveDeadline) : null;
+  const canSubmit = enrolment && (!submitted || submitted.status === "draft" || submitted.resubmit_until) && (!due || due.getTime() > new Date().getTime());
   return <Panel className="content-panel"><SectionTitle title={assignment.title} />
     <p className="curriculum-reading">{assignment.instructions}</p>
     {due && <p>Due {formatter.format(due)}</p>}
-    {submitted ? <Status tone="positive">Submitted</Status> : enrolment ?
+    {!!materials.length && <><h3>Supporting documents</h3><ul>{materials.map((file) =>
+      <li key={file.id}><a href={`/api/resources/${file.id}`} className="text-link">Download {file.title}</a></li>)}</ul></>}
+    {assignment.rubric && <><h3>Grading rubric</h3><p className="curriculum-reading">{assignment.rubric}</p></>}
+    {submitted && submitted.status !== "draft" && <Status tone="positive">{submitted.status === "graded" ? "Graded" : "Submitted"}</Status>}
+    {submitted?.grades && <p>Score {submitted.grades.score_percent}%. {submitted.grades.feedback}</p>}
+    {submitted?.resubmit_feedback && <p className="curriculum-reading">Resubmission requested. {submitted.resubmit_feedback}</p>}
+    {submitted?.submission_files.map((file) => file.cleared_for_download ?
+      <p key={file.id}><a className="text-link" href={`/api/submission-files/${file.id}`}>{file.original_name}</a></p> :
+      <p key={file.id}>Attachment quarantined pending screening.</p>)}
+    {canSubmit ?
       <ActionForm action={submitWork} label="Submit assignment">
         <input type="hidden" name="kind" value="assignment" /><input type="hidden" name="work" value={assignment.id} />
         <input type="hidden" name="enrolment" value={enrolment} /><input type="hidden" name="lesson" value={lesson} />
-        <label className="field"><span>Your response</span><textarea name="response" rows={5} required maxLength={20000} /></label>
+        <label className="field"><span>Your response</span><textarea name="response" rows={5} maxLength={20000} /></label>
+        <label className="field"><span>Attachment (up to 3 MB)</span><input type="file" name="attachment"
+          accept={`.pdf,.docx,.xlsx,.csv,.sql,.pbix,.png,.jpg,.jpeg,.webp${assignment.allow_zip ? ",.zip" : ""}`} /></label>
       </ActionForm> : null}
   </Panel>;
 }

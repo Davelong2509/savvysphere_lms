@@ -99,6 +99,8 @@ export type Database = {
       }
       assessments: {
         Row: {
+          due_at: string | null
+          time_limit_minutes: number | null
           course_id: string
           created_at: string
           id: string
@@ -112,6 +114,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          due_at?: string | null
+          time_limit_minutes?: number | null
           course_id: string
           created_at?: string
           id?: string
@@ -124,6 +128,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          due_at?: string | null
+          time_limit_minutes?: number | null
           course_id?: string
           created_at?: string
           id?: string
@@ -154,6 +160,8 @@ export type Database = {
       }
       assignment_submissions: {
         Row: {
+          resubmit_until: string | null
+          resubmit_feedback: string | null
           assignment_id: string
           attempt_number: number
           course_id: string
@@ -167,6 +175,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          resubmit_until?: string | null
+          resubmit_feedback?: string | null
           assignment_id: string
           attempt_number: number
           course_id: string
@@ -179,6 +189,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          resubmit_until?: string | null
+          resubmit_feedback?: string | null
           assignment_id?: string
           attempt_number?: number
           course_id?: string
@@ -209,6 +221,9 @@ export type Database = {
       }
       assignments: {
         Row: {
+          due_at: string | null
+          rubric: string
+          allow_zip: boolean
           course_id: string
           created_at: string
           id: string
@@ -220,6 +235,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          due_at?: string | null
+          rubric?: string
+          allow_zip?: boolean
           course_id: string
           created_at?: string
           id?: string
@@ -230,6 +248,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          due_at?: string | null
+          rubric?: string
+          allow_zip?: boolean
           course_id?: string
           created_at?: string
           id?: string
@@ -1099,6 +1120,12 @@ export type Database = {
       }
       learning_resources: {
         Row: {
+          assignment_id: string | null
+          category: string
+          description: string
+          scope: string
+          cohort_id: string | null
+          programme_id: string | null
           created_at: string
           id: string
           lesson_id: string
@@ -1109,6 +1136,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          category?: string
+          description?: string
+          scope?: string
+          cohort_id?: string | null
+          programme_id?: string | null
           created_at?: string
           id?: string
           lesson_id: string
@@ -1118,6 +1150,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          category?: string
+          description?: string
+          scope?: string
+          cohort_id?: string | null
+          programme_id?: string | null
           created_at?: string
           id?: string
           lesson_id?: string
@@ -1127,6 +1164,27 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "learning_resources_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_resources_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_resources_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "programmes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "learning_resources_lesson_id_fkey"
             columns: ["lesson_id"]
@@ -1810,6 +1868,9 @@ export type Database = {
       }
       quiz_attempts: {
         Row: {
+          written_answers: NonNullable<Json>
+          objective_points: number
+          expires_at: string | null
           assessment_id: string
           attempt_number: number
           course_id: string
@@ -1821,6 +1882,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          written_answers?: NonNullable<Json>
+          objective_points?: number
+          expires_at?: string | null
           assessment_id: string
           attempt_number: number
           course_id: string
@@ -1831,6 +1895,9 @@ export type Database = {
           submitted_at?: string | null
         }
         Update: {
+          written_answers?: NonNullable<Json>
+          objective_points?: number
+          expires_at?: string | null
           assessment_id?: string
           attempt_number?: number
           course_id?: string
@@ -1889,6 +1956,7 @@ export type Database = {
       }
       quiz_questions: {
         Row: {
+          kind: string
           assessment_id: string
           id: string
           points: number
@@ -1897,6 +1965,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          kind?: string
           assessment_id: string
           id?: string
           points?: number
@@ -1904,6 +1973,7 @@ export type Database = {
           prompt: string
         }
         Update: {
+          kind?: string
           assessment_id?: string
           id?: string
           points?: number
@@ -2529,6 +2599,22 @@ export type Database = {
           target: string
         }
         Returns: undefined
+      }
+      lms_programme_completion: {
+        Args: { current_enrolment: string }
+        Returns: { programme_title: string; completed: number; total: number }[]
+      }
+      lms_quarantined_attachment: {
+        Args: { target: string }
+        Returns: string
+      }
+      lms_review_phase_eight: {
+        Args: { operation: string; payload: Json; target: string }
+        Returns: undefined
+      }
+      lms_start_assessment: {
+        Args: { current_enrolment: string; target: string }
+        Returns: string
       }
       lms_save_lesson_progress: {
         Args: {

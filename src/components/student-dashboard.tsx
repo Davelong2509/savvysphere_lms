@@ -56,6 +56,9 @@ export async function StudentDashboard({ selected }: { selected: string }) {
   if ([paths, programmes, courses, events, deadlines, attempts, assignments, certificates, announcements].some((result) => result.error)) {
     throw new Error("Learning records unavailable");
   }
+  const programmeProgress = current ? await client.rpc("lms_programme_completion", { current_enrolment: current.id }).maybeSingle() : null;
+  if (programmeProgress?.error) throw new Error("Programme progress unavailable");
+  const overall = programmeProgress?.data;
   const curriculum = paths.data ?? [];
   const available = curriculum.filter((item) => item.available);
   const currentLesson = (lesson: string) => `/learn/${lesson}?enrolment=${current?.id}`;
@@ -100,6 +103,10 @@ export async function StudentDashboard({ selected }: { selected: string }) {
           <Progress label="Course progress" value={Math.round(completed * 100 / curriculum.length)} />
           <small>{completed} of {curriculum.length} published lessons completed</small>
         </div> : <p>{label(current.status)} · Lessons will appear when access is active and content is released.</p>}
+        {overall && overall.total > 0 && <div className="dashboard-progress">
+          <Progress label="Programme completion" value={Math.floor(overall.completed * 100 / overall.total)} />
+          <small>{overall.completed} of {overall.total} published lessons completed across {overall.programme_title}</small>
+        </div>}
         {resume && <div><ButtonLink href={currentLesson(resume.lesson_id)}>Continue learning <ArrowUpRight size={17} aria-hidden="true" /></ButtonLink>
           <p className="dashboard-next-lesson">{resume.lesson_title}</p></div>}
       </> : <p>Your enrolments will appear here when the Academy assigns them to your account.</p>}
